@@ -1,6 +1,6 @@
 """Opportunity feed: one JSON file per opportunity in data/opportunities/<slug>.json.
 
-{slug, kind: "HACKATHON"|"COMPETITION"|"TAISP EVENT", title, details, closes: "YYYY-MM-DD", url, posted (ISO),
+{slug, kind: "External"|"TAISP Event", title, details, closes: "YYYY-MM-DD", url, posted (ISO),
  source: "manual"|"telegram", telegram_post_url, sample: bool}
 """
 import json
@@ -9,6 +9,12 @@ from datetime import date, datetime
 from exhibits import ROOT
 
 OPP_DIR = ROOT / "data" / "opportunities"
+KINDS = ["External", "TAISP Event"]
+
+
+def kind(o):
+    """Only two types: TAISP Event, or External for everything else (older files may say HACKATHON etc.)."""
+    return "TAISP Event" if str(o.get("kind", "")).strip().lower() == "taisp event" else "External"
 
 
 def _closes(o):

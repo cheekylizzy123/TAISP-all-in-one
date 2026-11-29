@@ -34,7 +34,7 @@ def _feed_html(opps):
         tg_link = f'<a class="tg" href="{esc(tg)}" rel="noopener">Open in Telegram ↗</a>' if tg.startswith("https://") else ""
         cards.append(f"""
         <div class="opp">
-          <div class="opp-top"><span class="kind">{esc(o.get("kind"))}</span>
+          <div class="opp-top"><span class="kind">{esc(opportunities.kind(o))}</span>
             <span class="muted when">posted {esc(opportunities.ago(o.get("posted")))}</span>
             {'<span class="chip chip-sample">Sample</span>' if o.get("sample") else ""}</div>
           <h3>{esc(o.get("title"))}</h3>
@@ -84,7 +84,7 @@ CSS = f"""<style>
   .hb .opp {{ border-top: 1px solid {ui.BORDER}; padding: 14px 18px; }}
   .hb .opp:first-of-type {{ border-top: 0; }}
   .hb .opp-top {{ display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-size: 12px; }}
-  .hb .kind {{ font-family: "JetBrains Mono", monospace; font-weight: 600; letter-spacing: .06em; color: {ui.RUST}; }}
+  .hb .kind {{ font-family: "JetBrains Mono", monospace; font-weight: 600; letter-spacing: .06em; color: {ui.RUST}; text-transform: uppercase; }}
   .hb .opp h3 {{ font-size: 19px; margin: 6px 0 2px; }}
   .hb .details {{ margin: 0 0 10px; color: {ui.MUTED}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }}
   .hb .opp-foot {{ display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }}

@@ -143,7 +143,7 @@ Rules for the demo:
 ## Opportunity and invite JSON
 ```json
 // data/opportunities/<slug>.json
-{"slug": "climate-data-hack", "kind": "HACKATHON | COMPETITION | TAISP EVENT", "title": "", "details": "",
+{"slug": "climate-data-hack", "kind": "External | TAISP Event", "title": "", "details": "",
  "closes": "2026-12-12", "url": "", "posted": "2026-11-25T14:30", "source": "manual | telegram",
  "telegram_post_url": "", "sample": true}
 // data/invites/<id>.json
@@ -151,6 +151,7 @@ Rules for the demo:
  "need": "Frontend, ML", "spots": 2, "full": false, "posted": "2026-11-28T10:40",
  "poster_key_sha256": "...", "interested": [{"name": "", "telegram": "username", "message": "", "time": "", "seen": false}]}
 ```
+- Opportunity `kind` is only **External** or **TAISP Event** (`opportunities.KINDS`); `opportunities.kind(o)` shows anything else as External.
 - `opportunities.list_open()` hides closed ones and sorts by closing date. `invites.public()` strips `interested` and the key hash; only `invites.for_poster(id, key)` returns Telegram usernames.
 
 ## Exhibit JSON shape
