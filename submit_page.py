@@ -182,6 +182,7 @@ def publish(s, values):
         "versions": [{
             "id": "v1", "label": "v1 · First build", "video": values["video"], "slides": "", "screenshot": shot_rel,
             "commit": s["draft"].get("commit", ""), "what_changed": values["what_changed"], "lesson": values["lesson"],
+            "key_results": values["key_results"], "key_results_source": values["key_results_source"],
             "hotspots": values["pins"],
             "agent": {"mode": s["mode"], **(s["draft"].get("agent") or {})},
         }],

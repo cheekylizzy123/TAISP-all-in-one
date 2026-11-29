@@ -34,6 +34,7 @@ def state_from_draft(draft, image, video):
     return {"title": draft.get("title", ""), "room": None, "award": "", "problem": draft.get("problem", ""),
             "how": draft.get("how", ""), "stack": draft.get("stack", []), "unfinished": draft.get("unfinished", []),
             "lesson": "", "what_changed": "", "video": video, "image": image, "pins": pins,
+            "key_results": draft.get("key_results") or "", "key_results_source": draft.get("key_results_source") or "",
             "sel": pins[0]["pid"] if pins else None, "round": 0, "builders": [_builder()]}
 
 
@@ -52,6 +53,7 @@ def state_from_exhibit(ex, version_id):
             "unfinished": p.get("unfinished", []), "lesson": v.get("lesson", ""), "what_changed": v.get("what_changed", ""),
             "video": v.get("video", ""), "image": shot.read_bytes() if v.get("screenshot") and shot.is_file() else None,
             "pins": pins, "sel": pins[0]["pid"] if pins else None, "round": 0, "version_id": version_id,
+            "key_results": v.get("key_results") or "", "key_results_source": v.get("key_results_source") or "",
             "builders": [_builder(b) for b in ex.get("builders", [])] or [_builder()]}
 
 
@@ -159,6 +161,11 @@ def render(es, p, rooms):
     c1.text_input("Tech stack (comma-separated)", ", ".join(es["stack"]), key=f"{p}_stack")
     c2.text_area("Unfinished business (one per line)", "\n".join(es["unfinished"]), key=f"{p}_unfinished", height=90)
     st.text_area("Learning pointer: what should juniors take away?", es["lesson"], key=f"{p}_lesson", height=90)
+    c1, c2 = st.columns([3, 2])
+    c1.text_input("Key results (optional, self-reported)", es.get("key_results", ""), key=f"{p}_kr",
+                  help="Results your repo reports, with the metric and what it was measured on. Max ~25 words. "
+                       "Shown in brackets after 'How it works'. Clear it to show nothing.")
+    c2.text_input("Key results source (repo file path or URL)", es.get("key_results_source", ""), key=f"{p}_kr_src")
     st.text_input("Demo video link (optional)", es["video"], key=f"{p}_video")
 
     st.markdown("**Builders**")
@@ -207,6 +214,11 @@ def collect(es, p):
     if video and not re.match(r"^https?://", video):
         errors.append("The video link should start with http(s)://")
 
+    key_results = (ss.get(f"{p}_kr") or "").strip()
+    kr_source = (ss.get(f"{p}_kr_src") or "").strip()
+    if len(key_results.split()) > 30:
+        errors.append(f"Key results is {len(key_results.split())} words. Keep it to about 25.")
+
     pins = []
     for i, pin in enumerate(es["pins"], 1):
         g = lambda field: ss.get(f"{p}_{field}_{pin['pid']}")
@@ -240,6 +252,7 @@ def collect(es, p):
         "placard": {"problem": (ss.get(f"{p}_problem") or "").strip(), "how": (ss.get(f"{p}_how") or "").strip(),
                     "stack": [x.strip() for x in (ss.get(f"{p}_stack") or "").split(",") if x.strip()],
                     "unfinished": [x.strip() for x in (ss.get(f"{p}_unfinished") or "").splitlines() if x.strip()]},
+        "key_results": key_results or None, "key_results_source": (kr_source or None) if key_results else None,
         "lesson": (ss.get(f"{p}_lesson") or "").strip(), "what_changed": es.get("what_changed", ""),
         "pins": pins,
     }

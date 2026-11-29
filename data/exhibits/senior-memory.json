@@ -242,7 +242,9 @@
             }
           ]
         }
-      ]
+      ],
+      "key_results": "Placeholder: average answer length 3.1 minutes across 12 tester grandparents (vs 0.4 min with the text box)",
+      "key_results_source": "README.md"
     },
     {
       "id": "v2",
@@ -394,7 +396,9 @@
             }
           ]
         }
-      ]
+      ],
+      "key_results": "Placeholder: 18 of 20 dialect test answers transcribed understandably, up from 9 of 20 in v1",
+      "key_results_source": "results/dialect_eval.md"
     },
     {
       "id": "v3",
@@ -478,7 +482,9 @@
           "notes": [],
           "comments": []
         }
-      ]
+      ],
+      "key_results": "Placeholder: replace with v3's reported results",
+      "key_results_source": null
     }
   ]
 }

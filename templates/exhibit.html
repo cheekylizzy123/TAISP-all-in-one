@@ -145,6 +145,7 @@
   .placard ul { padding-left: 18px; }
   .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
   .tags span { font-family: var(--mono); font-size: 12px; padding: 3px 9px; background: var(--soft); border-radius: 99px; }
+  .placard .src { font-family: var(--mono); font-size: 11px; }
   .placard .pointer { border-left: 3px solid var(--accent); padding-left: 12px; }
   .builton { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 14px; padding: 4px 2px; }
   .builton a { font-size: 14px; }
@@ -384,13 +385,26 @@ function renderDiscussion() {
 function renderBuilder() { renderBuilderShot(); renderCode(); renderDiscussion(); }
 
 /* ---------- bottom ---------- */
+// Self-reported results for this version, in brackets after "How it works"; nothing if empty.
+function keyResults(v) {
+  const kr = String(v.key_results || "").trim();
+  if (!kr) return "";
+  const src = String(v.key_results_source || "").trim();
+  const repo = safeUrl(EX.repo).replace(/\/+$/, "");
+  let href = safeUrl(src);
+  if (!href && src && /^https:\/\/github\.com\//.test(repo) && !/^[a-z]+:/i.test(src))
+    href = `${repo}/blob/${encodeURIComponent(v.commit || "HEAD")}/${src.replace(/^\/+/, "").split("/").map(encodeURIComponent).join("/")}`;
+  const link = href ? ` <a class="src" href="${esc(href)}" target="_blank" rel="noopener">source</a>` : (src ? ` <span class="src">source: ${esc(src)}</span>` : "");
+  return ` (Key results: ${esc(kr.replace(/[.\s]+$/, ""))}.${link})`;
+}
+
 function renderPlacard() {
   const p = EX.placard || {}, v = V(), video = safeUrl(v.video);
   const unfinished = (p.unfinished || []).map((u) => `<li>${esc(u)}</li>`).join("");
   $("placard").innerHTML = `
     <h3>The placard</h3>
     <div><span class="label">The problem</span><p>${esc(p.problem)}</p></div>
-    <div><span class="label">How it works</span><p>${esc(p.how)}</p></div>
+    <div><span class="label">How it works</span><p>${esc(p.how)}${keyResults(v)}</p></div>
     <div><span class="label">Tech stack</span><div class="tags">${(p.stack || []).map((s) => `<span>${esc(s)}</span>`).join("")}</div></div>
     <div class="pointer"><span class="label">Learning pointer · ${esc(v.label || v.id || "")}</span><p>${esc(v.lesson) || "<span class='empty-note'>Not written yet.</span>"}</p></div>
     <div><span class="label">Unfinished business</span><ul>${unfinished || "<li class='empty-note'>None listed</li>"}</ul></div>

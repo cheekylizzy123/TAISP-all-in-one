@@ -186,7 +186,8 @@ def save_edits(slug, es, values):
     ex.update(title=values["title"], room=values["room"], award=values["award"], placard=values["placard"],
               builders=values["builders"])
     v = next(v for v in ex["versions"] if v["id"] == es["version_id"])
-    v.update(video=values["video"], lesson=values["lesson"], what_changed=values["what_changed"])
+    v.update(video=values["video"], lesson=values["lesson"], what_changed=values["what_changed"],
+             key_results=values["key_results"], key_results_source=values["key_results_source"])
     # Keep comments that arrived while editing, matched to pins by their original number.
     latest = {h["n"]: h.get("comments", []) for h in v.get("hotspots", [])}
     original_n = {pin["pid"]: pin.get("n") for pin in es["pins"]}

@@ -11,6 +11,9 @@ for ex in list_exhibits():
         where = f"{ex['slug']}/{v.get('id')}"
         if not (ROOT / v.get("screenshot", "")).is_file():
             problems.append(f"{where}: missing screenshot {v.get('screenshot')}")
+        kr = v.get("key_results") or ""
+        if len(kr.split()) > 30:
+            problems.append(f"{where}: key_results is {len(kr.split())} words (keep it to ~25)")
         for h in v.get("hotspots", []):
             start = int(h.get("start_line") or 1)
             end = start + len(h.get("code", "").split("\n")) - 1

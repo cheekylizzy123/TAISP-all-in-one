@@ -17,7 +17,7 @@ Deadline: product done by **Mon 30 Nov 12:30**, then a 5-min live demo.
 **Exhibit page in detail**
 - **User mode = "what it does":** screenshot with the current pin spotlighted, next to a walkthrough step card ("Step 2 of 4", title, plain-English text, Back/Next, arrow keys). Below: builders (contact only if they opted in), **Build on this**, slides link if any.
 - **Builder mode = "how it's built":** screenshot with numbered pins + comment counts, pin list, and a code panel for the selected pin: file, **View on GitHub ↗** (the file at that version's commit, scrolled to the lines), "AI EXPLANATION", code with real line numbers, highlighted lines, and **senior notes** between lines ("SENIOR NOTE · name · title"). Below: the discussion thread for that pin, plus a General tab.
-- **Placard** (top of the page, both modes): problem, how it works, tech stack, the version's **learning pointer**, unfinished business, and the **demo video as a link**.
+- **Placard** (top of the page, both modes): problem, how it works (followed by the version's **key results** in brackets, e.g. "(Key results: 91% accuracy on 200 questions. source)", only if set), tech stack, the version's **learning pointer**, unfinished business, and the **demo video as a link**.
 - **Version chain** (bottom of the page): versions drawn as a linked list, `[v1 · Mini Hack] → [v2 · Sem 2] → [v3 · …]`, current one highlighted. Clicking a node swaps screenshot, pins, code, learning pointer and video link, and scrolls back up to the screenshot. One-version exhibits show no chain. (`what_changed` is still stored per version but no longer shown or edited.)
 - **Discussion:** a thread per pin + one general thread. Comments have author, tag (Pro / Con / Question / Idea), text, time. Posting reopens the exhibit in Builder mode on that thread. Seeds carry placeholder mock discussion.
 - **Built on by:** links to exhibits that were submitted via this one's **Build on this**; the child shows a "Built on X" chip.
@@ -38,7 +38,7 @@ Exhibit → scroll to **Join the discussion** → pick a thread (General, or a v
 **4. Submit a build (owner)**
 Gallery → **Submit your build** → repo URL, demo video link (optional), one screenshot, tick "I own or wrote this" → **Run the repo agent** (log streams: listing, reading files, placing pins) → review (shows **Cost of this submission**):
 1. **Pins:** drag to fix positions, or select + click; **Add a pin** (label it yourself); **Delete pin**.
-2. **Placard:** title, room (or new room), award, problem, how it works, stack, unfinished business, learning pointer, video link.
+2. **Placard:** title, room (or new room), award, problem, how it works, stack, unfinished business, learning pointer, **key results (optional, self-reported) + source**, video link.
 3. **Builders:** you first, then teammates (contact optional, "Show contact" to publish it).
 4. **Pin details:** label, user text, AI explanation, file, first line, highlighted lines, code.
 → **Approve and publish** → exhibit opens with a **"Published!" box listing one edit link per builder** (copy buttons) → send each builder their link.
@@ -71,7 +71,8 @@ Rules for the demo:
 
 ## Known gaps (candidates for next)
 - **Live agent never run against the real API** (needs `ANTHROPIC_API_KEY` + `USE_MOCK=false`). Loop, read cap and excerpt cutting are tested with a fake client.
-- **Seeds are placeholders:** names, senior notes, comments, screenshots; no videos.
+- **Seeds are placeholders:** names, senior notes, comments, screenshots, key results (Senior Memory's are marked "Placeholder:"); no videos.
+- Key results are **self-reported**: nothing checks them against the repo beyond the agent's instruction to only copy stated numbers.
 - **No UI to add a new version** (v2) or to write **senior notes**: both only by editing the JSON.
 - "Your submissions" is **per browser**, not per person (no login). Cross-device = paste the edit link. Real login would be Streamlit `st.login` with Microsoft/Google (NTU accounts), storing the owner email in the JSON; ~30–60 min plus app registration.
 - No deleting a whole exhibit, no comment moderation/deleting, no builders' profiles.
@@ -100,7 +101,8 @@ Rules for the demo:
 
 ## Repo agent (submit flow)
 - **Models:** the repo agent runs on `claude-sonnet-5-5` (`agent.MODEL`, server-side refusal fallback on); vision pin placement (`suggest_pins`) runs on `claude-haiku-5-5` (`agent.PIN_MODEL`, no fallback: Haiku 5.5 has none). Prices per model are in `agent.PRICES` (cache-write prices estimated at 1.25x input).
-- **Agent:** Claude (manual tool loop in `agent.py`) with tools `list_files(path)` and `read_file(path)` over the GitHub API (`github_repo.py`, read-only, max 8 reads; after that `tool_choice` is `none`). Returns JSON (structured outputs): placard, stack, and 3–4 pins (`label`, `user_text`, `file`, `start_line`/`end_line`, `highlight`, `ai_explanation`).
+- **Agent:** Claude (manual tool loop in `agent.py`) with tools `list_files(path)` and `read_file(path)` over the GitHub API (`github_repo.py`, read-only, max 8 reads; after that `tool_choice` is `none`). Returns JSON (structured outputs): placard, stack, `key_results` + `key_results_source`, and 3–4 pins (`label`, `user_text`, `file`, `start_line`/`end_line`, `highlight`, `ai_explanation`).
+- **Key results:** the agent looks in the README and results/eval/metrics files (results.md, metrics.json, eval output, *.csv summaries) and leaderboard links, and only copies numbers the repo explicitly states, with the metric and what it was measured on. It never calculates or invents numbers. The schema uses `""` for "nothing reported"; `_finish_draft` stores that as `null`. The builder can edit or clear it; the review/editor field is labelled "self-reported".
 - **The model never writes the code excerpt.** It names `file` + line range; `_finish_draft` cuts the excerpt from the real file, so exhibit code can't be invented.
 - Server-side refusal fallback is on (`fallbacks: "default"`).
 - **Pin placement:** screenshot + pin labels to Claude (vision) for `x`/`y` suggestions; the builder fixes them in review.
@@ -122,6 +124,7 @@ Rules for the demo:
     "id": "v1", "label": "v1 · Mini Hack", "video": "https://youtu.be/...", "slides": "",
     "screenshot": "data/screenshots/senior-memory-v1.png", "commit": "a1b2c3d",
     "what_changed": "", "lesson": "",
+    "key_results": "91% answer accuracy on 200 student questions", "key_results_source": "results.md",
     "hotspots": [{
       "n": 1, "label": "", "x": 22, "y": 80, "user_text": "",
       "file": "app.py", "code": "", "start_line": 12, "highlight": [14, 15], "ai_explanation": "",
@@ -134,6 +137,7 @@ Rules for the demo:
 - `comments` at the top level is the general thread; each pin (`hotspots[]` entry) has its own.
 - `highlight` and note `line` are real file line numbers (the code excerpt starts at `start_line`).
 - `lesson` is the version's learning pointer (shown in the placard). `built_on` is optional.
+- `key_results` (optional, ~25 words max, `null` when none) and `key_results_source` (repo file path, linked to the file at the version's commit, or a URL) are per version.
 
 ## Look
 - Page `#f2f2f2`, cards `#ffffff`
