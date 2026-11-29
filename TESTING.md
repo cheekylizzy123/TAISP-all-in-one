@@ -140,6 +140,7 @@ Needs internet (the check is one unauthenticated GitHub call). Works in mock mod
 - [ ] Admin mode survives clicking nav links (full reloads) for the browser session; "Turn off" hides everything again, also after a reload.
 - [ ] Delete on a gallery card, the exhibit page, an invite card, a feed opportunity, a comment and a reply: each asks inline ("Delete …? Yes / Cancel"), Cancel changes nothing, Yes removes it from the page.
 - [ ] Deleting an exhibit that others are built on: their "Built on" line shows "(deleted project)" without a link; its parent's map no longer lists it.
+- [ ] Find teammates (admin mode) shows a **Demo state** box. Rehearse: I'm interested on Elizabeth's card, delete Nicole Chua's invite, post a new one → **↩ Revert to demo state** → Yes: Elizabeth shows "I'm interested" again (no Sent ✓), Nicole is back, the new invite is in the Trash. "Save current as demo state" replaces the saved state. Not visible without admin mode.
 - [ ] `?page=trash` lists everything deleted; Restore puts each one back exactly (incl. screenshots and project links). Restoring a reply whose comment is gone says so.
 
 ## 21b. No placeholders

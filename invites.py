@@ -18,6 +18,7 @@ from datetime import datetime
 from exhibits import ROOT
 
 INV_DIR = ROOT / "data" / "invites"
+DEMO_DIR = ROOT / "data" / "demo" / "invites"  # the saved "demo state" (admin: Save / Revert on Find teammates)
 TELEGRAM_RE = re.compile(r"^[A-Za-z0-9_]{5,32}$")
 SKILLS = ["ML/AI", "Data", "Backend", "Frontend", "Mobile", "Hardware/IoT", "Cybersecurity", "UI/UX Design", "Pitching"]
 MAJORS = ["CS", "DSAI", "AISC"]
@@ -209,3 +210,37 @@ def add_interest(inv_id, name, telegram, message=""):
                                              "time": datetime.now().isoformat(timespec="minutes"), "seen": False})
     _save(inv)
     return None
+
+
+# ---------------------------------------------------------------- demo state (admin only, for rehearsing the demo)
+
+def demo_saved_at():
+    """When the demo state was last saved (datetime), or None if there is none."""
+    files = list(DEMO_DIR.glob("*.json")) if DEMO_DIR.is_dir() else []
+    return datetime.fromtimestamp(max(f.stat().st_mtime for f in files)) if files else None
+
+
+def save_demo():
+    """Remember the current invites (incl. who is interested) as the demo state."""
+    DEMO_DIR.mkdir(parents=True, exist_ok=True)
+    for f in DEMO_DIR.glob("*.json"):
+        f.unlink()
+    for f in INV_DIR.glob("*.json"):
+        (DEMO_DIR / f.name).write_text(f.read_text(encoding="utf-8"), encoding="utf-8")
+
+
+def revert_demo():
+    """Put the invites back exactly as in the saved demo state: saved ones are rewritten (so "I'm interested"
+    sends, Mark full and deletes made since are undone), invites posted since are moved to the Trash.
+    Returns the ids of the demo invites."""
+    import trash  # (avoids a circular import)
+    saved = {f.stem: f for f in DEMO_DIR.glob("*.json")} if DEMO_DIR.is_dir() else {}
+    if not saved:
+        return []
+    for f in INV_DIR.glob("*.json"):
+        if f.stem not in saved:
+            trash.trash_invite(f.stem)
+    INV_DIR.mkdir(parents=True, exist_ok=True)
+    for inv_id, f in saved.items():
+        (INV_DIR / f.name).write_text(f.read_text(encoding="utf-8"), encoding="utf-8")
+    return list(saved)
