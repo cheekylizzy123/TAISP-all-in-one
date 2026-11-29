@@ -37,6 +37,12 @@ Run the app (`.venv/bin/streamlit run app.py`; restart it after pulling new code
 - [ ] Parent ("Built on") and branch nodes open their exhibit; the new page shows "← Back to <title>".
 - [ ] The "Built on X" chip links back to the parent.
 
+## 6b. Scrolling
+- [ ] Opening an exhibit lands at the top; if you start scrolling straight away, the page is never pulled back up.
+- [ ] Clicking a pin in Builder mode scrolls only the code panel, never the page; scrolling to the end of the code panel doesn't scroll the page.
+- [ ] Clicking another version in the Project map switches it and scrolls the page up to the screenshot.
+- [ ] Nothing jumps while the screenshot loads.
+
 ## 7. GitHub links
 - [ ] "GitHub repo ↗" next to the title opens the current version's repo in a new tab (hidden without a repo).
 - [ ] The bottom "Build on this · open the GitHub repo ↗" card opens the same repo in a new tab; without a repo it says so.

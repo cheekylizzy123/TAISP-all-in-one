@@ -51,7 +51,7 @@
   .link.dashed::before { background: repeating-linear-gradient(90deg, var(--primary) 0 6px, transparent 6px 10px); }
   .branches { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 6px 0 0 18px; padding: 12px 0 0 18px; border-left: 2px solid var(--primary); }
   .branches .blabel { font-family: var(--mono); font-size: 11px; color: var(--primary); letter-spacing: .06em; text-transform: uppercase; }
-  .chain { display: flex; align-items: center; gap: 0; overflow-x: auto; padding: 10px 2px 4px; }
+  .chain { display: flex; align-items: center; gap: 0; overflow-x: auto; overscroll-behavior-x: contain; padding: 10px 2px 4px; }
   .node { flex: none; min-width: 170px; text-align: left; border: 2px solid var(--soft); background: var(--card); border-radius: 12px;
           padding: 10px 14px; cursor: pointer; color: var(--ink); transition: transform .12s, border-color .12s; }
   .node:hover { border-color: var(--primary); transform: translateY(-2px); }
@@ -72,7 +72,7 @@
 
   /* Screenshot + pins */
   .shot { position: relative; border-radius: 10px; overflow: hidden; line-height: 0; background: var(--page); }
-  .shot img { width: 100%; display: block; }
+  .shot img { width: 100%; height: auto; display: block; }
   .shot .empty { aspect-ratio: 16/10; display: grid; place-items: center; color: var(--muted); font-family: var(--mono); line-height: 1.4; }
   .pin { position: absolute; transform: translate(-50%, -50%); width: 34px; height: 34px; border-radius: 50%;
          border: 2px solid #fff; background: var(--primary); color: #fff; font-family: var(--mono); font-weight: 600; font-size: 14px;
@@ -121,7 +121,7 @@
   .code-head h2 { font-family: var(--head); font-weight: 400; font-size: 22px; margin: 2px 0 0; color: #fff; }
   .path { font-family: var(--mono); font-size: 12px; color: var(--soft); }
   .path a.gh { color: var(--accent); }
-  .code { background: #2a2050; border-radius: 10px; padding: 10px 0; overflow: auto; max-height: 620px; position: relative; font-family: var(--mono); font-size: 13px; line-height: 1.6; }
+  .code { background: #2a2050; border-radius: 10px; padding: 10px 0; overflow: auto; overscroll-behavior: contain; max-height: 620px; position: relative; font-family: var(--mono); font-size: 13px; line-height: 1.6; }
   #builderView .split { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   @media (max-width: 900px) { #builderView .split { grid-template-columns: 1fr; } }
   .ln.rng { background: rgba(232, 116, 59, .10); }
@@ -372,17 +372,30 @@ function renderMap() {
     ${kids.length ? `<div class="branches"><span class="blabel">Built on this</span>${kids.map((k) => projNode(k, "child", "Branch")).join("")}</div>` : ""}`;
   el.querySelectorAll(".node").forEach((b) => b.onclick = () => {
     state.v = +b.dataset.v; state.sel = 0; render();
-    $(state.mode === "user" ? "userView" : "builderView").scrollIntoView({ behavior: "smooth", block: "start" });
+    scrollPageTo($(state.mode === "user" ? "userView" : "builderView"));
   });
+}
+
+// Scroll the Streamlit page (not this frame's inner boxes) so `el` sits near the top. Never scrollIntoView.
+function scrollPageTo(el) {
+  try {
+    const main = parent.document.querySelector('[data-testid="stMain"]'), frame = window.frameElement;
+    if (!main || !frame || !el) return;
+    const top = main.scrollTop + frame.getBoundingClientRect().top + el.getBoundingClientRect().top - 80;
+    main.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+  } catch (e) {}
 }
 
 const IS_HW = EX.type === "hardware";
 const showingWiring = () => IS_HW && state.view === "wiring" && !!V().wiring_src;
 
+// width/height let the browser reserve the image's space before it loads, so the page never jumps.
+const wh = (s) => (Array.isArray(s) && s[0] && s[1] ? ` width="${+s[0]}" height="${+s[1]}"` : "");
+
 function shotHtml(v) {
-  if (showingWiring()) return `<img src="${v.wiring_src}" alt="Wiring diagram of ${esc(EX.title)} ${esc(v.label)}">`;
+  if (showingWiring()) return `<img src="${v.wiring_src}"${wh(v.wiring_wh)} alt="Wiring diagram of ${esc(EX.title)} ${esc(v.label)}">`;
   const what = IS_HW ? "Photo" : "Screenshot";
-  return v.screenshot_src ? `<img src="${v.screenshot_src}" alt="${what} of ${esc(EX.title)} ${esc(v.label)}">` : `<div class="empty">no ${what.toLowerCase()} yet</div>`;
+  return v.screenshot_src ? `<img src="${v.screenshot_src}"${wh(v.screenshot_wh)} alt="${what} of ${esc(EX.title)} ${esc(v.label)}">` : `<div class="empty">no ${what.toLowerCase()} yet</div>`;
 }
 
 // Hardware with a wiring image: a Photo / Wiring switch above the image. Pins live on the photo.

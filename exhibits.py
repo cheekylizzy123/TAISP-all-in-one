@@ -148,6 +148,19 @@ def screenshot_data_uri(rel_path):
     return f"data:{mime};base64,{base64.b64encode(path.read_bytes()).decode()}"
 
 
+def image_size(rel_path):
+    """[width, height] of a local image (so the page can reserve its space before it loads), or None."""
+    path = ROOT / rel_path if rel_path else None
+    if not path or not path.is_file():
+        return None
+    try:
+        from PIL import Image
+        with Image.open(path) as im:
+            return [im.width, im.height]
+    except Exception:
+        return None
+
+
 def _to_script_json(obj):
     # Escape "</" so exhibit text can never close the <script> tag early.
     return json.dumps(obj, ensure_ascii=False).replace("</", "<\\/")
@@ -161,6 +174,7 @@ def render_exhibit_html(ex, init=None, files=None):
     data["type"] = ex.get("type") or "app"
     data["versions"] = [dict(v, screenshot_src=screenshot_data_uri(v.get("screenshot") or ""),
                              wiring_src=screenshot_data_uri(v.get("wiring") or ""),
+                             screenshot_wh=image_size(v.get("screenshot") or ""), wiring_wh=image_size(v.get("wiring") or ""),
                              files=(files or {}).get(v["id"], {}))
                         for v in ex.get("versions", [])]
     html = TEMPLATE.read_text(encoding="utf-8")

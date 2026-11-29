@@ -20,6 +20,7 @@ import ui
 st.set_page_config(page_title=ui.APP_NAME, page_icon="🏛️", layout="wide")
 
 ui.global_style()
+ui.page_style()  # shared classes (top bar, cards, icons) for every page
 _page = st.query_params.get("page")
 _current = "hall" if st.query_params.get("e") else ({"hall": "hall", "teammates": "teammates", "open": "open"}.get(_page) or (None if _page else "home"))
 ui.top_bar(current=_current, show_logo=_current != "home",
@@ -54,8 +55,30 @@ SCROLL_TOP_JS = """<script>
       parent.document.querySelectorAll('[data-testid="stMain"], [data-testid="stAppViewContainer"]').forEach((e) => e.scrollTop = 0);
     } catch (e) {}
   };
-  // The exhibit frame grows as it loads, so check again for a moment.
-  [0, 100, 300, 700, 1200, 2000].forEach((ms) => setTimeout(go, ms));
+  // The exhibit frame grows as it loads, so check again for a moment, but stop as soon as the user
+  // scrolls themselves (wheel, touch, keys, scrollbar drag), so we never yank the page back up.
+  const timers = [0, 100, 300, 700, 1200, 2000].map((ms) => setTimeout(go, ms));
+  const EVENTS = ["wheel", "touchmove", "keydown", "mousedown"];
+  const docs = () => {
+    const out = [];
+    try {
+      out.push(parent.document);
+      parent.document.querySelectorAll("iframe").forEach((f) => { try { if (f.contentDocument) out.push(f.contentDocument); } catch (e) {} });
+    } catch (e) {}
+    return out;
+  };
+  const watched = [];
+  const stop = () => {
+    timers.forEach(clearTimeout);
+    watched.forEach((d) => EVENTS.forEach((ev) => d.removeEventListener(ev, stop, true)));
+  };
+  const watch = () => docs().forEach((d) => {
+    if (watched.includes(d)) return;
+    watched.push(d);
+    EVENTS.forEach((ev) => d.addEventListener(ev, stop, { capture: true, passive: true }));
+  });
+  [0, 300, 1000].forEach((ms) => timers.push(setTimeout(watch, ms)));  // frames appear as the page loads
+  setTimeout(stop, 2100);
 </script>"""
 
 # Streamlit keeps the scroll position between "pages". When the page changes (opening an exhibit,

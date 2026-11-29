@@ -41,7 +41,6 @@ def _claim_from_link():
 
 
 def show():
-    ui.page_style()
     _claim_from_link()
     keys = ownership.poster_keys()
     st.html(CSS)

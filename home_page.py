@@ -177,7 +177,6 @@ CSS = f"""<style>
 
 
 def show():
-    ui.page_style()
     a = activity()
     st.iframe(_hero_html(), height="content")
     st.html(CSS)

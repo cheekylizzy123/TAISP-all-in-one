@@ -5,7 +5,6 @@ import ui
 
 
 def show():
-    ui.page_style()
     st.html(f"""<div class="hb" style="margin-top:18px"><div class="hb-card band-teal" style="padding:28px">
       <span class="muted" style="font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.08em">OPEN PROJECTS</span>
       <h2 style="margin-top:6px">Coming soon</h2>

@@ -44,7 +44,6 @@ def _hack_names():
 
 
 def show():
-    ui.page_style()
     st.html(CSS)
     names = _hack_names()
     hack = st.query_params.get("hack")
