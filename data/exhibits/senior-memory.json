@@ -1,0 +1,189 @@
+{
+  "slug": "senior-memory",
+  "title": "Senior Memory",
+  "room": "Mini Hack Nov 2026",
+  "award": "1st place",
+  "repo": "",
+  "video": "",
+  "screenshot": "data/screenshots/senior-memory.png",
+  "placard": {
+    "problem": "Grandparents have decades of stories, but nobody writes them down, and an empty 'tell me about your life' box is scary. Families only realise what they lost when it's too late.",
+    "how": "A senior picks an old photo. Claude looks at it and asks ONE short, gentle question. The senior answers by voice, and the answer is transcribed and saved as a story card on a timeline. Family members get a read-only link to the timeline, with no login needed.",
+    "stack": [
+      "Python",
+      "Streamlit",
+      "Claude API (vision)",
+      "Whisper",
+      "Pillow",
+      "JSON files"
+    ],
+    "builders": [
+      {
+        "name": "Placeholder Builder A",
+        "contact": "",
+        "show": false
+      },
+      {
+        "name": "Placeholder Builder B",
+        "contact": "",
+        "show": false
+      }
+    ],
+    "unfinished": [
+      "Voice answers only work well in English; Hokkien and Cantonese transcription is poor",
+      "Share links never expire",
+      "No way to edit a story after it's saved"
+    ]
+  },
+  "hotspots": [
+    {
+      "n": 1,
+      "label": "Photo upload",
+      "x": 25,
+      "y": 42,
+      "file": "app.py",
+      "code": "def load_photo(upload):\n    img = Image.open(upload)\n    img = ImageOps.exif_transpose(img)\n    img.thumbnail((1024, 1024))\n    buf = io.BytesIO()\n    img.convert(\"RGB\").save(buf, \"JPEG\", quality=85)\n    return buf.getvalue()\n\nphoto = st.file_uploader(\"Add a photo\", type=[\"jpg\", \"jpeg\", \"png\"])\nif photo:\n    st.session_state.photo = load_photo(photo)",
+      "highlight": [
+        3,
+        4
+      ],
+      "notes": [
+        {
+          "line": 3,
+          "who": "Placeholder Senior",
+          "title": "The sideways-grandma bug",
+          "text": "Phone photos store rotation in EXIF instead of rotating the pixels. Without exif_transpose, half our test photos came out sideways, and Claude described them as 'a person lying down'."
+        },
+        {
+          "line": 4,
+          "who": "Placeholder Senior",
+          "title": "Pixels cost money",
+          "text": "Images are billed by size. Shrinking to 1024px kept every photo readable and cut our token bill by about 4x compared to raw 12MP phone photos."
+        }
+      ]
+    },
+    {
+      "n": 2,
+      "label": "The gentle question",
+      "x": 66,
+      "y": 21,
+      "file": "prompts.py",
+      "code": "SYSTEM = \"\"\"You help an older person tell the story behind a photo.\nAsk exactly ONE question, under 15 words.\nBe warm and specific to what you see in the photo.\nNever ask about illness, death or money.\"\"\"\n\ndef next_question(client, photo_b64, history):\n    msg = client.messages.create(\n        model=MODEL,\n        max_tokens=60,\n        system=SYSTEM,\n        messages=build_messages(photo_b64, history),\n    )\n    return msg.content[0].text.strip()",
+      "highlight": [
+        2,
+        4,
+        9
+      ],
+      "notes": [
+        {
+          "line": 2,
+          "who": "Placeholder Senior",
+          "title": "One question, not five",
+          "text": "Our first version asked three questions at once. Testers' grandparents answered only the first one and then felt they had 'failed'. One short question per screen fixed it."
+        },
+        {
+          "line": 4,
+          "who": "Placeholder Senior",
+          "title": "Guardrails are kindness",
+          "text": "A photo of a hospital visit got 'How did you feel when they passed?' in testing. Name the topics to avoid explicitly; don't hope the model guesses."
+        },
+        {
+          "line": 9,
+          "who": "Placeholder Senior",
+          "title": "max_tokens as a style rule",
+          "text": "A low max_tokens is a cheap backstop. If the prompt slips, the question still can't turn into a paragraph."
+        }
+      ]
+    },
+    {
+      "n": 3,
+      "label": "Story timeline",
+      "x": 50,
+      "y": 77,
+      "file": "storage.py",
+      "code": "STORIES = Path(\"data/stories\")\n\ndef save_story(user_id, story):\n    folder = STORIES / user_id\n    folder.mkdir(parents=True, exist_ok=True)\n    path = folder / f\"{story['id']}.json\"\n    path.write_text(json.dumps(story, ensure_ascii=False))\n\ndef timeline(user_id):\n    files = (STORIES / user_id).glob(\"*.json\")\n    stories = [json.loads(f.read_text()) for f in files]\n    return sorted(stories, key=lambda s: s.get(\"year\") or 9999)",
+      "highlight": [
+        7,
+        12
+      ],
+      "notes": [
+        {
+          "line": 7,
+          "who": "Placeholder Senior",
+          "title": "ensure_ascii=False",
+          "text": "Stories had Chinese and Malay names in them. The default escapes them to \\u4e00-style junk, which made the files impossible to debug by eye."
+        },
+        {
+          "line": 12,
+          "who": "Placeholder Senior",
+          "title": "Unknown years go last",
+          "text": "Lots of answers are 'I don't remember the year'. Sorting None crashed the timeline mid-demo-rehearsal; 9999 pushes them to the end instead."
+        }
+      ]
+    },
+    {
+      "n": 4,
+      "label": "Share with family",
+      "x": 80,
+      "y": 5,
+      "file": "share.py",
+      "code": "def make_share_link(user_id):\n    token = secrets.token_urlsafe(16)\n    LINKS[token] = user_id\n    save_links(LINKS)\n    return f\"{BASE_URL}/?view={token}\"\n\nview = st.query_params.get(\"view\")\nif view and view in LINKS:\n    show_timeline(LINKS[view], read_only=True)\n    st.stop()",
+      "highlight": [
+        2,
+        9
+      ],
+      "notes": [
+        {
+          "line": 2,
+          "who": "Placeholder Senior",
+          "title": "No accounts for grandparents",
+          "text": "Making relatives sign up killed sharing. An unguessable link is 'good enough' security for a hackathon, but see Unfinished Business: they never expire."
+        },
+        {
+          "line": 9,
+          "who": "Placeholder Senior",
+          "title": "read_only is not optional",
+          "text": "Before this flag, anyone with the link could add stories to Grandma's timeline. A cousin did. As a joke."
+        }
+      ]
+    }
+  ],
+  "versions": [
+    {
+      "when": "Day 1, 10am",
+      "title": "Text box MVP",
+      "what": "A blank 'Tell us a story' text box with a photo next to it.",
+      "lesson": "A blank box is the hardest UI for anyone, and hardest of all for seniors. Give people a starting point."
+    },
+    {
+      "when": "Day 1, 6pm",
+      "title": "Claude asks questions",
+      "what": "Added vision, so Claude asks questions about the photo. It asked three at once.",
+      "lesson": "Test with the real users early. One grandparent's reaction showed us more than an hour of debating."
+    },
+    {
+      "when": "Day 2, 11am",
+      "title": "Voice + timeline",
+      "what": "Whisper transcription, one question per screen, and the year-sorted timeline.",
+      "lesson": "Typing was the real blocker. Removing it doubled story length."
+    },
+    {
+      "when": "Day 2, 3pm",
+      "title": "Share link",
+      "what": "Read-only family link, no login.",
+      "lesson": "The demo landed because judges could open the link on their own phones."
+    }
+  ],
+  "sticky": [
+    {
+      "who": "Placeholder Junior",
+      "hotspot": 2,
+      "text": "Tried this prompt pattern for our study-buddy bot. The '15 words' rule works way better than 'be concise'."
+    },
+    {
+      "who": "Placeholder Junior",
+      "hotspot": 3,
+      "text": "If you outgrow JSON files, SQLite is one import away. But for a 2-day hack this was the right call."
+    }
+  ]
+}

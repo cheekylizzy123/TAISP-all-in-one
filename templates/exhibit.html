@@ -1,0 +1,259 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #141a2e; --panel: #1d2440; --border: #2a3150;
+    --cream: #F3EFE6; --ink: #1d1d1d; --yellow: #F5C542; --brick: #C8553D;
+    --muted: #9aa3c0; --text: #e8eaf2;
+    --head: "Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
+    --body: "Inter", system-ui, -apple-system, sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--body); font-size: 15px; }
+  .wrap { padding: 8px 4px 40px; }
+  .label { font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--brick); }
+
+  /* Header */
+  header { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
+  h1 { font-family: var(--head); font-weight: 800; font-size: 40px; margin: 4px 0 0; line-height: 1.05; }
+  .meta { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .chip { font-family: var(--mono); font-size: 12px; padding: 4px 10px; border: 1px solid var(--border); border-radius: 99px; color: var(--muted); text-decoration: none; }
+  .chip.award { background: var(--yellow); color: var(--ink); border-color: var(--yellow); font-weight: 600; }
+  a.chip:hover { color: var(--text); border-color: var(--muted); }
+
+  .toggle { display: inline-flex; background: var(--panel); border: 1px solid var(--border); border-radius: 99px; padding: 3px; }
+  .toggle button { font-family: var(--mono); font-size: 12px; border: 0; background: none; color: var(--muted); padding: 7px 14px; border-radius: 99px; cursor: pointer; }
+  .toggle button.on { background: var(--yellow); color: var(--ink); font-weight: 600; }
+
+  /* Main split */
+  .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+  @media (max-width: 900px) { .split { grid-template-columns: 1fr; } }
+  .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
+
+  .shot { position: relative; border-radius: 8px; overflow: hidden; line-height: 0; }
+  .shot img { width: 100%; display: block; }
+  .shot .empty { aspect-ratio: 16/10; display: grid; place-items: center; color: var(--muted); font-family: var(--mono); line-height: 1.4; background: var(--bg); }
+  .hs { position: absolute; transform: translate(-50%, -50%); width: 34px; height: 34px; border-radius: 50%;
+        border: 2px solid #fff; background: var(--brick); color: #fff; font-family: var(--mono); font-weight: 600; font-size: 14px;
+        cursor: pointer; box-shadow: 0 2px 10px rgba(0,0,0,.45); transition: transform .12s; line-height: 1; }
+  .hs:hover { transform: translate(-50%, -50%) scale(1.12); }
+  .hs.on { background: var(--yellow); color: var(--ink); border-color: var(--ink); transform: translate(-50%, -50%) scale(1.18); }
+  .hs.on::after { content: ""; position: absolute; inset: -8px; border-radius: 50%; border: 2px solid var(--yellow); animation: ping 1.6s ease-out infinite; }
+  @keyframes ping { from { opacity: .9; transform: scale(.85); } to { opacity: 0; transform: scale(1.5); } }
+
+  .hs-list { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 6px; }
+  .hs-list li { display: flex; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 8px; cursor: pointer; color: var(--muted); }
+  .hs-list li:hover { background: var(--bg); color: var(--text); }
+  .hs-list li.on { background: var(--bg); color: var(--text); }
+  .num { flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--brick); color: #fff; font-family: var(--mono); font-size: 11px; display: grid; place-items: center; }
+  li.on .num { background: var(--yellow); color: var(--ink); }
+
+  /* Code panel */
+  .code-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+  .code-head h2 { font-family: var(--head); font-size: 22px; margin: 2px 0 0; }
+  .path { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+  .code { background: #0f1424; border: 1px solid var(--border); border-radius: 10px; padding: 10px 0; overflow-x: auto; font-family: var(--mono); font-size: 13px; line-height: 1.6; }
+  .ln { display: flex; white-space: pre; padding-right: 14px; }
+  .ln .no { flex: none; width: 44px; text-align: right; padding-right: 14px; color: #4c567a; user-select: none; }
+  .ln.hl { background: rgba(245, 197, 66, .12); box-shadow: inset 3px 0 0 var(--yellow); }
+  .ln.hl .no { color: var(--yellow); }
+  .tk-kw { color: #c792ea; } .tk-str { color: #c3e88d; } .tk-com { color: #6b7499; font-style: italic; } .tk-num { color: #f78c6c; } .tk-fn { color: #82aaff; }
+
+  .note { margin: 6px 14px 8px 58px; background: var(--cream); color: var(--ink); border-radius: 8px; padding: 10px 12px; font-family: var(--body); white-space: normal; line-height: 1.45; font-size: 13.5px; box-shadow: 0 2px 0 rgba(0,0,0,.25); }
+  .note .label { display: block; margin-bottom: 4px; }
+  .sticky { margin: 10px 0 0; background: var(--yellow); color: var(--ink); border-radius: 4px; padding: 10px 12px; transform: rotate(-.6deg); font-size: 13.5px; line-height: 1.45; box-shadow: 0 3px 8px rgba(0,0,0,.35); }
+  .sticky:nth-child(even) { transform: rotate(.5deg); }
+  .sticky .label { color: #7a4a00; display: block; margin-bottom: 3px; }
+  .stickies-empty { color: var(--muted); font-family: var(--mono); font-size: 12px; margin-top: 10px; }
+
+  /* Placard */
+  .placard { margin-top: 22px; background: var(--cream); color: var(--ink); border-radius: 14px; padding: 22px 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px 28px; }
+  .placard h3 { font-family: var(--head); font-size: 26px; margin: 0; grid-column: 1 / -1; }
+  .placard p { margin: 6px 0 0; line-height: 1.55; }
+  .placard ul { margin: 6px 0 0; padding-left: 18px; line-height: 1.55; }
+  .stack { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .stack span { font-family: var(--mono); font-size: 12px; padding: 3px 9px; border: 1px solid #cfc6b3; border-radius: 99px; }
+
+  /* Timeline */
+  .timeline-h { font-family: var(--head); font-size: 26px; margin: 30px 0 14px; }
+  .timeline { position: relative; display: grid; gap: 14px; padding-left: 28px; }
+  .timeline::before { content: ""; position: absolute; left: 8px; top: 6px; bottom: 6px; width: 2px; background: var(--border); }
+  .ver { position: relative; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+  .ver::before { content: ""; position: absolute; left: -26px; top: 18px; width: 14px; height: 14px; border-radius: 50%; background: var(--bg); border: 3px solid var(--yellow); }
+  .ver .when { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+  .ver h4 { font-family: var(--head); font-size: 18px; margin: 2px 0 4px; }
+  .ver p { margin: 0; color: #c8cde0; line-height: 1.5; }
+  .lesson { margin-top: 10px; padding: 8px 12px; border-left: 3px solid var(--yellow); background: rgba(245,197,66,.08); border-radius: 0 6px 6px 0; line-height: 1.5; }
+  .lesson .label { color: var(--yellow); margin-right: 6px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="label" id="room"></div>
+      <h1 id="title"></h1>
+      <div class="meta" id="meta"></div>
+    </div>
+    <div class="toggle" role="group" aria-label="View mode">
+      <button data-mode="user" class="on">User mode</button>
+      <button data-mode="builder">Builder mode</button>
+    </div>
+  </header>
+
+  <div class="split">
+    <div class="panel">
+      <div class="shot" id="shot"></div>
+      <ul class="hs-list" id="hsList"></ul>
+    </div>
+    <div class="panel">
+      <div class="code-head">
+        <div>
+          <div class="label" id="hsNum"></div>
+          <h2 id="hsLabel"></h2>
+        </div>
+        <div class="path" id="hsPath"></div>
+      </div>
+      <div class="code" id="code"></div>
+      <div id="stickies" hidden></div>
+    </div>
+  </div>
+
+  <section class="placard" id="placard"></section>
+
+  <h3 class="timeline-h">How it got here</h3>
+  <div class="timeline" id="timeline"></div>
+</div>
+
+<script>
+const EX = __EXHIBIT_JSON__;
+let current = 0;
+let mode = "user";
+
+const $ = (id) => document.getElementById(id);
+const safeUrl = (u) => /^https?:\/\//i.test(String(u || "")) ? u : "";
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+// Tiny Python-ish highlighter. Works on raw text and escapes every piece.
+const KW = new Set("def return if elif else for in while import from as with class try except finally raise not and or is None True False lambda yield pass break continue async await const let var function new".split(" "));
+const TOKEN = /(#.*$|\/\/.*$)|("""|'''|"(?:[^"\\]|\\.)*"?|'(?:[^'\\]|\\.)*'?)|(\b\d+(?:\.\d+)?\b)|([A-Za-z_]\w*)(?=\s*\()|([A-Za-z_]\w*)/g;
+function highlight(line) {
+  let out = "", last = 0, m;
+  TOKEN.lastIndex = 0;
+  while ((m = TOKEN.exec(line))) {
+    out += esc(line.slice(last, m.index));
+    const [t, com, str, num, fn, word] = m;
+    if (com) out += `<span class="tk-com">${esc(t)}</span>`;
+    else if (str) out += `<span class="tk-str">${esc(t)}</span>`;
+    else if (num) out += `<span class="tk-num">${esc(t)}</span>`;
+    else if (fn) out += KW.has(fn) ? `<span class="tk-kw">${esc(t)}</span>` : `<span class="tk-fn">${esc(t)}</span>`;
+    else out += KW.has(word) ? `<span class="tk-kw">${esc(t)}</span>` : esc(t);
+    last = m.index + t.length;
+  }
+  return out + esc(line.slice(last));
+}
+
+function renderHeader() {
+  $("room").textContent = EX.room || "";
+  $("title").textContent = EX.title || "";
+  let chips = "";
+  if (EX.award) chips += `<span class="chip award">${esc(EX.award)}</span>`;
+  const repo = safeUrl(EX.repo), video = safeUrl(EX.video);
+  if (repo) chips += `<a class="chip" href="${esc(repo)}" target="_blank" rel="noopener">Repo ↗</a>`;
+  if (video) chips += `<a class="chip" href="${esc(video)}" target="_blank" rel="noopener">Video ↗</a>`;
+  $("meta").innerHTML = chips;
+}
+
+function renderShot() {
+  const hs = EX.hotspots || [];
+  const img = EX.screenshot_src
+    ? `<img src="${EX.screenshot_src}" alt="Screenshot of ${esc(EX.title)}">`
+    : `<div class="empty">no screenshot yet</div>`;
+  $("shot").innerHTML = img + hs.map((h, i) =>
+    `<button class="hs" data-i="${i}" style="left:${Number(h.x)}%;top:${Number(h.y)}%" title="${esc(h.label)}">${esc(h.n ?? i + 1)}</button>`
+  ).join("");
+  $("hsList").innerHTML = hs.map((h, i) =>
+    `<li data-i="${i}"><span class="num">${esc(h.n ?? i + 1)}</span>${esc(h.label)}</li>`
+  ).join("");
+  document.querySelectorAll("[data-i]").forEach((el) => el.addEventListener("click", () => select(+el.dataset.i)));
+}
+
+function select(i) {
+  const hs = EX.hotspots || [];
+  if (!hs.length) { $("hsLabel").textContent = "No hotspots yet"; return; }
+  current = i;
+  const h = hs[i];
+  document.querySelectorAll("[data-i]").forEach((el) => el.classList.toggle("on", +el.dataset.i === i));
+  $("hsNum").textContent = `Hotspot ${h.n ?? i + 1} of ${hs.length}`;
+  $("hsLabel").textContent = h.label || "";
+  $("hsPath").textContent = h.file || "";
+
+  const hl = new Set(h.highlight || []);
+  const notesByLine = {};
+  (h.notes || []).forEach((n) => (notesByLine[n.line] ||= []).push(n));
+  const lines = (h.code || "").split("\n");
+  $("code").innerHTML = lines.map((ln, k) => {
+    const no = k + 1;
+    let html = `<div class="ln${hl.has(no) ? " hl" : ""}"><span class="no">${no}</span><span>${highlight(ln) || " "}</span></div>`;
+    for (const n of notesByLine[no] || []) {
+      html += `<div class="note"><span class="label">Senior note · ${esc(n.who)} · ${esc(n.title)}</span>${esc(n.text)}</div>`;
+    }
+    return html;
+  }).join("");
+  renderStickies();
+}
+
+function renderStickies() {
+  const box = $("stickies");
+  box.hidden = mode !== "builder";
+  const h = (EX.hotspots || [])[current];
+  if (!h) return;
+  const mine = (EX.sticky || []).filter((s) => Number(s.hotspot) === Number(h.n ?? current + 1));
+  box.innerHTML = mine.length
+    ? mine.map((s) => `<div class="sticky"><span class="label">Peer note · ${esc(s.who)}</span>${esc(s.text)}</div>`).join("")
+    : `<div class="stickies-empty">No peer notes on this hotspot yet. Add one below the exhibit.</div>`;
+}
+
+function renderPlacard() {
+  const p = EX.placard || {};
+  const builders = (p.builders || []).map((b) =>
+    `<li>${esc(b.name)}${b.show && b.contact ? ` · <span style="font-family:var(--mono);font-size:12px">${esc(b.contact)}</span>` : ""}</li>`).join("");
+  const unfinished = (p.unfinished || []).map((u) => `<li>${esc(u)}</li>`).join("");
+  $("placard").innerHTML = `
+    <h3>The placard</h3>
+    <div><span class="label">The problem</span><p>${esc(p.problem)}</p></div>
+    <div><span class="label">How it works</span><p>${esc(p.how)}</p></div>
+    <div><span class="label">Tech stack</span><div class="stack">${(p.stack || []).map((s) => `<span>${esc(s)}</span>`).join("")}</div>
+         <div style="margin-top:18px"><span class="label">Builders</span><ul>${builders}</ul></div></div>
+    <div><span class="label">Unfinished business</span><ul>${unfinished}</ul></div>`;
+}
+
+function renderTimeline() {
+  $("timeline").innerHTML = (EX.versions || []).map((v) => `
+    <div class="ver">
+      <div class="when">${esc(v.when)}</div>
+      <h4>${esc(v.title)}</h4>
+      <p>${esc(v.what)}</p>
+      ${v.lesson ? `<div class="lesson"><span class="label">Learning pointer</span>${esc(v.lesson)}</div>` : ""}
+    </div>`).join("");
+}
+
+document.querySelectorAll(".toggle button").forEach((b) => b.addEventListener("click", () => {
+  mode = b.dataset.mode;
+  document.querySelectorAll(".toggle button").forEach((x) => x.classList.toggle("on", x === b));
+  renderStickies();
+}));
+
+renderHeader();
+renderShot();
+renderPlacard();
+renderTimeline();
+select(0);
+</script>
+</body>
+</html>
