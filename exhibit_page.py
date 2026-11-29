@@ -19,12 +19,35 @@ def _back():
     st.session_state.pop("editing", None)
 
 
+def _came_from(ex):
+    """The exhibit we arrived from (&from=<slug>), else this one's parent (built_on). None if neither."""
+    if not ex:
+        return None
+    src = st.query_params.get("from")
+    if src and src != ex["slug"]:
+        prev = load_exhibit(src)
+        if prev:
+            return {"slug": prev["slug"], "title": prev["title"]}
+    parent = ex.get("built_on") or {}
+    return parent if parent.get("slug") and load_exhibit(parent["slug"]) else None
+
+
+def _open_exhibit(slug):
+    st.query_params.clear()
+    st.query_params["e"] = slug
+
+
 def show(slug):
     ex = load_exhibit(slug)
     owner_key = ownership.key_for(ex)
 
     a, b = st.columns([4, 1], vertical_alignment="center")
-    a.button("← Back to the Hall", on_click=_back, type="tertiary")
+    with a:
+        c1, c2 = st.columns([1, 3])
+        c1.button("← Back to the Hall", on_click=_back, type="tertiary")
+        back = _came_from(ex)
+        if back:
+            c2.button(f"← Back to {back['title']}", on_click=_open_exhibit, args=(back["slug"],), type="tertiary")
     if ex is None:
         st.error(f"No exhibit called '{slug}'.")
         return

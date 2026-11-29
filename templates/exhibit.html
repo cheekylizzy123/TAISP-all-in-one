@@ -39,7 +39,14 @@
 
   /* Version chain (linked list of versions) */
   #userView, #builderView { scroll-margin-top: 76px; }  /* clear Streamlit's top bar when a version node scrolls up */
-  .chain-card { margin-top: 18px; }
+  .mapcard { margin-top: 18px; }
+  .pnode { flex: none; display: block; min-width: 150px; border: 2px dashed var(--soft); border-radius: 12px; padding: 10px 14px; color: var(--ink); text-decoration: none; background: var(--page); }
+  .pnode:hover { border-color: var(--primary); }
+  .pnode small { display: block; font-family: var(--mono); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .pnode b { font-size: 14px; }
+  .link.dashed::before { background: repeating-linear-gradient(90deg, var(--primary) 0 6px, transparent 6px 10px); }
+  .branches { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 6px 0 0 18px; padding: 12px 0 0 18px; border-left: 2px solid var(--primary); }
+  .branches .blabel { font-family: var(--mono); font-size: 11px; color: var(--primary); letter-spacing: .06em; text-transform: uppercase; }
   .chain { display: flex; align-items: center; gap: 0; overflow-x: auto; padding: 10px 2px 4px; }
   .node { flex: none; min-width: 170px; text-align: left; border: 2px solid var(--soft); background: var(--card); border-radius: 12px;
           padding: 10px 14px; cursor: pointer; color: var(--ink); transition: transform .12s, border-color .12s; }
@@ -191,8 +198,6 @@
   .tags span { font-family: var(--mono); font-size: 12px; padding: 3px 9px; background: var(--soft); border-radius: 99px; }
   .placard .src { font-family: var(--mono); font-size: 11px; }
   .placard .pointer { border-left: 3px solid var(--accent); padding-left: 12px; }
-  .builton { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 14px; padding: 4px 2px; }
-  .builton a { font-size: 14px; }
 </style>
 </head>
 <body>
@@ -233,11 +238,10 @@
       </div>
       <div class="codecard" id="codePanel"></div>
     </div>
-    <div class="card" style="margin-top:18px" id="discussion"></div>
   </section>
 
-  <nav class="card chain-card" id="chain" aria-label="Versions"></nav>
-  <div class="builton" id="builtOnBy"></div>
+  <section class="card mapcard" id="projectMap" aria-label="Project map"></section>
+  <div class="card" style="margin-top:18px" id="discussion"></div>
 </div>
 
 <script>
@@ -288,27 +292,39 @@ function renderHeader() {
   let chips = "";
   if (EX.award) chips += `<span class="chip award">${esc(EX.award)}</span>`;
   if (EX.built_on && EX.built_on.title) {
-    const href = EX.built_on.slug ? `?e=${encodeURIComponent(EX.built_on.slug)}` : safeUrl(EX.built_on.url);
+    const href = EX.built_on.slug ? `?e=${encodeURIComponent(EX.built_on.slug)}&from=${encodeURIComponent(EX.slug)}` : safeUrl(EX.built_on.url);
     chips += href ? `<a class="chip" href="${esc(href)}" data-nav>Built on ${esc(EX.built_on.title)}</a>` : `<span class="chip">Built on ${esc(EX.built_on.title)}</span>`;
   }
   if (safeUrl(EX.repo)) chips += `<a class="chip" href="${esc(safeUrl(EX.repo))}" target="_blank" rel="noopener">Repo ↗</a>`;
   $("meta").innerHTML = chips;
 }
 
-// Versions as a linked list: v1 → v2 → v3. Click a node to switch; the page scrolls back up to that version.
-function renderChain() {
-  const el = $("chain");
-  el.hidden = versions.length < 2;  // one version: nothing to link
+// Project map: this project's versions as a linked list (v1 → v2 → v3), its parent (if it was built on
+// another project) on the left, and projects built on it branching off below. Versions switch in place;
+// other projects open their exhibit (with &from= so they can offer "← Back").
+function projectHref(slug) { return `?e=${encodeURIComponent(slug)}&from=${encodeURIComponent(EX.slug)}`; }
+
+function renderMap() {
+  const el = $("projectMap"), parent = EX.built_on && EX.built_on.title ? EX.built_on : null;
+  const kids = (EX.built_on_by || []).filter((b) => b && b.title);
+  el.hidden = versions.length < 2 && !parent && !kids.length;
   if (el.hidden) return;
-  el.innerHTML = `<span class="label">Versions · click one to see that version</span><div class="chain">` +
-    versions.map((v, i) => {
-      const name = String(v.label || "").replace(/^\s*v\d+\s*·\s*/i, "") || v.id;
-      const pins = (v.hotspots || []).length;
-      return (i ? `<span class="link" aria-hidden="true"></span>` : "") +
-        `<button class="node${i === state.v ? " on" : ""}" data-v="${i}" aria-current="${i === state.v}">
-           <b>${esc(v.id || `v${i + 1}`)}</b><span>${esc(name)}</span>
-           <small>${i === state.v ? '<span class="here">Viewing · </span>' : ""}${pins} pin${pins === 1 ? "" : "s"}</small></button>`;
-    }).join("") + `</div>`;
+  const projNode = (b, cls, small) => {
+    const href = b.slug ? projectHref(b.slug) : safeUrl(b.url);
+    const inner = `<small>${small}</small><b>${esc(b.title)}</b>${!b.slug && href ? "<span> ↗</span>" : ""}`;
+    return href ? `<a class="pnode ${cls}" href="${esc(href)}" ${b.slug ? "data-nav" : 'target="_blank" rel="noopener"'}>${inner}</a>`
+                : `<span class="pnode ${cls}">${inner}</span>`;
+  };
+  const chain = versions.map((v, i) => {
+    const name = String(v.label || "").replace(/^\s*v\d+\s*·\s*/i, "") || v.id;
+    return (i ? `<span class="link" aria-hidden="true"></span>` : "") +
+      `<button class="node${i === state.v ? " on" : ""}" data-v="${i}" aria-current="${i === state.v}">
+         <b>${esc(v.id || `v${i + 1}`)}</b><span>${esc(name)}</span>
+         <small>${i === state.v ? '<span class="here">Viewing</span>' : `${(v.hotspots || []).length} pins`}</small></button>`;
+  }).join("");
+  el.innerHTML = `<span class="label">Project map · ${esc(EX.title)}</span>
+    <div class="chain">${parent ? projNode(parent, "parent", "Built on") + `<span class="link dashed" aria-hidden="true"></span>` : ""}${chain}</div>
+    ${kids.length ? `<div class="branches"><span class="blabel">Built on this</span>${kids.map((k) => projNode(k, "child", "Branch")).join("")}</div>` : ""}`;
   el.querySelectorAll(".node").forEach((b) => b.onclick = () => {
     state.v = +b.dataset.v; state.sel = 0; render();
     $(state.mode === "user" ? "userView" : "builderView").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -642,18 +658,10 @@ function renderPlacard() {
           <br><span class="empty-note">Only you see this. It opens the editor; paste the link under "Demo video link".</span></p></div>` : ""}`;
 }
 
-function renderBuiltOnBy() {
-  const items = (EX.built_on_by || []).map((b) => {
-    const href = b.slug ? `?e=${encodeURIComponent(b.slug)}` : safeUrl(b.url);
-    const ext = !b.slug;
-    return href ? `<a href="${esc(href)}" ${ext ? 'target="_blank" rel="noopener"' : "data-nav"}>${esc(b.title)}${ext ? " ↗" : ""}</a>` : esc(b.title);
-  });
-  $("builtOnBy").innerHTML = `<span class="label">Built on by</span>` + (items.length ? items.join(" · ")
-    : `<span class="empty-note">Nobody yet. <a href="?page=submit&fork=${encodeURIComponent(EX.slug)}" data-nav>Be the first →</a></span>`);
-}
 
 function render() {
-  renderChain(); renderMode(); renderPlacard();
+  renderMap(); renderMode(); renderPlacard();
+  $("discussion").hidden = state.mode !== "builder";
   if (state.mode === "user") { renderUserShot(); renderStep(); renderExample(); renderUserBottom(); }
   else renderBuilder();
 }
@@ -678,7 +686,7 @@ document.addEventListener("click", (e) => {
   if (a) { e.preventDefault(); navTop(a.getAttribute("href")); }
 });
 
-renderHeader(); renderBuiltOnBy(); render();
+renderHeader(); render();
 </script>
 </body>
 </html>
