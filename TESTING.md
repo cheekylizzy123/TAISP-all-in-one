@@ -134,8 +134,10 @@ Needs internet (the check is one unauthenticated GitHub call). Works in mock mod
 
 ## 22. Full demo run (before presenting)
 Fresh browser window, mock mode.
-- [ ] Home → robot click → step 03 → Hackathon Wins → Senior Memory → User mode steps → Project map v1 → v2.
-- [ ] Builder mode → pin 2 → WHY cards → a comment → Reply.
-- [ ] Submit (public repo + `data/mock/screenshot.png`) → agent log → drag a pin → "Answer 3 more WHYs to publish" jumps to the first WHY → answer all → room, year, builder → publish → "Published!" → Your submissions shows it with View / Edit.
-- [ ] Lecture Lens → Project map → Deadline Radar → "← Back to Lecture Lens".
+- [ ] Home: difficulty badges on the feed, click the robot in Your activity → **Find teammates →** on a card (filtered).
+- [ ] Find teammates: post an invite (hackathon, name, major CS/DSAI/AISC, year, I bring / Looking for tags, spots) → on another card **I'm interested** → name, @telegram, Send → "Sent!".
+- [ ] Hackathon Wins → Senior Memory: User mode steps; Version dropdown v1 → v2.
+- [ ] Builder mode: big screenshot, click a pin → code jumps (page stays), WHY cards, AI explanation appears, ask a follow-up; post a Feedback comment, Reply to it.
+- [ ] Lecture Lens → Project map → Deadline Radar opens → "← Back to Lecture Lens".
+- [ ] Submit: a private or nonexistent repo is blocked with Check again → switch to a public repo; pick App (big option); `data/mock/screenshot.png`; agent log → drag a pin → "Answer 3 more WHYs to publish" jumps to the first WHY → answer all → room, year, builder → publish → "Published!" → Your submissions shows it.
 - [ ] Delete the test exhibit afterwards (`data/exhibits/<slug>.json` + its screenshot) if it shouldn't stay.

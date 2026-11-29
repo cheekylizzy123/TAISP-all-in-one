@@ -35,7 +35,7 @@ Deadline: product done by **Mon 30 Nov 12:30**, then a 5-min live demo.
 
 **Opportunities and invites:** `data/opportunities/*.json` holds 4 fictional opportunities (TAISP Mini Hack 2, NTU Campus AI for Good Weekend, TAISP Winter Build Week, Sustainable Cities Datathon; no Telegram links yet, HOME_SPEC step 3 Telegram sync is not built). `data/invites/*.json` holds 6 fictional invites across them (one full); their poster keys are random, so nobody can manage them. New opportunities are added with the hidden admin form **`?page=admin`** ("Add to feed": type, difficulty, title, details, closing date, links; needs `ADMIN_KEY` in `.env`, typed once per session; not linked anywhere).
 
-**Seed content** (fictional demo data, realistic names and text; the README says so; screenshots are drawings by `scripts/make_screenshots.py`; no videos): **Lecture Search API** (backend, AI for Education Hack Sep 2026: 6-box diagram, 4 pins, example request/response); **Plant Pal** (hardware, Hardware Hack Oct 2026, "Best hardware hack": photo + wiring, 5 pins with part cards, one with no code, parts list); **Senior Memory** (v1, v2; Mini Hack Nov 2026), **Lecture Lens** (AI for Education Hack Sep 2025), **Deadline Radar** (built on Lecture Lens). Every pin with code has a hand-written `ai_explanation` (`model: "seed"`) that mock mode shows; live mode ignores seed text and asks the AI. `aigc-detector` and `module-mentor` are local test submissions made in **mock mode** (not committed).
+**Seed content** (fictional demo data, realistic names and text; the README says so; screenshots are drawings by `scripts/make_screenshots.py`; no videos): **Lecture Search API** (backend, AI for Education Hack Sep 2025: 6-box diagram, 4 pins, example request/response); **Plant Pal** (hardware, Hardware Hack Oct 2026, "Best hardware hack": photo + wiring, 5 pins with part cards, one with no code, parts list); **Senior Memory** (v1, v2; Mini Hack Nov 2026), **Lecture Lens** (AI for Education Hack Sep 2025), **Deadline Radar** (built on Lecture Lens). Every pin with code has a hand-written `ai_explanation` (`model: "seed"`) that mock mode shows; live mode ignores seed text and asks the AI. `aigc-detector` and `module-mentor` are local test submissions made in **mock mode** (not committed).
 
 ## Standard workflows
 
@@ -79,7 +79,7 @@ Exhibit (User mode) → bottom card **Build on this · open the GitHub repo ↗*
 
 ## Demo plan (5 min)
 Suggested order, each step maps to a workflow above:
-0. **Home** (15s): hero, click the robot once, step pills, feed date blocks. (0)
+0. **Home** (15s): feed with date blocks and difficulty badges, click the robot in Your activity once, **Find teammates →** on a card. (0)
 1. **Gallery** (10s): search, Year/Track chips, cards. (Workflow 1)
 2. **Senior Memory, User mode** (60s): placard, step through pins; switch v1 → v2 in the Version dropdown to show evolution and the new learning pointer. (1)
 3. **Builder mode** (60s): big screenshot, click pin 2 → code jumps, WHY cards between lines, the AI explanation, ask one follow-up, a Feedback comment. (2, 3)
