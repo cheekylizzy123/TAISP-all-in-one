@@ -13,6 +13,7 @@ A web app for NTU Turing AI Scholars (TAISP). Every student project is shown as 
   - Bottom of the page: a small **"Built on by"** row of links. (The old version roadmap is gone; versions are tabs now.)
 - **Naming:** the UI says **pins** everywhere. The JSON key is still `hotspots` (renaming it would touch every file for no user-visible gain).
 - **Ownership:** on publish, the owner gets a private edit link (`?e=<slug>&key=<secret>`); only the secret's SHA-256 is stored (`owner_key_sha256`) and it's never sent to the page. With a valid key the exhibit shows "Edit this exhibit" (`exhibit_page.edit_screen`, sharing `editor.py` with the submit review): edit placard, learning pointer, video link, pins (move, add, label, delete), screenshot. `scripts/owner_link.py <slug>` makes/replaces the link for existing exhibits.
+- **Your submissions** (`?page=mine`, button top-right of the gallery): every exhibit this browser holds a valid key for, with View / Edit. Keys live in the session and in a `hall_keys` cookie (1 year), written by `ownership.sync()` from a 1px iframe because Python can only read cookies. On another device, paste the edit link on that page.
 - **Forms have no default inputs:** no placeholders, no preselected options. Fields only start filled when they hold the agent's draft or the exhibit's saved content.
 - **Submit flow = repo agent:** see below.
 - **Last, only after everything else works:** Study Wing (module page + question thread + "this helped" button) and a profile with a "helped" count.
@@ -22,7 +23,7 @@ Deadline: product done by **Mon 30 Nov 12:30**, then a 5-min live demo.
 ## Stack and rules
 - Python (venv in `.venv`), Streamlit, `anthropic`, `requests`, `python-dotenv`, `streamlit-image-coordinates`.
 - **No database:** one JSON file per exhibit in `data/exhibits/<slug>.json`, screenshots in `data/screenshots/`.
-- `app.py` routes by query param: `?e=<slug>` exhibit, `?page=submit` submit flow, otherwise the gallery.
+- `app.py` routes by query param: `?e=<slug>` exhibit, `?page=submit` submit flow, `?page=mine` your submissions, otherwise the gallery.
 - The exhibit view is ONE self-contained HTML/CSS/JS template (`templates/exhibit.html`) rendered with `st.iframe`. Version tabs, mode toggle, steps, hotspot clicks and code switching run in JS (no Streamlit rerun). Streamlit handles forms only.
 - Exhibit content goes into the template as escaped JSON data, never as raw HTML. Links must be `http(s)`.
 - Streamlit's iframe sandbox blocks `target="_top"` links. Internal links in the template use `data-nav` and navigate through a function created in the parent page (`navTop`).

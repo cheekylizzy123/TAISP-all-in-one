@@ -3,6 +3,8 @@ import re
 
 import streamlit as st
 
+import ownership
+
 from exhibits import ROOT, latest_version, list_exhibits
 
 MONTHS = "jan feb mar apr may jun jul aug sep oct nov dec".split()
@@ -26,8 +28,18 @@ def _go_submit():
     st.query_params["page"] = "submit"
 
 
+def _go_mine():
+    st.query_params.clear()
+    st.query_params["page"] = "mine"
+
+
 def show():
     exhibits = list_exhibits()
+
+    n_mine = len(ownership.my_exhibits())
+    _, top_right = st.columns([4, 1])
+    top_right.button(f"Your submissions ({n_mine})" if n_mine else "Your submissions", on_click=_go_mine,
+                     icon=":material/person:", width="stretch")
 
     left, right = st.columns([4, 1], vertical_alignment="bottom")
     left.title("Hall of Builds")

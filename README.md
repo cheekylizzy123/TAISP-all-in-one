@@ -19,9 +19,10 @@ Open http://localhost:8501. The terminal stays busy while the app runs; stop it 
 
 | File | What it does |
 |---|---|
-| `app.py` | Router: `?e=<slug>` exhibit, `?page=submit` submit flow, else gallery |
+| `app.py` | Router: `?e=<slug>` exhibit, `?page=submit` submit flow, `?page=mine` your submissions, else gallery |
 | `gallery.py` | Rooms as tabs, exhibit cards |
 | `exhibit_page.py` + `templates/exhibit.html` | The exhibit (version tabs, User/Builder modes, all in JS), discussion form, owner edit screen |
+| `mine_page.py` + `ownership.py` | "Your submissions": exhibits this browser owns (keys kept in a cookie), View / Edit |
 | `editor.py` | Shared editor (placard, pins: move/add/label/delete) for submit review and owner edits |
 | `exhibits.py` | Load/save exhibit JSON, comments, render the template |
 | `submit_page.py` | Submit form → agent log → review (drag pins, edit) → approve |

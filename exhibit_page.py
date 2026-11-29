@@ -6,7 +6,8 @@ import streamlit as st
 from PIL import Image
 
 import editor
-from exhibits import ROOT, TAGS, add_comment, is_owner, list_exhibits, load_exhibit, render_exhibit_html, save_exhibit
+import ownership
+from exhibits import ROOT, TAGS, add_comment, list_exhibits, load_exhibit, render_exhibit_html, save_exhibit
 from gallery import _room_sort_key
 
 P = "ed"  # widget-key prefix for the edit screen
@@ -17,16 +18,6 @@ def _back():
     st.session_state.pop("editing", None)
 
 
-def _owner_key(ex):
-    """The owner key from the URL (?key=...) or remembered in this browser session."""
-    keys = st.session_state.setdefault("owner_keys", {})
-    url_key = st.query_params.get("key")
-    if url_key and is_owner(ex, url_key):
-        keys[ex["slug"]] = url_key
-    key = keys.get(ex["slug"])
-    return key if is_owner(ex, key) else None
-
-
 def _edit_link(slug, key):
     base = str(getattr(st.context, "url", "") or "").split("?")[0] or "http://localhost:8501/"
     return f"{base}?e={quote(slug)}&key={quote(key)}"
@@ -34,7 +25,7 @@ def _edit_link(slug, key):
 
 def show(slug):
     ex = load_exhibit(slug)
-    owner_key = _owner_key(ex) if ex else None
+    owner_key = ownership.key_for(ex)
 
     a, b = st.columns([4, 1], vertical_alignment="center")
     a.button("← Back to the Hall", on_click=_back, type="tertiary")

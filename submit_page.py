@@ -7,6 +7,7 @@ from PIL import Image
 
 import agent
 import editor
+import ownership
 from exhibits import EXHIBITS_DIR, ROOT, list_exhibits, load_exhibit, save_exhibit, set_owner_key
 from gallery import _room_sort_key
 from github_repo import RepoError, parse_repo_url
@@ -147,7 +148,7 @@ def review(s):
                 st.error(e)
             return
         slug, key = publish(s, values)
-        st.session_state.setdefault("owner_keys", {})[slug] = key
+        ownership.remember(slug, key)
         st.session_state.just_published = slug
         _reset()
         _go(e=slug)
