@@ -3,7 +3,7 @@
 Run the app (`.venv/bin/streamlit run app.py`; restart it after pulling new code) and work through the sections that touch what you changed. Mock mode (`USE_MOCK=true`, the default without an API key) is enough for everything except the live-agent checks. For ownership/privacy checks, use a second browser or a private window as "someone else". Automated sanity check for data: `.venv/bin/python scripts/check_exhibits.py`.
 
 ## 1. Home page
-- [ ] `/` shows the same top bar as every other page (logo, TAISP Archives, nav, Submit a build, bell, Account + avatar). No "Everything TAISP" hero.
+- [ ] `/` shows the same top bar as every other page (TAISP Archives with no logo box, nav, Submit a build, bell, Account + avatar). No "Everything TAISP" hero.
 - [ ] Right column: **Your activity** with the robot (~80px) at the top-right of the card; clicking the robot cycles BEEP BOOP → TRUST THE PROCESS → TAKE A BREAK → THE ADVENTURE STARTS NOW! without reloading; Tab + Enter works; "reduce motion" stops the animation.
 - [ ] Your activity has two rows (Invites, Comments); rows with 0 are greyed out and not clickable; non-zero rows open the inbox / Your submissions.
 - [ ] Then the doors: Open Invites (peach), Hackathon Wins (purple), Open Projects (white, Coming soon); each opens its page and presses down on click.

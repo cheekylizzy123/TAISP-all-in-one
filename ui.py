@@ -182,9 +182,9 @@ def logo_html(cls="logo"):
     return f'<span class="{cls} logo-text" aria-label="TAISP">TAISP</span>'
 
 
-def top_bar(current=None, bell_count=0, show_logo=True):
-    """Every page, identical (Home included): logo + name (top left), nav, Submit a build keycap, bell,
-    Account + initials avatar."""
+def top_bar(current=None, bell_count=0, show_logo=False):
+    """Every page, identical (Home included): the name "TAISP Archives" (top left, no logo), nav, Submit a build
+    keycap, bell, Account + initials avatar."""
     badge = f'<span class="n">{bell_count}</span>' if bell_count else ""
     nav = "".join(f'<a class="nav{" on" if key == current else ""}" href="{href}">{esc(label)}</a>' for label, href, key in NAV)
     st.html(f"""<div class="hb"><div class="hb-top">

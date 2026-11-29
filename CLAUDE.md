@@ -8,7 +8,7 @@ Deadline: product done by **Mon 30 Nov 12:30**, then a 5-min live demo.
 
 **Robot mascot** (`robot.py`): one inline SVG drawn to the TAISP sticker description (beige handheld-computer body with a darker right side, white screen face, speaker-dot triangle, T·A·I·S·P keypad + maroon keys, purple headphones, gloves, sneakers with purple soles); the official artwork is used instead if `assets/taisp_robot.svg`/`.png` exists. Click it to cycle moods (BEEP BOOP · TRUST THE PROCESS · TAKE A BREAK · THE ADVENTURE STARTS NOW!) with a caption pill. CSS-only float, blink (~4 s) and wave (faster on hover), all off under `prefers-reduced-motion`; the only JS is the mood click; it's a `<button aria-label="Change the robot's mood">`.
 
-**Every page** starts with the same top bar (`ui.top_bar`, drawn once by `app.py`, identical on every page including Home): TAISP logo + **TAISP Archives** (top left; the name comes from `ui.APP_NAME`, also the browser tab title), nav **Home · Find teammates · Hackathon Wins · Open Projects** (current page highlighted; exhibits count as Hackathon Wins), a peach **Submit a build** keycap, the invite bell, and "Account" with an initials avatar. The logo is the official file `assets/taisp_logo.svg` or `.png` (never redrawn); until it's added a text placeholder "TAISP" is shown.
+**Every page** starts with the same top bar (`ui.top_bar`, drawn once by `app.py`, identical on every page including Home): **TAISP Archives** (top left, no logo; the name comes from `ui.APP_NAME`, also the browser tab title), nav **Home · Find teammates · Hackathon Wins · Open Projects** (current page highlighted; exhibits count as Hackathon Wins), a peach **Submit a build** keycap, the invite bell, and "Account" with an initials avatar. (`ui.logo_html` still exists, for the official `assets/taisp_logo.svg`/`.png`, but the top bar doesn't show a logo.)
 
 | Page | URL | What you can do |
 |---|---|---|
@@ -101,7 +101,7 @@ Rules for the demo:
 - **Editing from another device or by teammates needs real login (roadmap).** Ownership is per browser: the submitting browser keeps a secret key in a cookie, so only it sees Edit / Your submissions / the invite bell. Real login would be Streamlit `st.login` with Microsoft/Google (NTU accounts), storing owner emails in the JSON; ~30–60 min plus app registration. Until then, an admin can recover access with `scripts/owner_link.py` (not mentioned anywhere in the UI).
 - No deleting a whole exhibit, no comment moderation/deleting, no builders' profiles.
 - Mock-made exhibits (`aigc-detector`, `module-mentor`) have sample content and "View on GitHub" links that 404.
-- **Branding:** `assets/taisp_logo.svg`/`.png` isn't in the repo yet (text placeholder shown). The README title is typed by hand (Markdown can't read `APP_NAME`).
+- **Branding:** the top bar shows the name only, no logo (`assets/taisp_logo.svg`/`.png` isn't in the repo). The README title is typed by hand (Markdown can't read `APP_NAME`).
 - **Home/teammates gaps:** the opportunity feed is 4 hand-written fictional opportunities (HOME_SPEC step 3 Telegram sync not built; new ones via `?page=admin`); Open Projects is a "Coming soon" page (step 4); no Telegram bot notifications (the website bell is the only ping); the Account avatar shows fixed initials ("TS"), no login; invites and the bell are per browser (see login above).
 - **AI chat never run against the real API** (same as the agent): mock mode is tested end to end; live mode is written but untested.
 - Study Wing / profile not started (only after everything above).
