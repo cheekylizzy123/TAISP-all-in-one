@@ -6,6 +6,8 @@ Deadline: product done by **Mon 30 Nov 12:30**, then a 5-min live demo.
 
 ## What the app does today
 
+**Robot mascot** (`robot.py`): one inline SVG drawn to the TAISP sticker description (beige handheld-computer body with a darker right side, white screen face, speaker-dot triangle, T·A·I·S·P keypad + maroon keys, purple headphones, gloves, sneakers with purple soles); the official artwork is used instead if `assets/taisp_robot.svg`/`.png` exists. Click it to cycle moods (BEEP BOOP · TRUST THE PROCESS · TAKE A BREAK · THE ADVENTURE STARTS NOW!) with a caption pill. CSS-only float, blink (~4 s) and wave (faster on hover), all off under `prefers-reduced-motion`; the only JS is the mood click; it's a `<button aria-label="Change the robot's mood">`.
+
 **Every page** starts with the same top bar (`ui.top_bar`, drawn once by `app.py`): TAISP logo + **TAISP Archives** (top left; the name comes from `ui.APP_NAME`, also the browser tab title), nav **Home · Find teammates · Hackathon Wins · Open Projects** (current page highlighted; exhibits count as Hackathon Wins), a peach **Submit a build** keycap, the invite bell, and "Account" with a placeholder avatar. The home page hides the small logo (the big one is in the hero). The logo is the official file `assets/taisp_logo.svg` or `.png` (never redrawn); until it's added a text placeholder "TAISP" is shown.
 
 | Page | URL | What you can do |
