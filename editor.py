@@ -203,10 +203,29 @@ def _sync_selected(es, p, pin):
     if es.get("type") == "hardware" and k("pname") in ss:
         pin["part"] = {"name": ss.get(k("pname"), ""), "model": ss.get(k("pmodel"), ""),
                        "role": ss.get(k("prole"), ""), "datasheet": ss.get(k("pds"), "")}
-    for w in pin.get("whys", []):
-        key = f"{p}_why_{w['wid']}"
-        if key in ss:
-            w["draft"] = ss[key]
+
+
+def _sync_whys(es, p):
+    """WHY answers are drawn for every pin (in the Explain your decisions panel); keep their drafts in the state."""
+    ss = st.session_state
+    for pin in es["pins"]:
+        for w in pin.get("whys", []):
+            key = f"{p}_why_{w['wid']}"
+            if key in ss:
+                w["draft"] = ss[key]
+
+
+def open_whys(es, p):
+    """(pin number, why) for every WHY that still has no answer, in pin order."""
+    return [(i, w) for i, pin in enumerate(es["pins"], 1) for w in pin.get("whys", []) if _why_open(w, p)]
+
+
+def flag_first_open_why(es, p):
+    """Publish was clicked with WHYs missing: outline the first one in red and scroll to it."""
+    first = open_whys(es, p)
+    if first:
+        st.session_state[f"{p}_why_flag"] = first[0][1]["wid"]
+        st.session_state[f"{p}_why_flag_n"] = st.session_state.get(f"{p}_why_flag_n", 0) + 1
 
 
 def _pin_fields(es, p, pin, i, hw, be, node_ids, node_label):
@@ -232,21 +251,73 @@ def _pin_fields(es, p, pin, i, hw, be, node_ids, node_label):
     c2.text_input("Highlighted lines (comma-separated)", ", ".join(map(str, pin.get("highlight", []))), key=k("hl"))
     with st.expander("Code excerpt", expanded=False):
         st.text_area("Code excerpt", pin.get("code", ""), key=k("code"), height=200, label_visibility="collapsed")
-    for w in pin.get("whys", []):
-        key = f"{p}_why_{w['wid']}"
-        with st.container(border=True):
-            lines = (pin.get("code") or "").split("\n")
-            idx = int(w["line"]) - int(pin.get("start_line") or 1)
-            if 0 <= idx < len(lines) and lines[idx]:
-                st.code(f"{w['line']}  {lines[idx]}", language=None)
-            st.markdown(f"**WHY · {w['question']}**")
-            st.text_area("Your answer", w.get("draft", w.get("answer")) or "", key=key, height=80, label_visibility="collapsed")
-            sug = w.get("suggestion")
-            if sug and sug.get("text"):
-                st.caption(f"From commit {sug.get('commit', '')}: “{sug['text']}”")
-                st.button("Use this", key=f"{p}_use_{w['wid']}", on_click=_use_suggestion, args=(key, sug["text"]))
-            st.button("Not a real decision: remove", key=f"{p}_rmwhy_{w['wid']}", type="tertiary",
-                      on_click=_remove_why, args=(pin, w["wid"]))
+    if pin.get("whys"):
+        n = len(pin["whys"])
+        st.caption(f"This pin has {n} WHY question{'s' if n > 1 else ''}: answer {'them' if n > 1 else 'it'} in **Explain your decisions** below.")
+
+
+def _why_panel(es, p):
+    """All WHY questions in one place. Orange "Action needed" panel while any is unanswered."""
+    items = [(i, pin, w) for i, pin in enumerate(es["pins"], 1) for w in pin.get("whys", [])]
+    if not items:
+        return
+    done = sum(1 for _, _, w in items if not _why_open(w, p))
+    flag = st.session_state.get(f"{p}_why_flag")
+    box = lambda key: f'.stApp [data-testid="stVerticalBlock"].st-key-{key}'  # beats the global sticker-card rule
+    css = [f"""{box(p + "_whypanel")} {{ background: #f7d9b8 !important; border: 2px solid #1d1535 !important;
+              border-left: 6px solid #e8743b !important; border-radius: 14px !important; padding: 16px 18px !important;
+              box-shadow: 3px 3px 0 #1d1535 !important; }}
+            .stApp [data-testid="stVerticalBlock"][class*="st-key-{p}_whybox_"] {{ background: #fff !important; border-radius: 12px !important;
+              padding: 12px 14px !important; border: 2px solid #e4def2 !important; box-shadow: none !important; }}"""]
+    if done == len(items):  # all answered: calm white panel with a purple edge
+        css.append(f"{box(p + '_whypanel')} {{ background: #fff !important; border-left-color: #3a2d8f !important; }}")
+    for _, _, w in items:
+        if not _why_open(w, p):
+            continue
+        flagged = w["wid"] == flag
+        css.append(f"{box(p + '_whybox_' + w['wid'])} {{ border: 3px solid {'#c0262d' if flagged else '#e8743b'} !important;"
+                   f" box-shadow: {'0 0 0 4px #f4c7c3' if flagged else 'none'} !important; }}")
+    st.html("<style>" + "\n".join(css) + "</style>")
+    with st.container(key=f"{p}_whypanel"):
+        if done < len(items):
+            st.markdown('<span style="font-family:JetBrains Mono,monospace;font-size:12px;font-weight:700;letter-spacing:.06em;'
+                        'background:#e8743b;color:#1d1535;border:2px solid #1d1535;border-radius:99px;padding:2px 10px">ACTION NEEDED</span>',
+                        unsafe_allow_html=True)
+        st.markdown(f"### Explain your decisions  \n**{done} of {len(items)} answered.** "
+                    "Answer each WHY in a sentence or two, or remove it if it isn't a real decision.")
+        for i, pin, w in items:
+            key = f"{p}_why_{w['wid']}"
+            is_open = _why_open(w, p)
+            with st.container(key=f"{p}_whybox_{w['wid']}"):
+                mark = "" if is_open else "✓ "
+                st.markdown(f"**{mark}WHY · {w['question']}**  \n"
+                            f"<span style='color:#575070;font-size:13px'>Pin {i} · {pin.get('label') or '(no label)'} · "
+                            f"{pin.get('file') or ''} line {w['line']}</span>", unsafe_allow_html=True)
+                lines = (pin.get("code") or "").split("\n")
+                idx = int(w["line"]) - int(pin.get("start_line") or 1)
+                if 0 <= idx < len(lines) and lines[idx]:
+                    st.code(f"{w['line']}  {lines[idx]}", language=None)
+                if is_open and w["wid"] == flag:
+                    st.markdown("<span style='color:#c0262d;font-weight:700'>Answer this to publish.</span>", unsafe_allow_html=True)
+                st.text_area(f"Your answer to: {w['question']}", w.get("draft", w.get("answer")) or "", key=key, height=80,
+                             label_visibility="collapsed")
+                sug = w.get("suggestion")
+                if sug and sug.get("text"):
+                    st.caption(f"From commit {sug.get('commit', '')}: “{sug['text']}”")
+                c1, c2 = st.columns([1, 1])
+                if sug and sug.get("text"):
+                    c1.button("Use this", key=f"{p}_use_{w['wid']}", on_click=_use_suggestion, args=(key, sug["text"]))
+                c2.button("Not a real decision: remove", key=f"{p}_rmwhy_{w['wid']}", type="tertiary",
+                          on_click=_remove_why, args=(pin, w["wid"]))
+    n = st.session_state.get(f"{p}_why_flag_n")
+    if flag and n and st.session_state.get(f"{p}_why_flag_done") != n:
+        st.session_state[f"{p}_why_flag_done"] = n  # scroll once per click
+        st.iframe(f"<!-- {n} --><script>(function go(t) {{ try {{"
+                  f" const el = parent.document.querySelector('.st-key-{p}_whybox_{flag}'), main = parent.document.querySelector('[data-testid=\"stMain\"]');"
+                  " if (!el || !main) { if (t < 20) setTimeout(() => go(t + 1), 100); return; }"
+                  " main.scrollTo({ top: main.scrollTop + el.getBoundingClientRect().top - 120, behavior: 'smooth' });"
+                  " const ta = el.querySelector('textarea'); if (ta) setTimeout(() => ta.focus({ preventScroll: true }), 500);"
+                  " } catch (e) {} })(0)</script>", height=1)
 
 
 def _image_column(es, p, pins, be, diagram):
@@ -277,16 +348,13 @@ def render(es, p, rooms):
     if pins and es.get("sel") not in pids:
         es["sel"] = pids[0]
 
+    _sync_whys(es, p)
     st.html(STICKY_CSS)
     st.subheader("1 · Pins")
     left, right = st.columns([1.15, 1], gap="large")
     with left:
         _image_column(es, p, pins, be, diagram)
     with right:
-        whys = [w for x in pins for w in x.get("whys", [])]
-        if whys:
-            done = sum(1 for w in whys if not _why_open(w, p))
-            st.caption(f"WHY questions answered: **{done} of {len(whys)}**. Answer each one, or remove it if it isn't a real decision.")
         if pins:
             es["sel"] = st.radio("Pins", pids, index=pids.index(es["sel"]), key=f"{p}_sel_{es['round']}",
                                  format_func=lambda pid: _pin_list_label(pids.index(pid) + 1, pins[pids.index(pid)], p))
@@ -301,6 +369,8 @@ def render(es, p, rooms):
             _sync_selected(es, p, sel)
         else:
             st.info("No pins yet. Add one to point at a part of your project.")
+
+    _why_panel(es, p)
 
     if be:
         st.subheader("Diagram")

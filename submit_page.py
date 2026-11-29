@@ -43,18 +43,12 @@ def show():
         s["fork"] = fork
     st.button("← Back to the Hall", on_click=_go, kwargs={"page": "hall"}, type="tertiary")
     st.title("Submit your build")
-    _cost_counter()
+    if agent.use_mock():
+        st.caption("🧪 Mock mode: the agent replays a recorded run, no API calls.")
     if s["stage"] == "review":
         review(s)
     else:
         form(s)
-
-
-def _cost_counter():
-    t = agent.usage_totals()
-    mode = ("🧪 Mock mode: the agent replays a recorded run, no API calls" if agent.use_mock()
-            else f"🟢 Live agent ({agent.MODEL}, pins: {agent.PIN_MODEL})")
-    st.caption(f"{mode}  ·  API spend so far: **${t['cost_usd']:.4f}** over {t['runs']} agent runs ({t['tokens']:,} tokens)")
 
 
 # ---------------------------------------------------------------- step 1: form
@@ -226,8 +220,8 @@ def review(s):
         st.info(notices[s["mode"]])
     cost = agent.run_cost(s.get("run_id"))
     note = {"mock": " (mock mode: no API calls)", "cache": " (cached draft reused)"}.get(s["mode"], "")
-    st.markdown(f"**Cost of this submission: ${cost:.4f}**{note}")
     with st.expander(f"Agent log ({len(s.get('log', []))} steps)"):
+        st.markdown(f"**Cost of this submission: ${cost:.4f}**{note}")
         for line in s.get("log", []):
             st.write("· " + line)
 
@@ -235,9 +229,14 @@ def review(s):
     editor.render(s["es"], P, rooms)
 
     st.divider()
-    a, b, _ = st.columns([1, 1, 3])
-    if a.button("Approve and publish →", type="primary", width="stretch"):
+    missing = len(editor.open_whys(s["es"], P))
+    label = (f"Answer {missing} more WHY{'s' if missing > 1 else ''} to publish" if missing else "Approve and publish →")
+    a, b, _ = st.columns([1.4, 1, 2.6])
+    if a.button(label, type="primary", width="stretch", key="publish_btn"):  # stays clickable; with WHYs missing it shows the first one
         values, errors = editor.collect(s["es"], P, require_whys=True)
+        if missing:
+            editor.flag_first_open_why(s["es"], P)
+            st.rerun()
         if errors:
             for e in errors:
                 st.error(e)

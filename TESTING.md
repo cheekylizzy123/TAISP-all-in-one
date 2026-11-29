@@ -58,13 +58,16 @@ Run the app (`.venv/bin/streamlit run app.py`; restart it after pulling new code
 
 ## 10. Submit: form and agent
 - [ ] Project type must be picked first; the form changes for App / Hardware / Backend.
-- [ ] Mock mode: the agent log streams and the review screen shows "Cost of this submission: $0.0000 (mock mode)".
+- [ ] No "API spend so far" line at the top of the submit page.
+- [ ] Mock mode: the agent log streams; on the review screen the **Agent log** expander shows "Cost of this submission: $0.0000 (mock mode: no API calls)".
 
 ## 11. Submit: review and pin editor
 - [ ] Image with pins on the left (stays in view while scrolling), pin list + selected pin's fields on the right.
 - [ ] Dragging a pin is smooth and it stays where you drop it; clicking empty space moves the selected pin; arrow keys nudge it.
 - [ ] Switching pins keeps edits made to other pins.
-- [ ] Publishing needs every WHY answered or removed; "Use this" fills a commit suggestion.
+- [ ] **Explain your decisions** sits under the pins: orange "Action needed" panel with "0 of N answered"; each open WHY has an orange outline; answering one turns it calm with ✓ and updates the count; all answered → the panel turns white.
+- [ ] The publish button reads "Answer N more WHYs to publish" (N counts down as you answer) and is still clickable: clicking it doesn't publish, scrolls to the first open WHY, outlines it red and shows "Answer this to publish."
+- [ ] With every WHY answered or removed, the button reads "Approve and publish →" and publishes. "Use this" fills a commit suggestion; "Not a real decision: remove" removes the WHY.
 
 ## 12. Publish and ownership
 - [ ] After publishing, the exhibit opens with a simple "Published!" message; no keys or links are shown anywhere.
