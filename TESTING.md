@@ -89,3 +89,13 @@ Run the app (`.venv/bin/streamlit run app.py`; restart it after pulling new code
 ## 19. Hardware and backend exhibits
 - [ ] Hardware: Photo/Wiring switch, part cards, parts list, "No code for this part".
 - [ ] Backend: diagram instead of a screenshot; clicking a box selects its pin; Example box in User mode.
+
+## 20. Public repo check, time limits and README fallback
+Needs internet (the check is one unauthenticated GitHub call). Works in mock mode too.
+- [ ] **Private repo:** submit with a repo you've set to private → the agent does **not** run; the message "We can't see this repo. It's probably private. Make it public on GitHub (Settings → General → Danger Zone → Change repository visibility → Public), then click Check again." shows, with "Open the repo's settings on GitHub ↗" (opens `https://github.com/<owner>/<repo>/settings`).
+- [ ] **Check again:** while still private it says "Still can't see it…"; make the repo public on GitHub, click **Check again** → the agent runs and the review screen opens with your inputs (screenshot, video, type) kept.
+- [ ] **Nonexistent repo** (e.g. `https://github.com/octocat/this-repo-does-not-exist-xyz`) → same message and buttons; the agent doesn't run.
+- [ ] **Malformed URL** (e.g. `github.com/octocat` or a GitLab link) → "That doesn't look like a GitHub repo link (github.com/owner/repo)."
+- [ ] **Change the repo link** goes back to the form.
+- [ ] **README fallback:** from the blocked screen, upload a README (.md/.txt) → **Draft from the README** → review screen with pins that have no code excerpts.
+- [ ] **Time limit (live agent only):** a run can never take more than ~2 minutes; if it does, you see "The agent took too long. Try again, or upload your README instead." with **Try again** and the README upload.

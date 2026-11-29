@@ -10,8 +10,11 @@ import editor
 import ownership
 from exhibits import EXHIBITS_DIR, ROOT, add_owner_key, list_exhibits, load_exhibit, save_exhibit
 from gallery import _room_sort_key
-from github_repo import RepoError, parse_repo_url
+from github_repo import RepoError, check_public, parse_repo_url
 
+PRIVATE_MSG = ("We can't see this repo. It's probably private. Make it public on GitHub (Settings → General → "
+               "Danger Zone → Change repository visibility → Public), then click Check again.")
+BAD_URL_MSG = "That doesn't look like a GitHub repo link (github.com/owner/repo)."
 TAGLINE = "Paste your repo, a demo video and one screenshot. The repo agent reads your code and drafts the exhibit; you fix anything it got wrong."
 P = "rv"  # widget-key prefix for the review editor
 TYPES = {"app": "App (web, mobile, desktop)", "hardware": "Hardware", "backend": "Backend / API / pipeline (no screen)"}
@@ -73,7 +76,11 @@ def form(s):
     if s.get("fork"):
         parent = load_exhibit(s["fork"])
         if parent:
-            st.info(f"You're building on **{parent['title']}**. Your exhibit will be linked under its \"Built on by\" row.")
+            st.info(f"You're building on **{parent['title']}**. Both projects' maps will link to each other.")
+
+    if s.get("block"):
+        _blocked(s)
+        return
 
     kind = st.radio("What kind of project is it?", list(TYPES), index=None, horizontal=True, key="in_type",
                     format_func=TYPES.get)
@@ -98,8 +105,8 @@ def form(s):
     if repo or not hw:
         try:
             parse_repo_url(repo)
-        except RepoError as e:
-            problems.append(str(e))
+        except RepoError:
+            problems.append(BAD_URL_MSG)
     if video and not re.match(r"^https?://", video.strip()):
         problems.append("The video link should start with http(s)://")
     if shot is None and not be:
@@ -122,14 +129,78 @@ def form(s):
             st.error(p)
         return
 
+    pending = {"repo": repo.strip(), "video": video.strip(), "kind": kind, "image": image, "wiring": wiring_image}
+    if pending["repo"] and not _repo_is_public(s, pending):
+        st.rerun()
+    _run(s, pending)
+
+
+# ---------------------------------------------------------------- public-repo check, README fallback, run
+
+def _repo_is_public(s, pending):
+    """Unauthenticated GitHub check before the agent runs. Not public -> remember the inputs and show the block."""
+    status, owner, name = check_public(pending["repo"])
+    if status == "ok":
+        s.pop("block", None)
+        return True
+    s["pending"] = pending
+    s["block"] = {"why": "bad_url"} if status == "bad_url" else {"why": "private", "owner": owner, "name": name}
+    return False
+
+
+def _clear_block():
+    s = _state()
+    s.pop("block", None)
+    s.pop("pending", None)
+
+
+def _blocked(s):
+    """Shown instead of the form when the repo isn't public, or the agent timed out."""
+    block, pending = s["block"], s.get("pending") or {}
+    if block["why"] == "private":
+        st.error(PRIVATE_MSG)
+        st.link_button("Open the repo's settings on GitHub ↗", f"https://github.com/{block['owner']}/{block['name']}/settings")
+    elif block["why"] == "timeout":
+        st.error(agent.TIMEOUT_MSG)
+    else:
+        st.error(BAD_URL_MSG)
+    a, b, _ = st.columns([1, 1, 2])
+    if block["why"] == "private" and a.button("Check again", type="primary", width="stretch"):
+        if _repo_is_public(s, pending):
+            _run(s, pending)
+            return
+        st.warning("Still can't see it. Check that the repo is public, then try again.")
+    if block["why"] == "timeout" and a.button("Try again", type="primary", width="stretch"):
+        s.pop("block", None)
+        _run(s, pending)
+        return
+    b.button("Change the repo link", on_click=_clear_block, width="stretch")
+
+    if pending:
+        st.markdown("**Or upload your README instead.** The agent drafts the exhibit from it (without code excerpts).")
+        readme = st.file_uploader("README (.md or .txt)", type=["md", "markdown", "txt"], key="readme_up")
+        if st.button("Draft from the README", disabled=readme is None):
+            text = readme.getvalue().decode("utf-8", errors="replace")
+            if not text.strip():
+                st.error("That README is empty.")
+                return
+            s.pop("block", None)
+            _run(s, pending, readme=text)
+
+
+def _run(s, pending, readme=None):
     log, result = [], None
-    with st.status("The repo agent is reading your code...", expanded=True) as status:
-        for event in agent.run_agent(repo, image_bytes=image, kind=kind):
+    label = "Drafting from your README..." if readme else "The repo agent is reading your code..."
+    with st.status(label, expanded=True) as status:
+        for event in agent.run_agent(pending["repo"], image_bytes=pending["image"], kind=pending["kind"], readme=readme):
             if event["type"] == "step":
                 log.append(event["text"])
                 st.write(event["text"])
             elif event["type"] == "error":
-                status.update(label="The agent couldn't read that repo", state="error")
+                status.update(label="The agent stopped", state="error")
+                if event.get("code") == "timeout":
+                    s["pending"], s["block"] = pending, {"why": "timeout"}
+                    st.rerun()
                 st.error(event["text"])
                 return
             elif event["type"] == "result":
@@ -137,9 +208,11 @@ def form(s):
         status.update(label="Draft ready", state="complete", expanded=False)
 
     editor.clear_widgets(P)
-    s.update(stage="review", draft=result["draft"], mode=result["mode"], log=log, repo=repo.strip(),
-             run_id=result.get("run_id"),
-             type=kind, es=editor.state_from_draft(result["draft"], image, video.strip(), kind, wiring_image))
+    s.pop("block", None)
+    s.pop("pending", None)
+    s.update(stage="review", draft=result["draft"], mode=result["mode"], log=log, repo=pending["repo"],
+             run_id=result.get("run_id"), type=pending["kind"],
+             es=editor.state_from_draft(result["draft"], pending["image"], pending["video"], pending["kind"], pending["wiring"]))
     st.rerun()
 
 

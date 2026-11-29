@@ -10,6 +10,7 @@ import requests
 API = "https://api.github.com"
 MAX_FILE_BYTES = 60_000      # bigger files are cut off (and the agent is told so)
 MAX_LIST_ENTRIES = 200
+GITHUB_TIMEOUT = 10          # seconds, every GitHub request
 
 _URL = re.compile(r"^https?://(?:www\.)?github\.com/([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+?)(?:\.git)?(?:/.*)?$")
 
@@ -24,6 +25,24 @@ def parse_repo_url(url):
     if not m:
         raise RepoError("That doesn't look like a GitHub repo URL (https://github.com/owner/repo).")
     return m.group(1), m.group(2)
+
+
+def check_public(url):
+    """Can the agent read this repo? One unauthenticated call (no token, on purpose: a token could see private repos).
+    Returns ("ok" | "bad_url" | "not_public", owner, name). 404, private, rate limits and network errors are all
+    "not_public": the agent wouldn't be able to read it either."""
+    try:
+        owner, name = parse_repo_url(url)
+    except RepoError:
+        return "bad_url", None, None
+    try:
+        r = requests.get(f"{API}/repos/{owner}/{name}", timeout=GITHUB_TIMEOUT,
+                         headers={"Accept": "application/vnd.github+json", "User-Agent": "hall-of-builds"})
+        if r.status_code == 200 and r.json().get("private") is False:
+            return "ok", owner, name
+    except (requests.RequestException, ValueError):
+        pass
+    return "not_public", owner, name
 
 
 def _clean_path(path):
@@ -53,7 +72,7 @@ class GitHubRepo:
         return f"{self.owner}/{self.name}"
 
     def _get(self, path, **kw):
-        r = self.session.get(API + path, timeout=15, **kw)
+        r = self.session.get(API + path, timeout=GITHUB_TIMEOUT, **kw)
         if r.status_code == 404:
             raise RepoError("Not found (is the repo public, and the path right?)")
         if r.status_code == 403 and r.headers.get("x-ratelimit-remaining") == "0":
@@ -78,7 +97,7 @@ class GitHubRepo:
         if path in self.files:
             return self.files[path]
         r = self.session.get(f"{API}/repos/{self.owner}/{self.name}/contents/{path}",
-                             params={"ref": self.branch}, headers={"Accept": "application/vnd.github.raw+json"}, timeout=15)
+                             params={"ref": self.branch}, headers={"Accept": "application/vnd.github.raw+json"}, timeout=GITHUB_TIMEOUT)
         if r.status_code == 404:
             raise RepoError(f"No file at {path}")
         r.raise_for_status()
