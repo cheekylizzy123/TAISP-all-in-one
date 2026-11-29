@@ -158,9 +158,7 @@ def render(es, p, rooms):
     c1, c2 = st.columns(2)
     c1.text_input("Tech stack (comma-separated)", ", ".join(es["stack"]), key=f"{p}_stack")
     c2.text_area("Unfinished business (one per line)", "\n".join(es["unfinished"]), key=f"{p}_unfinished", height=90)
-    c1, c2 = st.columns(2)
-    c1.text_area("Learning pointer: what should juniors take away?", es["lesson"], key=f"{p}_lesson", height=90)
-    c2.text_area("What changed in this version (optional)", es["what_changed"], key=f"{p}_what_changed", height=90)
+    st.text_area("Learning pointer: what should juniors take away?", es["lesson"], key=f"{p}_lesson", height=90)
     st.text_input("Demo video link (optional)", es["video"], key=f"{p}_video")
 
     st.markdown("**Builders**")
@@ -242,7 +240,7 @@ def collect(es, p):
         "placard": {"problem": (ss.get(f"{p}_problem") or "").strip(), "how": (ss.get(f"{p}_how") or "").strip(),
                     "stack": [x.strip() for x in (ss.get(f"{p}_stack") or "").split(",") if x.strip()],
                     "unfinished": [x.strip() for x in (ss.get(f"{p}_unfinished") or "").splitlines() if x.strip()]},
-        "lesson": (ss.get(f"{p}_lesson") or "").strip(), "what_changed": (ss.get(f"{p}_what_changed") or "").strip(),
+        "lesson": (ss.get(f"{p}_lesson") or "").strip(), "what_changed": es.get("what_changed", ""),
         "pins": pins,
     }
     return values, errors

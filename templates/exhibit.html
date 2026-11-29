@@ -37,16 +37,11 @@
   .modes button span { font-size: 12px; }
   .modes button.on { background: var(--primary); color: #fff; }
 
-  /* Version tabs + banner */
-  .tabs { display: flex; gap: 6px; flex-wrap: wrap; border-bottom: 2px solid var(--soft); }
+  /* Version tabs */
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; border-bottom: 2px solid var(--soft); margin-bottom: 18px; }
   .tabs button { border: 0; background: none; padding: 9px 16px; border-radius: 10px 10px 0 0; cursor: pointer; font-family: var(--mono); font-size: 13px; color: var(--muted); }
   .tabs button:hover { color: var(--ink); background: #e6edf2; }
   .tabs button.on { background: var(--soft); color: var(--ink); font-weight: 600; }
-  .banner { background: var(--card); border: 1px solid var(--line); border-top: 0; border-radius: 0 0 14px 14px; padding: 14px 16px; display: grid; gap: 18px; margin-bottom: 18px; }
-  .banner p { margin: 4px 0 0; line-height: 1.5; }
-  .banner.solo { border-top: 1px solid var(--line); border-radius: 14px; }
-  .banner .lesson { border-left: 3px solid var(--accent); padding-left: 12px; }
-  @media (max-width: 800px) { .banner { grid-template-columns: 1fr; } }
 
   /* Layout */
   .split { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 18px; align-items: start; }
@@ -159,7 +154,6 @@
   </header>
 
   <nav class="tabs" id="tabs"></nav>
-  <div class="banner" id="banner"></div>
 
   <!-- USER MODE: what it does -->
   <section id="userView">
@@ -242,14 +236,9 @@ function renderHeader() {
 function renderTabs() {
   // One version: nothing to switch between, so no tab strip.
   $("tabs").hidden = versions.length < 2;
-  $("banner").classList.toggle("solo", versions.length < 2);
   $("tabs").innerHTML = versions.map((v, i) =>
     `<button data-v="${i}" class="${i === state.v ? "on" : ""}">${esc(v.label || v.id || `v${i + 1}`)}</button>`).join("");
   $("tabs").querySelectorAll("button").forEach((b) => b.onclick = () => { state.v = +b.dataset.v; state.sel = 0; render(); });
-  const v = V();
-  // Only "what changed" here; the commit lives in Builder mode's code panel, where it means something.
-  $("banner").hidden = !v.what_changed;
-  $("banner").innerHTML = v.what_changed ? `<div><span class="label">What changed</span><p>${esc(v.what_changed)}</p></div>` : "";
 }
 
 function shotHtml(v) {

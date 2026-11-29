@@ -37,14 +37,12 @@ def show():
     exhibits = list_exhibits()
 
     n_mine = len(ownership.my_exhibits())
-    _, top_right = st.columns([4, 1])
-    top_right.button(f"Your submissions ({n_mine})" if n_mine else "Your submissions", on_click=_go_mine,
-                     icon=":material/person:", width="stretch")
-
-    left, right = st.columns([4, 1], vertical_alignment="bottom")
+    left, right = st.columns([4, 1], vertical_alignment="center")
     left.title("Hall of Builds")
     left.caption("Every TAISP project as an exhibit you can walk through. See what it does, see how it's built, then build on it.")
     right.button("Submit your build →", type="primary", on_click=_go_submit, width="stretch")
+    right.button(f"Your submissions ({n_mine})" if n_mine else "Your submissions", on_click=_go_mine,
+                 icon=":material/person:", width="stretch")
 
     if not exhibits:
         st.info("No exhibits yet. Be the first to submit one.")

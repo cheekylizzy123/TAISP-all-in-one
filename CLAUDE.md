@@ -8,7 +8,7 @@ Deadline: product done by **Mon 30 Nov 12:30**, then a 5-min live demo.
 
 | Page | URL | What you can do |
 |---|---|---|
-| **Gallery** (home) | `/` | Browse exhibits in **rooms** (tabs per hackathon, newest first). Cards show screenshot, title, award, version count, stack. Top right: **Your submissions** (with count) and **Submit your build**. |
+| **Gallery** (home) | `/` | Browse exhibits in **rooms** (tabs per hackathon, newest first). Cards show screenshot, title, award, version count, stack. Top right: **Submit your build**, with **Your submissions** (with count) under it. |
 | **Exhibit** | `?e=<slug>` | Version tabs (only when >1 version), **User mode** / **Builder mode**, placard, "Built on by", discussion form. Owners also see **Edit this exhibit**. |
 | **Submit** | `?page=submit` | Repo URL + video link + screenshot + ownership tick → **repo agent** drafts the exhibit (log streams live) → **review** (pins, placard, builders) → **publish** → one **edit link per builder**. |
 | **Your submissions** | `?page=mine` | Every exhibit this browser can edit: **View**, **Edit**, **🔗 Link** (your edit link). Paste an edit link from a teammate or another device to add one. |
@@ -18,7 +18,7 @@ Deadline: product done by **Mon 30 Nov 12:30**, then a 5-min live demo.
 - **User mode = "what it does":** screenshot with the current pin spotlighted, next to a walkthrough step card ("Step 2 of 4", title, plain-English text, Back/Next, arrow keys). Below: builders (contact only if they opted in), **Build on this**, slides link if any.
 - **Builder mode = "how it's built":** screenshot with numbered pins + comment counts, pin list, and a code panel for the selected pin: file, **View on GitHub ↗** (the file at that version's commit, scrolled to the lines), "AI EXPLANATION", code with real line numbers, highlighted lines, and **senior notes** between lines ("SENIOR NOTE · name · title"). Below: the discussion thread for that pin, plus a General tab.
 - **Placard** (both modes): problem, how it works, tech stack, the version's **learning pointer**, unfinished business, and the **demo video as a link**.
-- **Version tabs** swap screenshot, pins, code, "what changed" banner, learning pointer and video link. One-version exhibits show no tabs; the banner hides when "what changed" is empty.
+- **Version tabs** swap screenshot, pins, code, learning pointer and video link. One-version exhibits show no tabs. (`what_changed` is still stored per version but no longer shown or edited.)
 - **Discussion:** a thread per pin + one general thread. Comments have author, tag (Pro / Con / Question / Idea), text, time. Posting reopens the exhibit in Builder mode on that thread. Seeds carry placeholder mock discussion.
 - **Built on by:** links to exhibits that were submitted via this one's **Build on this**; the child shows a "Built on X" chip.
 
@@ -38,7 +38,7 @@ Exhibit → scroll to **Join the discussion** → pick a thread (General, or a v
 **4. Submit a build (owner)**
 Gallery → **Submit your build** → repo URL, demo video link (optional), one screenshot, tick "I own or wrote this" → **Run the repo agent** (log streams: listing, reading files, placing pins) → review:
 1. **Pins:** drag to fix positions, or select + click; **Add a pin** (label it yourself); **Delete pin**.
-2. **Placard:** title, room (or new room), award, problem, how it works, stack, unfinished business, learning pointer, what changed, video link.
+2. **Placard:** title, room (or new room), award, problem, how it works, stack, unfinished business, learning pointer, video link.
 3. **Builders:** you first, then teammates (contact optional, "Show contact" to publish it).
 4. **Pin details:** label, user text, AI explanation, file, first line, highlighted lines, code.
 → **Approve and publish** → exhibit opens with a **"Published!" box listing one edit link per builder** (copy buttons) → send each builder their link.
@@ -84,6 +84,7 @@ Rules for the demo:
 - `app.py` routes by query param: `?e=<slug>` exhibit, `?page=submit` submit flow, `?page=mine` your submissions, otherwise the gallery.
 - Files: `gallery.py`, `exhibit_page.py` (exhibit + discussion form + owner edit screen), `templates/exhibit.html` (the exhibit, all JS), `submit_page.py`, `editor.py` (shared editor: pins, placard, builders), `mine_page.py` + `ownership.py` (owner keys, cookie), `agent.py` + `github_repo.py` (repo agent), `exhibits.py` (load/save/render, comments, owner keys).
 - The exhibit view is ONE self-contained HTML/CSS/JS template rendered with `st.iframe`. Version tabs, mode toggle, steps, pin clicks and code switching run in JS (no Streamlit rerun). Streamlit handles forms only.
+- **Page changes scroll to the top** (opening an exhibit, publishing, finishing an edit): `app.py` injects a scroll script when the route changes. Same-page reruns (posting a comment) keep their position.
 - Exhibit content goes into the template as escaped JSON data, never as raw HTML. Links must be `http(s)`. Owner key hashes are stripped before rendering.
 - Streamlit's iframe sandbox blocks `target="_top"` links. Internal links in the template use `data-nav` and navigate through a function created in the parent page (`navTop`). The same trick writes the owner-keys cookie (`ownership.sync()`).
 - **Naming:** the UI says **pins** everywhere. The JSON key is still `hotspots`.
