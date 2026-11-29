@@ -256,7 +256,7 @@ function renderHeader() {
   if (EX.award) chips += `<span class="chip award">${esc(EX.award)}</span>`;
   if (EX.built_on && EX.built_on.title) {
     const href = EX.built_on.slug ? `?e=${encodeURIComponent(EX.built_on.slug)}` : safeUrl(EX.built_on.url);
-    chips += href ? `<a class="chip" href="${esc(href)}" target="_top">Built on ${esc(EX.built_on.title)}</a>` : `<span class="chip">Built on ${esc(EX.built_on.title)}</span>`;
+    chips += href ? `<a class="chip" href="${esc(href)}" data-nav>Built on ${esc(EX.built_on.title)}</a>` : `<span class="chip">Built on ${esc(EX.built_on.title)}</span>`;
   }
   if (safeUrl(EX.repo)) chips += `<a class="chip" href="${esc(safeUrl(EX.repo))}" target="_blank" rel="noopener">Repo ↗</a>`;
   $("meta").innerHTML = chips;
@@ -336,7 +336,7 @@ function renderUserBottom() {
     <div class="card"><span class="label">Builders</span><ul class="people">${people || "<li class='empty-note'>Not listed</li>"}</ul></div>
     <div class="card cta"><span class="label">Like it?</span><h3>Build on this</h3>
       <p>Start your own version from this project. It'll show up under "Built on by".</p>
-      <a class="btn primary" href="?page=submit&fork=${encodeURIComponent(EX.slug)}" target="_top">Build on this →</a></div>
+      <a class="btn primary" href="?page=submit&fork=${encodeURIComponent(EX.slug)}" data-nav>Build on this →</a></div>
     ${slides ? `<div class="card cta"><span class="label">Pitch deck</span><h3>Slides</h3><p>The slides from this version's demo.</p>
       <a class="btn ghost" href="${esc(slides)}" target="_blank" rel="noopener">Open slides ↗</a></div>` : ""}`;
 }
@@ -421,10 +421,10 @@ function renderBuiltOnBy() {
   const items = (EX.built_on_by || []).map((b) => {
     const href = b.slug ? `?e=${encodeURIComponent(b.slug)}` : safeUrl(b.url);
     const ext = !b.slug;
-    return href ? `<a href="${esc(href)}" target="${ext ? "_blank" : "_top"}"${ext ? ' rel="noopener"' : ""}>${esc(b.title)}${ext ? " ↗" : ""}</a>` : esc(b.title);
+    return href ? `<a href="${esc(href)}" ${ext ? 'target="_blank" rel="noopener"' : "data-nav"}>${esc(b.title)}${ext ? " ↗" : ""}</a>` : esc(b.title);
   });
   $("builtOnBy").innerHTML = `<span class="label">Built on by</span>` + (items.length ? items.join(" · ")
-    : `<span class="empty-note">Nobody yet. <a href="?page=submit&fork=${encodeURIComponent(EX.slug)}" target="_top">Be the first →</a></span>`);
+    : `<span class="empty-note">Nobody yet. <a href="?page=submit&fork=${encodeURIComponent(EX.slug)}" data-nav>Be the first →</a></span>`);
 }
 
 function render() {
@@ -438,6 +438,19 @@ document.addEventListener("keydown", (e) => {
   if (state.mode !== "user" || e.target.closest("input,textarea")) return;
   if (e.key === "ArrowRight") goStep(state.sel + 1, true);
   if (e.key === "ArrowLeft") goStep(state.sel - 1, true);
+});
+
+
+// Streamlit's iframe sandbox blocks top-level navigation from links, but a function created in the
+// parent page's realm may navigate it. Only our own "?e=..." / "?page=..." routes go through this.
+function navTop(href) {
+  if (!/^\?[\w=&%.-]*$/.test(href)) return;
+  try { parent.Function("u", "window.location.assign(u)")(new URL(href, document.baseURI).href); }
+  catch (err) { window.open(href, "_blank"); }
+}
+document.addEventListener("click", (e) => {
+  const a = e.target.closest("a[data-nav]");
+  if (a) { e.preventDefault(); navTop(a.getAttribute("href")); }
 });
 
 renderHeader(); renderPlacard(); renderBuiltOnBy(); render();

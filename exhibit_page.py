@@ -4,11 +4,15 @@ import streamlit as st
 from exhibits import TAGS, add_comment, load_exhibit, render_exhibit_html
 
 
+def _back():
+    st.query_params.clear()
+
+
 def show(slug):
+    st.button("← Back to the Hall", on_click=_back, type="tertiary")
     ex = load_exhibit(slug)
     if ex is None:
         st.error(f"No exhibit called '{slug}'.")
-        st.link_button("Back to the gallery", "?")
         return
 
     # After posting, reopen the exhibit on the thread that was just posted to.
