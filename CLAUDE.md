@@ -102,7 +102,7 @@ Rules for the demo:
 - Study Wing / profile not started (only after everything above).
 
 ## Stack and rules
-- Python (venv in `.venv`), Streamlit 1.67, `anthropic`, `requests`, `python-dotenv`, `streamlit-image-coordinates`, Pillow (`requirements.txt`).
+- Python (venv in `.venv`), Streamlit 1.67, `anthropic`, `requests`, `python-dotenv`, Pillow (`requirements.txt`).
 - **No database:** one JSON file per exhibit in `data/exhibits/<slug>.json`, screenshots in `data/screenshots/`.
 - `app.py` routes by query param: `/` home, `?page=hall` gallery, `?page=open` Open Projects, `?page=teammates[&hack=<slug>]` Find teammates, `?page=invite-inbox`, `?e=<slug>` exhibit, `?page=submit`, `?page=mine`. "Back to the Hall" buttons go to `?page=hall`; the gallery has "← Home".
 - Files: `gallery.py`, `exhibit_page.py` (exhibit + discussion form + owner edit screen), `templates/exhibit.html` (the exhibit, all JS), `submit_page.py`, `editor.py` (shared editor: pins, placard, builders), `mine_page.py` + `ownership.py` (owner keys, cookie), `agent.py` + `github_repo.py` (repo agent), `exhibits.py` (load/save/render, comments, owner keys).
@@ -114,6 +114,7 @@ Rules for the demo:
 - **Naming:** the UI says **pins** everywhere. The JSON key is still `hotspots`.
 - Pin `x`/`y` are **percentages** of the screenshot's size.
 - **Media rules:** a screenshot (app) or photo (hardware) is required; backend has no image (`screenshot: null`); the demo video and the wiring diagram are optional, and nothing breaks without them.
+- **Pin dragging** (`pin_editor.py`): a small bidirectional custom component (`st.components.v2`, plain HTML/JS, no build step) that draws the image + pins in a fixed aspect-ratio box (same pin look as the exhibit). Pointer events with `setPointerCapture` and `touch-action: none`; the pin moves locally in JS and Python hears about it only on pointerup, as one trigger value `{"sel": pin_id, "moved": {pin_id: [x%, y%]}}` (clamped 0–100, 1 decimal). Clicking a pin selects it; clicking empty space moves the selected pin there; arrow keys nudge it 0.5% (sent 0.4 s after the last press). Stable key `<prefix>_pinimg`; the DOM is built once and updated in place, and `on_update_change` applies the change before the script runs, so nothing flickers or jumps back.
 - **Editor state:** `editor.render` only draws the selected pin's widgets; `_sync_selected` copies them into the edit state each run (Streamlit forgets undrawn widgets), and `collect` reads pins from that state. WHY answers in progress live in `why["draft"]` until publish.
 - **Forms have no default inputs:** no placeholders, no preselected options. Fields only start filled with the agent's draft or the exhibit's saved content.
 - **Never execute code from submitted repos.** Only read text via the GitHub API.

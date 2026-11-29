@@ -6,15 +6,13 @@ Works on an "edit state" dict (es) kept in st.session_state:
 Pins carry a stable `pid` so deleting/adding one never shifts another pin's widgets.
 Every widget key starts with a prefix so several editors can't collide.
 """
-import io
 import re
 import secrets
 
 import streamlit as st
-from PIL import Image, ImageDraw, ImageFont
-from streamlit_image_coordinates import streamlit_image_coordinates
 
 from exhibits import ROOT, TRACKS
+from pin_editor import pin_editor
 
 NEW_ROOM = "New room..."
 
@@ -149,42 +147,6 @@ def state_from_exhibit(ex, version_id):
 
 # ---------------------------------------------------------------- pins on the screenshot
 
-def _pinned_image(image_bytes, pins, selected):
-    img = Image.open(io.BytesIO(image_bytes)).convert("RGB")
-    d = ImageDraw.Draw(img)
-    r = max(14, img.width // 55)
-    f = ImageFont.load_default(size=int(r * 1.2))
-    for i, pin in enumerate(pins, 1):
-        x, y = pin["x"] / 100 * img.width, pin["y"] / 100 * img.height
-        on = pin["pid"] == selected
-        d.ellipse([x - r - 3, y - r - 3, x + r + 3, y + r + 3], fill="white")
-        d.ellipse([x - r, y - r, x + r, y + r], fill="#52ab98" if on else "#2b6777")
-        w = d.textlength(str(i), font=f)
-        d.text((x - w / 2, y - r * 0.7), str(i), font=f, fill="#0f2f36" if on else "white")
-    return img
-
-
-def apply_pin_event(es, ev):
-    """Click: move the selected pin there. Drag: move the pin nearest the drag start to the drop point."""
-    pins = es["pins"]
-    if not pins:
-        return
-    w, h = ev.get("width") or 1, ev.get("height") or 1
-    if "x1" in ev:
-        x1, y1, x2, y2 = ev["x1"] / w * 100, ev["y1"] / h * 100, ev["x2"] / w * 100, ev["y2"] / h * 100
-    else:
-        x1 = x2 = ev["x"] / w * 100
-        y1 = y2 = ev["y"] / h * 100
-    target = next((p for p in pins if p["pid"] == es.get("sel")), pins[0])
-    if abs(x2 - x1) > 1.5 or abs(y2 - y1) > 1.5:  # a drag: grab whichever pin is under the start point
-        nearest = min(pins, key=lambda p: (p["x"] - x1) ** 2 + (p["y"] - y1) ** 2)
-        if (nearest["x"] - x1) ** 2 + (nearest["y"] - y1) ** 2 < 6 ** 2:
-            target = nearest
-    target["x"] = round(max(1, min(99, x2)), 1)
-    target["y"] = round(max(1, min(99, y2)), 1)
-    es["sel"] = target["pid"]
-
-
 def _add_pin(es):
     pin = {"pid": new_pid(), "label": "", "x": 50, "y": 50, "user_text": "", "file": "", "code": "",
            "start_line": 1, "highlight": [], "whys": [], "comments": []}
@@ -298,13 +260,8 @@ def _image_column(es, p, pins, be, diagram):
     if not es.get("image"):
         st.info("No image yet.")
         return
-    ev = streamlit_image_coordinates(_pinned_image(es["image"], pins, es.get("sel")), width="stretch",
-                                     click_and_drag=True, key=f"{p}_img_{es['round']}")
-    if ev and pins:
-        apply_pin_event(es, ev)
-        es["round"] += 1  # fresh widget so the same event isn't applied twice
-        st.rerun()
-    st.caption("Drag a pin to move it, or select a pin and click where it should go.")
+    pin_editor(es, key=f"{p}_pinimg")  # stable key: built once, updated in place
+    st.caption("Drag a pin to move it, or select a pin and click where it should go. Arrow keys nudge the selected pin.")
 
 
 def render(es, p, rooms):
