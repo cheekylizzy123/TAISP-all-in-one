@@ -478,7 +478,7 @@ def collect(es, p, require_whys=False, answerer=None):
             "n": i, "label": label, "file": (pin.get("file") or "").strip(), "user_text": (pin.get("user_text") or "").strip(),
             "start_line": int(pin.get("start_line") or 1), "highlight": list(pin.get("highlight") or []), "code": pin.get("code") or "",
         })
-        for gone in ("notes", "ai_explanation", "ai_comments"):  # retired fields
+        for gone in ("notes", "ai_comments"):  # retired fields (ai_explanation is the chat cache: kept)
             kept.pop(gone, None)
         kept.setdefault("comments", [])
         whys = []

@@ -27,8 +27,10 @@
   /* Header */
   header { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 14px; }
   .titlerow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-  .ghbtn { font-family: var(--mono); font-size: 12px; font-weight: 600; padding: 7px 12px; border-radius: 99px; background: var(--ink); color: #fff; text-decoration: none; border: 0; cursor: pointer; }
-  .ghbtn:hover { opacity: .9; }
+  .versel { display: inline-flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: 12px; font-weight: 600; color: var(--primary); }
+  .versel select { font: 600 13px var(--body); color: var(--ink); background: var(--card); border: 2px solid var(--ink); border-radius: 10px;
+                   padding: 5px 8px; box-shadow: 2px 2px 0 var(--ink); cursor: pointer; }
+  .versel select:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
   h1 { font-family: var(--head); font-weight: 400; font-size: 40px; margin: 2px 0 0; line-height: 1.05; color: var(--ink); }
   .meta { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
   .chip { font-family: var(--mono); font-size: 12px; padding: 4px 10px; border-radius: 99px; background: var(--soft); color: var(--ink); text-decoration: none; }
@@ -41,7 +43,7 @@
   .modes button span { font-size: 12px; }
   .modes button.on { background: var(--primary); color: #fff; }
 
-  /* Version chain (linked list of versions) */
+  /* Project map: parent -> this project -> projects built on it */
   #userView, #builderView { scroll-margin-top: 76px; }  /* clear Streamlit's top bar when a version node scrolls up */
   .mapcard { margin-top: 18px; }
   .pnode { flex: none; display: block; min-width: 150px; border: 2px dashed var(--soft); border-radius: 12px; padding: 10px 14px; color: var(--ink); text-decoration: none; background: var(--page); }
@@ -87,12 +89,6 @@
   .spot-n { position: absolute; left: 2%; top: 2%; width: 34px; height: 34px; border-radius: 50%; background: var(--accent); color: var(--on-accent); border: 2px solid #fff;
             font-family: var(--mono); font-weight: 600; display: grid; place-items: center; line-height: 1; }
 
-  .hs-list { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 4px; }
-  .hs-list li { display: flex; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 8px; cursor: pointer; color: var(--muted); }
-  .hs-list li:hover, .hs-list li.on { background: #f1edf9; color: var(--ink); }
-  .hs-list .file { margin-left: auto; font-family: var(--mono); font-size: 11px; }
-  .num { flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--primary); color: #fff; font-family: var(--mono); font-size: 11px; display: grid; place-items: center; }
-  li.on .num { background: var(--accent); color: var(--on-accent); }
 
 
   /* Step card */
@@ -121,9 +117,44 @@
   .code-head h2 { font-family: var(--head); font-weight: 400; font-size: 22px; margin: 2px 0 0; color: #fff; }
   .path { font-family: var(--mono); font-size: 12px; color: var(--soft); }
   .path a.gh { color: var(--accent); }
-  .code { background: #2a2050; border-radius: 10px; padding: 10px 0; overflow: auto; overscroll-behavior: contain; max-height: 620px; position: relative; font-family: var(--mono); font-size: 13px; line-height: 1.6; }
-  #builderView .split { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  @media (max-width: 900px) { #builderView .split { grid-template-columns: 1fr; } }
+  .code { background: #2a2050; border-radius: 10px; padding: 10px 0; overflow: auto; overscroll-behavior: contain; position: relative;
+          font-family: var(--mono); font-size: 14px; line-height: 1.6; flex: 1 1 auto; min-height: 0; }
+  /* Builder mode: screenshot ~60% on the left; on the right a column exactly as tall as the screenshot card:
+     code panel (~60%) above the AI chat (~40%). */
+  .bsplit { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 18px; align-items: start; }
+  .bleft { min-height: 500px; display: flex; flex-direction: column; justify-content: center; }
+  .bright { display: flex; flex-direction: column; gap: 14px; min-height: 0; height: 500px; }
+  .bright .codecard { flex: 6 1 0; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+  .bright .aibox { flex: 4 1 0; min-height: 0; display: flex; flex-direction: column; padding: 12px 14px; }
+  @media (max-width: 900px) {
+    .bsplit { grid-template-columns: 1fr; }
+    .bleft { min-height: 0; }
+    .bright { height: auto !important; }
+    .bright .codecard { height: 460px; flex: none; }
+    .bright .aibox { height: 340px; flex: none; }
+  }
+  .code-head h2 { font-size: 18px !important; }
+  .codecard .fnote, .codecard .ftabs, .codecard .part, .codecard .code-head { flex: none; }
+  .codecard .code { min-height: 140px; }
+  .codecard .part { padding: 6px 10px; margin-bottom: 8px; font-size: 13px; }
+  .codecard .part p { margin: 2px 0 0; font-size: 12.5px; line-height: 1.35; }
+  .codecard .part a { margin: 0 0 0 8px; font-size: 12px; display: inline; }
+  .pnode { border: 2px dashed var(--ink) !important; background: var(--card) !important; }
+  .pnode:hover { border-color: var(--primary) !important; }
+  /* AI chat */
+  .ai-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex: none; }
+  .ai-head .ai-pin { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ai-log { flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; display: grid; align-content: start; gap: 8px; margin: 8px 0; padding-right: 2px; }
+  .ai-msg { font-size: 14px; line-height: 1.5; border-radius: 10px; padding: 8px 10px; white-space: pre-wrap; word-wrap: break-word; }
+  .ai-msg.ai { background: #f1edf9; border-left: 4px solid var(--primary); }
+  .ai-msg.you { background: var(--peach); justify-self: end; max-width: 88%; }
+  .ai-msg.err { background: #fbe3e3; border-left-color: #b3261e; }
+  .ai-msg.typing { color: var(--muted); font-style: italic; }
+  .ai-ask { display: flex; gap: 8px; flex: none; }
+  .ai-ask input { flex: 1; min-width: 0; font: 14px var(--body); border: 2px solid var(--ink); border-radius: 10px; padding: 8px 10px; }
+  .ai-ask input:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
+  .ai-ask button { flex: none; }
+  .ai-cap { font-size: 12px; color: var(--muted); margin: 0 0 4px; flex: none; }
   .ln.rng { background: rgba(232, 116, 59, .10); }
   .gap { color: #a39cc0; font-size: 12px; padding: 2px 0 2px 62px; }
   .gpin { position: absolute; left: 4px; top: 2px; border: 0; border-radius: 50%; width: 18px; height: 18px; background: var(--primary); color: #fff; font-family: var(--mono); font-size: 10px; cursor: pointer; padding: 0; vertical-align: 1px; }
@@ -190,10 +221,8 @@
   .replyc { margin: 10px 0 0 18px; padding: 8px 12px; border-left: 3px solid var(--soft); background: #f8f6fc; border-radius: 0 8px 8px 0; }
   .replyc p { margin: 2px 0 0; }
   .tag { font-family: var(--mono); font-size: 11px; padding: 2px 8px; border-radius: 99px; font-weight: 600; }
-  .tag-Pro { background: var(--accent); color: var(--on-accent); }
-  .tag-Con { background: #f2d3cc; color: #6e2a1e; }
+  .tag-Feedback { background: var(--peach); color: var(--ink); }
   .tag-Question { background: var(--soft); color: var(--ink); }
-  .tag-Idea { background: #f6e7b0; color: #5a4600; }
   .empty-note { color: var(--muted); font-size: 14px; }
 
   /* Placard + built on by */
@@ -213,23 +242,18 @@
   .btn.primary { background: var(--primary); color: #fff; box-shadow: 0 4px 0 var(--ink); transition: transform .06s, box-shadow .06s; }
   .btn.primary:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
   .btn.ghost { background: var(--card); box-shadow: 3px 3px 0 var(--ink); }
-  .ghbtn { background: var(--primary); border: 2px solid var(--ink); box-shadow: 0 4px 0 var(--ink); }
-  .ghbtn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
   .modes { border: 2px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); }
   .chip.award { background: var(--maroon); }
   .pin { background: var(--primary); border-color: #fff; box-shadow: 0 0 0 2px var(--ink), 0 2px 8px rgba(29, 21, 53, .35); }
   .pin.on { background: var(--accent); color: var(--on-accent); border-color: #fff; }
   .node { border-color: var(--ink); box-shadow: 3px 3px 0 var(--ink); }
-  .node.on { background: var(--primary); border-color: var(--ink); color: #fff; }
+  .node.on { background: var(--primary); border-color: var(--ink); color: #fff; cursor: default; transform: none; }
   .node.on small { color: #fff; }
   .num { background: var(--primary); }
   li.on .num { background: var(--accent); color: var(--on-accent); }
-  .tag-Pro { background: #cfe8d6; color: #1d3b26; }
-  .tag-Con { background: #f3cfd8; color: var(--maroon); }
-  .tag-Question { background: var(--soft); color: var(--ink); }
-  .tag-Idea { background: var(--peach); color: var(--ink); }
   .why { border: 2px solid var(--ink); border-left: 6px solid var(--accent); }
   .codecard .label { color: var(--peach); }
+  .codecard .why .label, .codecard .part .label { color: var(--primary); }
   .placard .pointer { border-left-color: var(--accent); }
 </style>
 </head>
@@ -239,7 +263,7 @@
     <div>
       <div class="label" id="room"></div>
       <div class="titlerow"><h1 id="title"></h1>
-        <a class="ghbtn" id="ghBtn" target="_blank" rel="noopener" hidden>GitHub repo ↗</a></div>
+        <label class="versel" id="verWrap" hidden>Version <select id="verSel"></select></label></div>
       <div class="meta" id="meta"></div>
     </div>
     <div class="modes" role="group" aria-label="Mode">
@@ -264,13 +288,15 @@
 
   <!-- BUILDER MODE: how it's built -->
   <section id="builderView">
-    <div class="split">
-      <div class="card">
+    <div class="bsplit">
+      <div class="card bleft" id="bLeft">
         <div class="viewsw" id="builderSw"></div>
         <div class="shot" id="builderShot"></div>
-        <ul class="hs-list" id="hsList"></ul>
       </div>
-      <div class="codecard" id="codePanel"></div>
+      <div class="bright" id="bRight">
+        <div class="codecard" id="codePanel"></div>
+        <div class="card aibox" id="aiBox" aria-live="polite"></div>
+      </div>
     </div>
   </section>
 
@@ -332,9 +358,9 @@ function renderHeader() {
   $("meta").innerHTML = chips;
 }
 
-// Project map: this project's versions as a linked list (v1 → v2 → v3), its parent (if it was built on
-// another project) on the left, and projects built on it branching off below. Versions switch in place;
-// other projects open their exhibit (with &from= so they can offer "← Back").
+// Project map: separate projects, not versions. The project this one was built on (if any) -> this project
+// (highlighted) -> each project built on it (one branch each). Other projects open their own exhibit, with
+// &from= so they can offer "← Back".
 function projectHref(slug) { return `?e=${encodeURIComponent(slug)}&from=${encodeURIComponent(EX.slug)}`; }
 
 // GitHub: the current version's repo (a version may point at its own repo), else the exhibit's.
@@ -343,47 +369,30 @@ function repoUrl() {
   return /^https:\/\/github\.com\/[^/]+\/[^/]+$/.test(u) ? u : "";
 }
 
-function renderRepoButton() {
-  const u = repoUrl(), b = $("ghBtn");
-  b.hidden = !u;
-  if (u) b.href = u;
-}
-
 function renderMap() {
   const el = $("projectMap"), parent = EX.built_on && EX.built_on.title ? EX.built_on : null;
   const kids = (EX.built_on_by || []).filter((b) => b && b.title);
-  el.hidden = versions.length < 2 && !parent && !kids.length;
+  el.hidden = !parent && !kids.length;
   if (el.hidden) return;
-  const projNode = (b, cls, small) => {
+  const projNode = (b, small) => {
     const href = b.slug ? projectHref(b.slug) : safeUrl(b.url);
     const inner = `<small>${small}</small><b>${esc(b.title)}</b>${!b.slug && href ? "<span> ↗</span>" : ""}`;
-    return href ? `<a class="pnode ${cls}" href="${esc(href)}" ${b.slug ? "data-nav" : 'target="_blank" rel="noopener"'}>${inner}</a>`
-                : `<span class="pnode ${cls}">${inner}</span>`;
+    return href ? `<a class="pnode" href="${esc(href)}" ${b.slug ? "data-nav" : 'target="_blank" rel="noopener"'}>${inner}</a>`
+                : `<span class="pnode">${inner}</span>`;
   };
-  const chain = versions.map((v, i) => {
-    const name = String(v.label || "").replace(/^\s*v\d+\s*·\s*/i, "") || v.id;
-    return (i ? `<span class="link" aria-hidden="true"></span>` : "") +
-      `<button class="node${i === state.v ? " on" : ""}" data-v="${i}" aria-current="${i === state.v}">
-         <b>${esc(v.id || `v${i + 1}`)}</b><span>${esc(name)}</span>
-         <small>${i === state.v ? '<span class="here">Viewing</span>' : `${(v.hotspots || []).length} pins`}</small></button>`;
-  }).join("");
-  el.innerHTML = `<span class="label">Project map · ${esc(EX.title)}</span>
-    <div class="chain">${parent ? projNode(parent, "parent", "Built on") + `<span class="link dashed" aria-hidden="true"></span>` : ""}${chain}</div>
-    ${kids.length ? `<div class="branches"><span class="blabel">Built on this</span>${kids.map((k) => projNode(k, "child", "Branch")).join("")}</div>` : ""}`;
-  el.querySelectorAll(".node").forEach((b) => b.onclick = () => {
-    state.v = +b.dataset.v; state.sel = 0; render();
-    scrollPageTo($(state.mode === "user" ? "userView" : "builderView"));
-  });
+  const me = `<div class="node on" aria-current="page"><small><span class="here">This project</span></small><span>${esc(EX.title)}</span></div>`;
+  el.innerHTML = `<span class="label">Project map · what ${esc(EX.title)} was built on, and what was built on it</span>
+    <div class="chain">${parent ? projNode(parent, "Built on") + `<span class="link dashed" aria-hidden="true"></span>` : ""}${me}</div>
+    ${kids.length ? `<div class="branches"><span class="blabel">Built on this</span>${kids.map((k) => projNode(k, "Project")).join("")}</div>` : ""}`;
 }
 
-// Scroll the Streamlit page (not this frame's inner boxes) so `el` sits near the top. Never scrollIntoView.
-function scrollPageTo(el) {
-  try {
-    const main = parent.document.querySelector('[data-testid="stMain"]'), frame = window.frameElement;
-    if (!main || !frame || !el) return;
-    const top = main.scrollTop + frame.getBoundingClientRect().top + el.getBoundingClientRect().top - 80;
-    main.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
-  } catch (e) {}
+// Same-project versions: a small dropdown next to the title (only when there's more than one).
+function renderVersionPicker() {
+  const wrap = $("verWrap"), sel = $("verSel");
+  wrap.hidden = versions.length < 2;
+  if (wrap.hidden) return;
+  sel.innerHTML = versions.map((v, i) => `<option value="${i}"${i === state.v ? " selected" : ""}>${esc(v.label || v.id)}</option>`).join("");
+  sel.onchange = () => { state.v = +sel.value; state.sel = 0; render(); };
 }
 
 const IS_HW = EX.type === "hardware";
@@ -551,21 +560,13 @@ function renderBuilderShot() {
   if (IS_BE) {
     $("builderShot").innerHTML = diagramHtml(v, (hs[state.sel] || {}).node, true);
     bindDiagram("builderShot", (i) => { state.sel = i; state.thread = "hotspot"; renderBuilder(true); });
-    renderPinList();
     return;
   }
   $("builderShot").innerHTML = shotHtml(v) + (showingWiring() ? [] : hs).map((h, i) => {
     const c = threadCount(h.comments);
     return `<button class="pin${i === state.sel ? " on" : ""}" data-i="${i}" style="left:${+h.x}%;top:${+h.y}%" title="${esc(h.label)}">${esc(h.n ?? i + 1)}${c ? `<span class="cnt">💬${c}</span>` : ""}</button>`;
   }).join("");
-  renderPinList();
-}
-
-function renderPinList() {
-  const hs = HS();
-  $("hsList").innerHTML = hs.map((h, i) =>
-    `<li data-i="${i}" class="${i === state.sel ? "on" : ""}"><span class="num">${esc(h.n ?? i + 1)}</span>${esc(h.label)}<span class="file">${esc(h.file || (h.part || {}).model || "")} · 💬${threadCount(h.comments)}</span></li>`).join("");
-  document.querySelectorAll("#builderShot [data-i], #hsList [data-i]").forEach((el) =>
+  document.querySelectorAll("#builderShot .pin[data-i]").forEach((el) =>
     el.onclick = () => { state.sel = +el.dataset.i; state.thread = "hotspot"; renderBuilder(true); });
 }
 
@@ -583,10 +584,8 @@ function partCard(h) {
   const pt = h.part || {};
   if (!(pt.name || pt.model || pt.role)) return "";
   const ds = safeUrl(pt.datasheet);
-  return `<div class="part"><span class="label">Part</span>
-    <div><b>${esc(pt.name || "")}</b>${pt.model ? ` <span class="model">${esc(pt.model)}</span>` : ""}</div>
-    ${pt.role ? `<p>${esc(pt.role)}</p>` : ""}
-    ${ds ? `<a href="${esc(ds)}" target="_blank" rel="noopener">Datasheet ↗</a>` : ""}</div>`;
+  return `<div class="part"><div><span class="label" style="display:inline">Part</span> <b>${esc(pt.name || "")}</b>${pt.model ? ` <span class="model">${esc(pt.model)}</span>` : ""}${ds ? `<a href="${esc(ds)}" target="_blank" rel="noopener">Datasheet ↗</a>` : ""}</div>
+    ${pt.role ? `<p>${esc(pt.role)}</p>` : ""}</div>`;
 }
 
 // ---- Builder mode code panel: the whole file (or the pins' excerpts), scrollable, pins in the gutter.
@@ -654,7 +653,7 @@ function renderCode(scroll) {
   }
   const note = windowed
     ? `<div class="fnote">Large file: showing the 200 lines around each pin. <button class="linkbtn" data-full="${esc(path)}">Load full file</button></div>`
-    : info.full ? "" : `<div class="fnote">Showing the code the pins point at (the full file isn't available for this version).</div>`;
+    : info.full ? "" : `<div class="fnote">Excerpts only: the full file isn't available for this version.</div>`;
   $("codePanel").innerHTML = head + tabs + note + `<div class="code" id="codebox">${rows}</div>`;
 
   $("codePanel").querySelectorAll("[data-file]").forEach((b) => b.onclick = () => {
@@ -666,6 +665,9 @@ function renderCode(scroll) {
   const box = $("codebox"), row = box.querySelector(`#L${rs}`);
   if (row) box.scrollTo({ top: Math.max(0, row.offsetTop - 28), behavior: scroll ? "smooth" : "auto" });
 }
+
+// Only Feedback and Question (older comments may still say Pro / Con / Idea: shown as Feedback).
+const tagOf = (t) => (t === "Question" ? "Question" : "Feedback");
 
 const threadCount = (list) => (list || []).reduce((n, c) => n + 1 + (c.replies || []).length, 0);
 
@@ -685,14 +687,82 @@ function renderDiscussion() {
         <div class="replyc"><div class="top"><span class="who">${esc(r.who)}</span><span class="time">${fmtTime(r.time)}</span></div>
           <p>${esc(r.text)}</p>${reply}</div>`).join("");
       return `<div class="comment"><div class="top"><span class="who">${esc(c.who)}</span>
-        <span class="tag tag-${esc(["Pro","Con","Question","Idea"].includes(c.tag) ? c.tag : "Question")}">${esc(c.tag)}</span>
+        <span class="tag tag-${tagOf(c.tag)}">${tagOf(c.tag)}</span>
         <span class="time">${fmtTime(c.time)}</span></div><p>${esc(c.text)}</p>${reply}${replies}</div>`;
     }).join("")
       : `<p class="empty-note">No comments in this thread yet. Start it with the form below the exhibit.</p>`}</div>`;
   $("discussion").querySelectorAll("[data-t]").forEach((b) => b.onclick = () => { state.thread = b.dataset.t; renderDiscussion(); });
 }
 
-function renderBuilder(scroll) { renderBuilderShot(); renderCode(scroll); renderDiscussion(); }
+/* ---------- AI chat (explains the selected pin's code; answers come through the page's chat bridge) ---------- */
+const ai = { chats: {}, pending: {}, rids: {} };
+const aiKey = (h) => `${V().id}#${h.n}`;
+
+function aiFinish(rid, text, error) {
+  const key = ai.rids[rid];
+  if (!key) return;
+  delete ai.rids[rid];
+  if (ai.pending[key] === rid) delete ai.pending[key];
+  (ai.chats[key] ||= []).push({ who: "ai", text: text || error || "The AI couldn't answer right now.", err: !text });
+  const h = HS()[state.sel];
+  if (state.mode === "builder" && h && aiKey(h) === key) renderAI();
+}
+
+function aiAsk(h, question) {
+  const key = aiKey(h), rid = Math.random().toString(36).slice(2, 12);
+  const history = (ai.chats[key] || []).filter((m) => !m.err).slice(-8).map((m) => ({ who: m.who, text: m.text }));
+  if (question) (ai.chats[key] ||= []).push({ who: "you", text: question });
+  ai.pending[key] = rid; ai.rids[rid] = key;
+  const req = { rid, slug: EX.slug, version: V().id, n: h.n, question: question || "", history };
+  let tries = 0;
+  (function send() {
+    try {
+      if (typeof parent.__taispAI === "function") { parent.__taispAI(req); return; }
+    } catch (e) {}
+    if (++tries < 15) setTimeout(send, 200); else aiFinish(rid, null, "The AI chat isn't available right now.");
+  })();
+  setTimeout(() => aiFinish(rid, null, "The AI took too long to answer. Try again."), 45000);
+}
+
+window.addEventListener("message", (e) => {
+  const d = e.data;
+  if (d && d.type === "taisp-ai" && d.rid) aiFinish(d.rid, d.text, d.error);
+});
+
+function renderAI() {
+  const h = HS()[state.sel], box = $("aiBox");
+  if (!h) { box.innerHTML = `<span class="label">AI explanation</span><p class="empty-note">No pins yet.</p>`; return; }
+  const key = aiKey(h), hasCode = !!(h.file && h.code);
+  if (hasCode && !ai.chats[key] && !ai.pending[key]) aiAsk(h, null);
+  const msgs = (ai.chats[key] || []).map((m) =>
+    `<div class="ai-msg ${m.who === "you" ? "you" : "ai"}${m.err ? " err" : ""}">${esc(m.text)}</div>`).join("");
+  box.innerHTML = `<div class="ai-head"><span class="label">AI explanation</span><span class="ai-pin">Pin ${esc(h.n ?? state.sel + 1)} · ${esc(h.label)}</span></div>
+    <div class="ai-log" id="aiLog">${hasCode ? msgs + (ai.pending[key] ? `<div class="ai-msg ai typing">Reading this code…</div>` : "")
+      : `<p class="empty-note">This ${IS_HW ? "part" : "pin"} has no code, so there's nothing to explain.</p>`}</div>
+    ${hasCode ? `<p class="ai-cap">Ask a follow-up about this code. AI can be wrong: check it against the code.</p>
+    <form class="ai-ask" id="aiForm"><input id="aiQ" maxlength="300" autocomplete="off" aria-label="Your question about this code">
+      <button class="btn primary" type="submit" ${ai.pending[key] ? "disabled" : ""}>Ask</button></form>` : ""}`;
+  const log = $("aiLog"); log.scrollTop = log.scrollHeight;
+  const form = $("aiForm");
+  if (form) form.onsubmit = (e) => {
+    e.preventDefault();
+    const q = $("aiQ").value.trim();
+    if (!q || ai.pending[key]) return;
+    aiAsk(h, q.slice(0, 300)); renderAI();
+    const again = $("aiQ"); if (again) again.focus({ preventScroll: true });
+  };
+}
+
+// The right column is exactly as tall as the screenshot card on the left (stacked on narrow screens).
+function syncHeights() {
+  const left = $("bLeft"), right = $("bRight");
+  if (!left || !right) return;
+  right.style.height = window.innerWidth > 900 ? left.offsetHeight + "px" : "";
+}
+if (window.ResizeObserver) new ResizeObserver(syncHeights).observe($("bLeft"));
+window.addEventListener("resize", syncHeights);
+
+function renderBuilder(scroll) { renderBuilderShot(); renderCode(scroll); renderAI(); renderDiscussion(); syncHeights(); }
 
 /* ---------- bottom ---------- */
 // Self-reported results for this version, in brackets after "How it works"; nothing if empty.
@@ -727,7 +797,7 @@ function renderPlacard() {
 
 
 function render() {
-  renderRepoButton(); renderMap(); renderMode(); renderPlacard();
+  renderVersionPicker(); renderMap(); renderMode(); renderPlacard();
   $("discussion").hidden = state.mode !== "builder";
   if (state.mode === "user") { renderUserShot(); renderStep(); renderExample(); renderUserBottom(); }
   else renderBuilder();

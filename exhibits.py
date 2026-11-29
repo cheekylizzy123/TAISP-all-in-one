@@ -33,7 +33,13 @@ def save_exhibit(ex):
     tmp.replace(path)  # atomic, so a crash mid-write can't corrupt the exhibit
 
 
-TAGS = ["Pro", "Con", "Question", "Idea"]
+TAGS = ["Feedback", "Question"]
+OLD_TAGS = {"Pro": "Feedback", "Con": "Feedback", "Idea": "Feedback"}  # migrated by scripts/migrate_v2.py
+
+
+def comment_tag(tag):
+    """Feedback or Question (older comments may still say Pro / Con / Idea)."""
+    return tag if tag in TAGS else OLD_TAGS.get(tag, "Feedback")
 TRACKS = ["AI/ML", "Cybersecurity", "Hardware", "Web/App", "Data", "Education"]
 
 
@@ -99,7 +105,7 @@ def add_comment(slug, version_id, hotspot_n, who, tag, text):
     """hotspot_n=None posts to the exhibit's general thread."""
     ex = load_exhibit(slug)
     _thread(ex, version_id, hotspot_n).append({
-        "id": secrets.token_hex(5), "who": who, "tag": tag if tag in TAGS else "Question", "text": text,
+        "id": secrets.token_hex(5), "who": who, "tag": comment_tag(tag), "text": text,
         "time": datetime.now().isoformat(timespec="minutes"), "replies": []})
     save_exhibit(ex)
 
@@ -172,7 +178,10 @@ def render_exhibit_html(ex, init=None, files=None):
     data.pop("owner_key_sha256", None)  # never send key hashes to the page
     data.pop("owner_keys", None)
     data["type"] = ex.get("type") or "app"
-    data["versions"] = [dict(v, screenshot_src=screenshot_data_uri(v.get("screenshot") or ""),
+    # AI explanations reach the page through the chat bridge (ai_chat.py), never baked into the HTML: the HTML must
+    # stay identical between reruns, or the frame would reload and lose the reader's place.
+    strip_ai = lambda v: dict(v, hotspots=[{k: x for k, x in h.items() if k != "ai_explanation"} for h in v.get("hotspots", [])])
+    data["versions"] = [dict(strip_ai(v), screenshot_src=screenshot_data_uri(v.get("screenshot") or ""),
                              wiring_src=screenshot_data_uri(v.get("wiring") or ""),
                              screenshot_wh=image_size(v.get("screenshot") or ""), wiring_wh=image_size(v.get("wiring") or ""),
                              files=(files or {}).get(v["id"], {}))

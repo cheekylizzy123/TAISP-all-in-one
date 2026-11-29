@@ -20,33 +20,43 @@ Run the app (`.venv/bin/streamlit run app.py`; restart it after pulling new code
 - [ ] Search matches title, problem, how it works, stack, builder names and hackathon name (press Enter).
 - [ ] Year and Track chips: several in one row = any of them; both rows = must match both. Clear resets everything.
 
-## 4. Exhibit: User mode
+## 4. Exhibit: header and User mode
+- [ ] No "GitHub repo" button at the top; title, award, tags, back link and placard are there.
+- [ ] More than one version (e.g. Senior Memory): a **Version** dropdown next to the title switches screenshot, pins, steps, learning pointer and video in place. One version: no dropdown.
 - [ ] Placard on top, then screenshot next to the walkthrough; Back/Next and arrow keys step through pins.
 - [ ] No video: visitors see no video cell; owners see "＋ Add a demo video".
 - [ ] Key results (if set) appear in brackets after "How it works", with a "source" link.
+- [ ] One **Build on this · open the GitHub repo ↗** box at the bottom (or "no GitHub repo linked yet").
 
 ## 5. Exhibit: Builder mode
-- [ ] Screenshot with pins on the left, the code panel (whole file or stitched excerpts) on the right.
-- [ ] Clicking a pin (screenshot, list, gutter badge, diagram box) switches file, scrolls to its lines and highlights them.
-- [ ] Answered WHY cards show "WHY · answered by <name>" between code lines; no AI explanations or AI comments anywhere.
-- [ ] Big files (> ~1500 lines): 200 lines around each pin + "Load full file".
+- [ ] Left ~60%: the enlarged screenshot with numbered pins (no pin list under it). Right ~40%: the code panel on top and the AI chat below, together exactly as tall as the screenshot card. On a narrow window they stack.
+- [ ] Clicking a pin switches file, scrolls only the code panel to its lines (the page doesn't move) and highlights them; WHY cards show inline.
+- [ ] Code text is 14px with line numbers; file tabs when the pins use several files; big files (> ~1500 lines) show 200 lines around each pin + "Load full file".
+- [ ] Hardware: Photo / Wiring switch, compact part card above the code. Backend: the diagram on the left; clicking a box selects its pin.
+
+## 5b. AI chat
+- [ ] Selecting a pin shows "AI explanation" with a plain-English explanation of that chunk (mock mode: a canned explanation from the seed data, marked "Mock mode").
+- [ ] Typing a follow-up + **Ask** adds your question and an answer (mock mode: a canned note). The exhibit doesn't reload, keeps Builder mode, the selected pin and the page position.
+- [ ] Live mode (`ANTHROPIC_API_KEY` + `USE_MOCK=false`): the first explanation for a pin is saved in the exhibit JSON (`ai_explanation`) and reused next time (no new row in `data/usage.jsonl`); follow-ups add `ai_explain` rows.
+- [ ] With a bad key / no network: "The AI couldn't answer right now. Try again in a moment."
+- [ ] A pin without code says there's nothing to explain.
 
 ## 6. Project map and back navigation
-- [ ] Versions switch in place; the current one is highlighted.
-- [ ] Parent ("Built on") and branch nodes open their exhibit; the new page shows "← Back to <title>".
-- [ ] The "Built on X" chip links back to the parent.
+- [ ] The map shows separate projects only: "Built on" parent → **This project** → "Built on this" children (e.g. Lecture Lens → Deadline Radar). No versions in it.
+- [ ] Clicking another project opens its own exhibit; it shows "← Back to <title>".
+- [ ] No parent and no children: no map.
 
 ## 6b. Scrolling
 - [ ] Opening an exhibit lands at the top; if you start scrolling straight away, the page is never pulled back up.
 - [ ] Clicking a pin in Builder mode scrolls only the code panel, never the page; scrolling to the end of the code panel doesn't scroll the page.
-- [ ] Clicking another version in the Project map switches it and scrolls the page up to the screenshot.
+- [ ] Switching version in the Version dropdown switches in place without moving the page.
 - [ ] Nothing jumps while the screenshot loads.
 
 ## 7. GitHub links
-- [ ] "GitHub repo ↗" next to the title opens the current version's repo in a new tab (hidden without a repo).
 - [ ] The bottom "Build on this · open the GitHub repo ↗" card opens the same repo in a new tab; without a repo it says so.
 
 ## 8. Discussion and replies
+- [ ] Tags are only **Feedback** and **Question**; older comments (Pro / Con / Idea) show as Feedback.
 - [ ] Posting needs thread, name, tag and text; afterwards the exhibit reopens in Builder mode on that thread.
 - [ ] "Reply" under a comment (or under a reply) opens the reply form with the comment quoted; the reply appears indented under the comment.
 - [ ] Counts (pin badges, thread tabs, Your submissions) include replies.

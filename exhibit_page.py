@@ -4,6 +4,7 @@ import io
 import streamlit as st
 from PIL import Image
 
+import ai_chat
 import code_files
 import editor
 import ownership
@@ -59,9 +60,10 @@ def show(slug):
     if owner_key and not editing:
         b.button("✏️ Edit this exhibit", on_click=_start_edit, args=(slug,), width="stretch")
 
+    note = st.empty()  # always drawn, so the exhibit frame below keeps its place (and isn't reloaded) on reruns
     if st.session_state.get("just_published") == slug:
         st.session_state.pop("just_published")
-        st.success("Published! 🎉 Your exhibit is live in the Hall. You can edit it any time from this browser.")
+        note.success("Published! 🎉 Your exhibit is live in the Hall. You can edit it any time from this browser.")
 
     if editing:
         edit_screen(ex)
@@ -72,9 +74,15 @@ def show(slug):
     if st.query_params.get("reply"):
         reply_form(ex)
 
-    # After posting, reopen the exhibit on the thread that was just posted to.
-    init = st.session_state.pop("exhibit_init", None) if st.session_state.get("exhibit_init_slug") == slug else None
-    init = dict(init or {}, owner=bool(owner_key))  # owners see owner-only hints (e.g. "Add a demo video")
+    # After posting, reopen the exhibit on the thread that was just posted to. The opening view is remembered for
+    # this visit, so reruns (e.g. the AI chat) render identical HTML and the frame isn't reloaded.
+    fresh = st.session_state.pop("exhibit_init", None) if st.session_state.get("exhibit_init_slug") == slug else None
+    visit = (slug, st.session_state.get("_route_n"))
+    kept = st.session_state.get("exhibit_view")
+    if fresh is not None or not kept or kept[0] != visit:
+        st.session_state.exhibit_view = (visit, fresh or {})
+    init = dict(st.session_state.exhibit_view[1], owner=bool(owner_key))  # owners see owner-only hints
+    ai_chat.bridge()
     # Our own template; exhibit content goes in as escaped JSON data, never as raw HTML.
     st.iframe(render_exhibit_html(ex, init, code_files.for_exhibit(ex)), height="content")
     discussion_form(ex)

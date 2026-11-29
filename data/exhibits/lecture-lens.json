@@ -44,7 +44,7 @@
     },
     {
       "who": "Placeholder Builder C",
-      "tag": "Idea",
+      "tag": "Feedback",
       "text": "About 40 seconds for 12 lectures. Cache the extracted text to a JSON file so you only pay that once.",
       "time": "2026-10-03T12:31",
       "id": "4fa38a1a30",
@@ -78,7 +78,7 @@
           "comments": [
             {
               "who": "Placeholder Junior B",
-              "tag": "Pro",
+              "tag": "Feedback",
               "text": "The ±2 slides trick is so simple. Stealing this for my notes bot.",
               "time": "2026-10-04T16:20",
               "id": "7172341ac7",
@@ -121,7 +121,7 @@
             },
             {
               "who": "Placeholder Builder C",
-              "tag": "Con",
+              "tag": "Feedback",
               "text": "Honest answer: no, we didn't check the slide numbers. It's right most of the time but not always.",
               "time": "2026-10-03T08:15",
               "id": "b7b0c97685",
@@ -157,7 +157,7 @@
           "comments": [
             {
               "who": "Placeholder Junior C",
-              "tag": "Idea",
+              "tag": "Feedback",
               "text": "Structured outputs would remove the json.loads failure completely instead of try/except.",
               "time": "2026-10-05T14:02",
               "id": "0e81f9c8e5",

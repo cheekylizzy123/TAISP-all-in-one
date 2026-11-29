@@ -30,6 +30,13 @@ ui.top_bar(current=_current,
 slug = st.query_params.get("e")
 page = st.query_params.get("page")
 
+# Which "page view" this is: the counter goes up when the route changes (pages use it to tell a new visit from a rerun).
+_route = (slug, page, st.session_state.get("editing"), st.query_params.get("ask"), st.query_params.get("reply"))
+if st.session_state.get("_route") != _route:
+    st.session_state._route = _route
+    st.session_state._route_n = st.session_state.get("_route_n", 0) + 1
+    st.session_state._route_changed = True
+
 if slug:
     exhibit_page.show(slug)
 elif page == "submit":
@@ -86,9 +93,6 @@ SCROLL_TOP_JS = """<script>
 
 # Streamlit keeps the scroll position between "pages". When the page changes (opening an exhibit,
 # publishing, finishing an edit), jump back to the top. Same-page reruns (e.g. posting a comment) don't.
-route = (slug, page, st.session_state.get("editing"), st.query_params.get("ask"), st.query_params.get("reply"))
-if st.session_state.get("_route") != route:
-    st.session_state._route = route
-    st.session_state._route_n = st.session_state.get("_route_n", 0) + 1
+if st.session_state.pop("_route_changed", False):
     # The counter makes the HTML differ each time, so Streamlit reloads the frame and the script runs again.
     st.iframe(f"<!-- route {st.session_state._route_n} -->" + SCROLL_TOP_JS, height=1)

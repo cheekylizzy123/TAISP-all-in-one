@@ -74,7 +74,7 @@
     },
     {
       "who": "Placeholder Builder H",
-      "tag": "Pro",
+      "tag": "Feedback",
       "text": "Resistive forks corrode in about two weeks of being wet. Capacitive ones have no exposed metal.",
       "time": "2026-10-20T12:30",
       "id": "ce3f23b969",
@@ -210,7 +210,7 @@
           "comments": [
             {
               "who": "Placeholder Junior",
-              "tag": "Idea",
+              "tag": "Feedback",
               "text": "Could you check that moisture actually rose after watering, and stop if it didn't?",
               "time": "2026-10-21T09:00",
               "id": "752e6a2c7a",

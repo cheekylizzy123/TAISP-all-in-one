@@ -39,7 +39,7 @@
   "comments": [
     {
       "who": "Placeholder Junior A",
-      "tag": "Pro",
+      "tag": "Feedback",
       "text": "Great example of 'built on'. You can actually see which Lecture Lens code you reused.",
       "time": "2026-11-28T09:15",
       "id": "a7bc25e43b",
@@ -82,7 +82,7 @@
           "comments": [
             {
               "who": "Placeholder Junior B",
-              "tag": "Idea",
+              "tag": "Feedback",
               "text": "Cache the last sync and only refetch every 30 minutes, so the button can't hammer the server.",
               "time": "2026-11-27T21:05",
               "id": "39726868e7",
@@ -125,7 +125,7 @@
           "comments": [
             {
               "who": "Placeholder Junior",
-              "tag": "Con",
+              "tag": "Feedback",
               "text": "Python's hash() of a string changes between runs unless PYTHONHASHSEED is set, so the directions aren't actually stable across restarts.",
               "time": "2026-11-27T10:44",
               "id": "45dd20d2db",
@@ -167,7 +167,7 @@
             },
             {
               "who": "Placeholder Builder D",
-              "tag": "Pro",
+              "tag": "Feedback",
               "text": "We guess it from the assignment type and let you correct it. Most people never do, so the guess matters.",
               "time": "2026-11-28T09:50",
               "id": "63ae4ff6ef",
