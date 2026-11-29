@@ -669,7 +669,7 @@ def _readme_draft(readme, image_bytes, kind, run_id, usage):
     yield {"type": "step", "text": "Reading your README..."}
     system = README_SYSTEM
     if kind == "backend":
-        system += ("\nThe project has no screen: also return diagram (4-7 nodes {id, label}, edges {from, to}), a node id per "
+        system += ("\nThe project has no UI: also return diagram (4-7 nodes {id, label}, edges {from, to}), a node id per "
                    "hotspot, and example {input, output} copied from the README (empty strings if none).")
     client = _client()
     response = _create(client, max_tokens=8000, system=system,

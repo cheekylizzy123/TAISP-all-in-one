@@ -66,7 +66,7 @@ Run the app (`.venv/bin/streamlit run app.py`; restart it after pulling new code
 - [ ] An unanswered WHY (older exhibits) shows "Ask in the discussion →", which opens a prefilled question for that pin's thread.
 
 ## 10. Submit: form and agent
-- [ ] Project type must be picked first; the form changes for App / Hardware / Backend.
+- [ ] Project type is three big options, one row each (App, Hardware, Backend "no UI"), with the same box + purple tick as checkboxes; clicking anywhere on a card picks it; nothing is preselected; the form changes for each type.
 - [ ] No "API spend so far" line at the top of the submit page.
 - [ ] Mock mode: the agent log streams; on the review screen the **Agent log** expander shows "Cost of this submission: $0.0000 (mock mode: no API calls)".
 

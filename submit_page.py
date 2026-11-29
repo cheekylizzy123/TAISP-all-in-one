@@ -17,7 +17,9 @@ PRIVATE_MSG = ("We can't see this repo. It's probably private. Make it public on
 BAD_URL_MSG = "That doesn't look like a GitHub repo link (github.com/owner/repo)."
 TAGLINE = "Paste your repo, a demo video and one screenshot. The repo agent reads your code and drafts the exhibit; you fix anything it got wrong."
 P = "rv"  # widget-key prefix for the review editor
-TYPES = {"app": "App (web, mobile, desktop)", "hardware": "Hardware", "backend": "Backend / API / pipeline (no screen)"}
+TYPES = {"app": ("App", "Web, mobile or desktop app with a UI. You add one screenshot."),
+         "hardware": ("Hardware", "A device you built. You add a photo (and a wiring diagram if you have one)."),
+         "backend": ("Backend", "API, pipeline or service with no UI. The agent draws its architecture as a diagram.")}
 
 
 def _state():
@@ -76,14 +78,15 @@ def form(s):
         _blocked(s)
         return
 
-    kind = st.radio("What kind of project is it?", list(TYPES), index=None, horizontal=True, key="in_type",
-                    format_func=TYPES.get)
+    with st.container(key="ptype"):  # big checkbox-style options (styled in ui.GLOBAL_CSS)
+        kind = st.radio("What kind of project is it?", list(TYPES), index=None, key="in_type",
+                        format_func=lambda k: TYPES[k][0], captions=[TYPES[k][1] for k in TYPES])
     if kind is None:
         return
     hw, be = kind == "hardware", kind == "backend"
     image_word = "photo" if hw else "screenshot"
     if be:
-        st.caption("No screenshot needed: the agent draws your architecture as a diagram, and pins point at its boxes.")
+        st.caption("No UI, so no image needed: the agent draws your architecture as a diagram, and pins point at its boxes.")
 
     with st.form("submit"):
         repo = st.text_input("GitHub repo URL" + (" (optional: links each part to your firmware)" if hw else ""), key="in_repo")

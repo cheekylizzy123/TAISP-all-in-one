@@ -128,6 +128,24 @@ GLOBAL_CSS = f"""<style>
   [data-testid="stCheckbox"] label > div:first-of-type > * {{ display: none; }}  /* our tick replaces Streamlit's */
   [data-testid="stCheckbox"] label:has(input:focus-visible) > div:first-of-type {{ outline: 3px solid {ORANGE}; outline-offset: 2px; }}
   [data-testid="stCheckbox"] label:hover > div:first-of-type {{ border-color: {PURPLE} !important; }}
+  /* Submit: project type as big checkbox-style options (one row each; same box + tick as the checkboxes) */
+  .stApp [data-testid="stVerticalBlock"].st-key-ptype {{ border: 0 !important; box-shadow: none !important; background: transparent !important; }}
+  .st-key-ptype [role="radiogroup"] {{ display: grid !important; gap: 10px; width: 100%; max-width: 760px; }}
+  .st-key-ptype [role="radiogroup"] > div {{ position: relative; background: #fff; border: 2px solid {INK}; border-radius: 14px;
+    box-shadow: 3px 3px 0 {INK}; padding: 12px 16px 12px 54px; min-height: 64px; }}
+  .st-key-ptype [role="radiogroup"] > div:hover {{ border-color: {PURPLE}; }}
+  .st-key-ptype [role="radiogroup"] > div:has(input:checked) {{ background: #f1edf9; border-color: {PURPLE}; box-shadow: 3px 3px 0 {PURPLE}; }}
+  .st-key-ptype [role="radiogroup"] > div:has(input:focus-visible) {{ outline: 3px solid {ORANGE}; outline-offset: 2px; }}
+  .st-key-ptype [data-testid="stRadioOption"] {{ position: static !important; cursor: pointer; margin: 0 !important; }}
+  .st-key-ptype [data-testid="stRadioOption"]::after {{ content: ""; position: absolute; inset: 0; border-radius: 12px; }}  /* whole card clickable */
+  .st-key-ptype [data-testid="stRadioOption"] p {{ font-weight: 700; font-size: 17px; color: {INK}; }}
+  .st-key-ptype [data-testid="stRadioOption"] > div > div:first-child {{ position: absolute; left: 16px; top: 50%; transform: translateY(-50%);
+    width: 24px !important; height: 24px !important; border: 2px solid {INK} !important; border-radius: 6px !important; background: #fff !important;
+    box-shadow: 2px 2px 0 {INK}; margin: 0 !important; }}
+  .st-key-ptype [data-testid="stRadioOption"] > div > div:first-child > * {{ display: none; }}
+  .st-key-ptype [data-testid="stRadioOption"]:has(input:checked) > div > div:first-child {{
+    background: {PURPLE} url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 19px no-repeat !important; }}
+  .st-key-ptype [role="radiogroup"] > div [data-testid="stCaptionContainer"], .st-key-ptype [role="radiogroup"] > div > div:last-child {{ color: {MUTED}; font-size: 14px; }}
 </style>"""
 
 

@@ -374,7 +374,7 @@ def render(es, p, rooms):
 
     if be:
         st.subheader("Diagram")
-        st.caption("Your project has no screen, so the exhibit shows this diagram instead. Each pin points at one box.")
+        st.caption("Your project has no UI, so the exhibit shows this diagram instead. Each pin points at one box.")
         c1, c2 = st.columns(2)
         c1.text_area("Boxes (one per line: id | label)", es.get("nodes", ""), key=f"{p}_nodes", height=170)
         c2.text_area("Arrows (one per line: from -> to)", es.get("edges", ""), key=f"{p}_edges", height=170)
