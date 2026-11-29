@@ -13,6 +13,7 @@ import io
 import json
 import os
 import time
+import uuid
 from datetime import datetime
 
 from dotenv import load_dotenv
@@ -22,8 +23,13 @@ from github_repo import GitHubRepo, RepoError, parse_repo_url
 
 load_dotenv(ROOT / ".env")
 
-MODEL = "claude-opus-5-5"
-PRICE_PER_MTOK = {"input": 4.00, "output": 20.00, "cache_read": 0.20, "cache_write": 5.00}
+MODEL = "claude-sonnet-5-5"        # repo agent (reads the repo, drafts the exhibit)
+PIN_MODEL = "claude-haiku-5-5"     # suggest_pins (vision pin placement)
+# $ per million tokens. Input/output/cache-read are list prices; cache writes are estimated at 1.25x input.
+PRICES = {
+    "claude-sonnet-5-5": {"input": 2.00, "output": 10.00, "cache_read": 0.10, "cache_write": 2.50},
+    "claude-haiku-5-5": {"input": 0.10, "output": 0.50, "cache_read": 0.01, "cache_write": 0.125},
+}
 MAX_READS = 8
 MOCK_DIR = ROOT / "data" / "mock"
 CACHE_DIR = ROOT / "data" / "cache"
@@ -36,27 +42,37 @@ def use_mock():
 
 # ---------------------------------------------------------------- usage / cost
 
-def log_usage(kind, repo, usage, model=MODEL):
-    """Append one line per API call to data/usage.jsonl (mock runs log zeros)."""
+def log_usage(kind, repo, usage, model=MODEL, run_id=None):
+    """Append one line per API call to data/usage.jsonl (mock runs log zeros). run_id groups one submission."""
     get = (lambda k: getattr(usage, k, 0) or 0) if usage is not None and not isinstance(usage, dict) else (lambda k: (usage or {}).get(k, 0) or 0)
     row = {
-        "time": datetime.now().isoformat(timespec="seconds"), "kind": kind, "repo": repo, "model": model,
+        "time": datetime.now().isoformat(timespec="seconds"), "kind": kind, "repo": repo, "model": model, "run_id": run_id,
         "input_tokens": get("input_tokens"), "output_tokens": get("output_tokens"),
         "cache_read_input_tokens": get("cache_read_input_tokens"), "cache_creation_input_tokens": get("cache_creation_input_tokens"),
     }
-    row["cost_usd"] = round((row["input_tokens"] * PRICE_PER_MTOK["input"] + row["output_tokens"] * PRICE_PER_MTOK["output"]
-                             + row["cache_read_input_tokens"] * PRICE_PER_MTOK["cache_read"]
-                             + row["cache_creation_input_tokens"] * PRICE_PER_MTOK["cache_write"]) / 1_000_000, 6)
+    price = PRICES.get(model, PRICES[MODEL])
+    row["cost_usd"] = round((row["input_tokens"] * price["input"] + row["output_tokens"] * price["output"]
+                             + row["cache_read_input_tokens"] * price["cache_read"]
+                             + row["cache_creation_input_tokens"] * price["cache_write"]) / 1_000_000, 6)
     USAGE_LOG.parent.mkdir(parents=True, exist_ok=True)
     with USAGE_LOG.open("a", encoding="utf-8") as f:
         f.write(json.dumps(row) + "\n")
     return row
 
 
+def _usage_rows():
+    if not USAGE_LOG.exists():
+        return []
+    return [json.loads(line) for line in USAGE_LOG.read_text(encoding="utf-8").splitlines() if line.strip()]
+
+
+def run_cost(run_id):
+    """Total $ logged for one submission (all its API calls)."""
+    return sum(r["cost_usd"] for r in _usage_rows() if run_id and r.get("run_id") == run_id)
+
+
 def usage_totals():
-    rows = []
-    if USAGE_LOG.exists():
-        rows = [json.loads(line) for line in USAGE_LOG.read_text(encoding="utf-8").splitlines() if line.strip()]
+    rows = _usage_rows()
     live = [r for r in rows if r["kind"] != "mock"]
     return {"calls": len(live), "runs": sum(1 for r in live if r["kind"] == "agent"),
             "tokens": sum(r["input_tokens"] + r["output_tokens"] for r in live),
@@ -151,9 +167,11 @@ def _client():
     return anthropic.Anthropic()  # key comes from ANTHROPIC_API_KEY (loaded from .env)
 
 
-def _create(client, **kw):
-    # Server-side refusal fallback, routed by refusal category (no model list to maintain).
-    return client.beta.messages.create(model=MODEL, betas=["server-side-fallback-2026-07-01"], fallbacks="default", **kw)
+def _create(client, model=MODEL, **kw):
+    if model == MODEL:
+        # Server-side refusal fallback, routed by refusal category (no model list to maintain).
+        return client.beta.messages.create(model=model, betas=["server-side-fallback-2026-07-01"], fallbacks="default", **kw)
+    return client.messages.create(model=model, **kw)  # Haiku 5.5 has no server-side fallback
 
 
 def _final_json(response):
@@ -213,12 +231,12 @@ def _shrunk_image(image_bytes):
     return base64.standard_b64encode(buf.getvalue()).decode()
 
 
-def suggest_pins(image_bytes, labels, repo_slug=""):
+def suggest_pins(image_bytes, labels, repo_slug="", run_id=None):
     """Vision call: where on the screenshot is each labelled part? -> [{n, x, y}] in percent."""
     client = _client()
     listing = "\n".join(f"{i}. {label}" for i, label in enumerate(labels, 1))
     response = _create(
-        client, max_tokens=2000, output_config={"effort": "low", "format": {"type": "json_schema", "schema": PIN_SCHEMA}},
+        client, model=PIN_MODEL, max_tokens=2000, output_config={"effort": "low", "format": {"type": "json_schema", "schema": PIN_SCHEMA}},
         messages=[{"role": "user", "content": [
             {"type": "image", "source": {"type": "base64", "media_type": "image/jpeg", "data": _shrunk_image(image_bytes)}},
             {"type": "text", "text": "This is a screenshot of an app. For each numbered part below, give the point where a pin "
@@ -226,7 +244,7 @@ def suggest_pins(image_bytes, labels, repo_slug=""):
              f"If a part isn't visible, give your best guess.\n\n{listing}"},
         ]}],
     )
-    log_usage("pins", repo_slug, response.usage)
+    log_usage("pins", repo_slug, response.usage, model=PIN_MODEL, run_id=run_id)
     pins = _final_json(response)["pins"]
     return {p["n"]: (max(2, min(98, round(p["x"], 1))), max(2, min(98, round(p["y"], 1)))) for p in pins}
 
@@ -279,18 +297,21 @@ def _replay_mock(repo_url, speed=1.0):
 # ---------------------------------------------------------------- entry point
 
 def run_agent(repo_url, image_bytes=None, force=False, mock_speed=1.0):
+    """Every event of the final "result" carries run_id; run_cost(run_id) is that submission's API cost
+    (complete once this generator is exhausted)."""
+    run_id = uuid.uuid4().hex[:12]
     if use_mock():
         yield from _replay_mock(repo_url, mock_speed)
         draft = mock_result()
         draft["repo"] = repo_url.strip()
-        log_usage("mock", repo_url, {})
-        yield {"type": "result", "draft": draft, "mode": "mock"}
+        log_usage("mock", repo_url, {}, run_id=run_id)
+        yield {"type": "result", "draft": draft, "mode": "mock", "run_id": run_id}
         return
 
     cache = _cache_path(repo_url)
     if cache.exists() and not force:
         yield {"type": "step", "text": "This repo was analysed before, so the cached draft is used (no API cost)."}
-        yield {"type": "result", "draft": json.loads(cache.read_text(encoding="utf-8")), "mode": "cache"}
+        yield {"type": "result", "draft": json.loads(cache.read_text(encoding="utf-8")), "mode": "cache", "run_id": run_id}
         return
 
     usage, repo_slug = {}, repo_url
@@ -304,22 +325,23 @@ def run_agent(repo_url, image_bytes=None, force=False, mock_speed=1.0):
         if image_bytes and draft["hotspots"]:
             yield {"type": "step", "text": "Looking at your screenshot to place the pins..."}
             try:
-                pins = suggest_pins(image_bytes, [h["label"] for h in draft["hotspots"]], repo.slug)
+                pins = suggest_pins(image_bytes, [h["label"] for h in draft["hotspots"]], repo.slug, run_id=run_id)
                 for h in draft["hotspots"]:
                     h["x"], h["y"] = pins.get(h["n"], (h["x"], h["y"]))
             except Exception as e:
                 yield {"type": "step", "text": f"Couldn't place pins automatically ({e}). Place them yourself on the next screen."}
-        draft["agent"] = {"model": MODEL, "time": datetime.now().isoformat(timespec="seconds"), "usage": usage}
+        draft["agent"] = {"model": MODEL, "pin_model": PIN_MODEL, "time": datetime.now().isoformat(timespec="seconds"),
+                          "usage": usage, "run_id": run_id}
         CACHE_DIR.mkdir(parents=True, exist_ok=True)
         cache.write_text(json.dumps(draft, indent=2, ensure_ascii=False), encoding="utf-8")
-        yield {"type": "result", "draft": draft, "mode": "live"}
+        yield {"type": "result", "draft": draft, "mode": "live", "run_id": run_id}
     except RepoError as e:
         yield {"type": "error", "text": str(e)}
     except Exception as e:  # Wi-Fi / API failure: demo-safe fallback to the cached result
         yield {"type": "step", "text": f"⚠ Live agent failed ({type(e).__name__}: {e}). Using the cached demo result instead."}
         draft = mock_result()
         draft["repo"] = repo_url.strip()
-        yield {"type": "result", "draft": draft, "mode": "fallback"}
+        yield {"type": "result", "draft": draft, "mode": "fallback", "run_id": run_id}
     finally:
         if usage:  # log what was spent even if the run failed part-way
-            log_usage("agent", repo_slug, usage)
+            log_usage("agent", repo_slug, usage, run_id=run_id)

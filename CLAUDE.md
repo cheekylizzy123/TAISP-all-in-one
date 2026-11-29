@@ -36,7 +36,7 @@ Exhibit → **Builder mode** → click a pin (on the screenshot or in the list) 
 Exhibit → scroll to **Join the discussion** → pick a thread (General, or a version's pin), your name, a tag, a comment (all required) → **Post comment** → page reopens in Builder mode on that thread with the comment shown.
 
 **4. Submit a build (owner)**
-Gallery → **Submit your build** → repo URL, demo video link (optional), one screenshot, tick "I own or wrote this" → **Run the repo agent** (log streams: listing, reading files, placing pins) → review:
+Gallery → **Submit your build** → repo URL, demo video link (optional), one screenshot, tick "I own or wrote this" → **Run the repo agent** (log streams: listing, reading files, placing pins) → review (shows **Cost of this submission**):
 1. **Pins:** drag to fix positions, or select + click; **Add a pin** (label it yourself); **Delete pin**.
 2. **Placard:** title, room (or new room), award, problem, how it works, stack, unfinished business, learning pointer, video link.
 3. **Builders:** you first, then teammates (contact optional, "Show contact" to publish it).
@@ -99,12 +99,13 @@ Rules for the demo:
 - Links are shown once on publish, on demand via **🔗 Link** (your own), and via **Team edit links** (new link for anyone, replacing theirs).
 
 ## Repo agent (submit flow)
-- **Agent:** Claude (`claude-opus-5-5`, manual tool loop in `agent.py`) with tools `list_files(path)` and `read_file(path)` over the GitHub API (`github_repo.py`, read-only, max 8 reads; after that `tool_choice` is `none`). Returns JSON (structured outputs): placard, stack, and 3–4 pins (`label`, `user_text`, `file`, `start_line`/`end_line`, `highlight`, `ai_explanation`).
+- **Models:** the repo agent runs on `claude-sonnet-5-5` (`agent.MODEL`, server-side refusal fallback on); vision pin placement (`suggest_pins`) runs on `claude-haiku-5-5` (`agent.PIN_MODEL`, no fallback: Haiku 5.5 has none). Prices per model are in `agent.PRICES` (cache-write prices estimated at 1.25x input).
+- **Agent:** Claude (manual tool loop in `agent.py`) with tools `list_files(path)` and `read_file(path)` over the GitHub API (`github_repo.py`, read-only, max 8 reads; after that `tool_choice` is `none`). Returns JSON (structured outputs): placard, stack, and 3–4 pins (`label`, `user_text`, `file`, `start_line`/`end_line`, `highlight`, `ai_explanation`).
 - **The model never writes the code excerpt.** It names `file` + line range; `_finish_draft` cuts the excerpt from the real file, so exhibit code can't be invented.
 - Server-side refusal fallback is on (`fallbacks: "default"`).
 - **Pin placement:** screenshot + pin labels to Claude (vision) for `x`/`y` suggestions; the builder fixes them in review.
 - **Mock mode** (default while there's no key): replays `data/mock/agent_log.json` with realistic delays and loads `data/mock/result.json`. `USE_MOCK` in `.env`; the real agent runs only when `ANTHROPIC_API_KEY` is set and `USE_MOCK=false`.
-- The key comes from `.env` only (`.env.example` lists the variables). Results are cached per repo (`data/cache/`) and in the exhibit JSON. Token usage goes to `data/usage.jsonl`; the submit page shows total spend.
+- The key comes from `.env` only (`.env.example` lists the variables). Results are cached per repo (`data/cache/`) and in the exhibit JSON. Token usage goes to `data/usage.jsonl` (one row per API call, with `model` and a `run_id` per submission). The submit page shows total spend; the review screen shows **"Cost of this submission: $X"** (`agent.run_cost(run_id)`; $0 in mock mode or when a cached draft is reused).
 
 ## Exhibit JSON shape
 ```json

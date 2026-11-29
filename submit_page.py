@@ -48,7 +48,8 @@ def show():
 
 def _cost_counter():
     t = agent.usage_totals()
-    mode = "🧪 Mock mode: the agent replays a recorded run, no API calls" if agent.use_mock() else f"🟢 Live agent ({agent.MODEL})"
+    mode = ("🧪 Mock mode: the agent replays a recorded run, no API calls" if agent.use_mock()
+            else f"🟢 Live agent ({agent.MODEL}, pins: {agent.PIN_MODEL})")
     st.caption(f"{mode}  ·  API spend so far: **${t['cost_usd']:.4f}** over {t['runs']} agent runs ({t['tokens']:,} tokens)")
 
 
@@ -120,6 +121,7 @@ def form(s):
 
     editor.clear_widgets(P)
     s.update(stage="review", draft=result["draft"], mode=result["mode"], log=log, repo=repo.strip(),
+             run_id=result.get("run_id"),
              es=editor.state_from_draft(result["draft"], image, video.strip()))
     st.rerun()
 
@@ -132,6 +134,9 @@ def review(s):
                "fallback": "⚠ The live agent failed, so this is the cached demo draft. Edit it or start over."}
     if s["mode"] in notices:
         st.info(notices[s["mode"]])
+    cost = agent.run_cost(s.get("run_id"))
+    note = {"mock": " (mock mode: no API calls)", "cache": " (cached draft reused)"}.get(s["mode"], "")
+    st.markdown(f"**Cost of this submission: ${cost:.4f}**{note}")
     with st.expander(f"Agent log ({len(s.get('log', []))} steps)"):
         for line in s.get("log", []):
             st.write("· " + line)
