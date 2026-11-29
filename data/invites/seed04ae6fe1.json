@@ -1,14 +1,20 @@
 {
   "id": "seed04ae6fe1",
-  "hack_slug": "climate-data-hack",
-  "who": "Placeholder Scholar D",
-  "year": "Y2 Mathematical Sciences",
-  "have": "Statistics, R",
-  "need": "Python, Frontend (React)",
-  "spots": 3,
+  "hack_slug": "ai-for-good-weekend",
+  "who": "Marcus Lim",
+  "major": "CS",
+  "year": "Y2",
+  "have": [
+    "Frontend",
+    "Mobile"
+  ],
+  "need": [
+    "Data",
+    "Backend"
+  ],
+  "spots": 1,
   "full": true,
-  "posted": "2026-11-25T16:20",
-  "sample": true,
+  "posted": "2026-11-25T18:20",
   "poster_key_sha256": "ed2b35d8d1e4ad8cdfaec0c40975be23d03200841ccdbf1dd6a13274db33fb67",
   "interested": []
 }

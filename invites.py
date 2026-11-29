@@ -1,7 +1,8 @@
 """Open invites ("looking for teammates"): one JSON file per invite in data/invites/<id>.json.
 
-{id, hack_slug ("other" allowed), who, year, have, need, spots (1-4), full, posted, poster_key_sha256,
- interested: [{name, telegram, message, time, seen}]}
+{id, hack_slug ("other" allowed), who, major (CS|DSAI|AISC), year (Y1-Y4), have: [skill tags], need: [skill tags],
+ spots (1-4), full, posted, poster_key_sha256, interested: [{name, telegram, message, time, seen}]}
+Skill tags come from SKILLS (one shared list for "I bring", "Looking for" and the filter chips).
 
 Privacy: `interested` (with Telegram usernames) and the key hash never leave this module except through
 `for_poster()`, which callers only use after checking the poster key. Everything rendered for other
@@ -18,6 +19,60 @@ from exhibits import ROOT
 
 INV_DIR = ROOT / "data" / "invites"
 TELEGRAM_RE = re.compile(r"^[A-Za-z0-9_]{5,32}$")
+SKILLS = ["ML/AI", "Data", "Backend", "Frontend", "Mobile", "Hardware/IoT", "Cybersecurity", "UI/UX Design", "Pitching"]
+MAJORS = ["CS", "DSAI", "AISC"]
+YEARS = ["Y1", "Y2", "Y3", "Y4"]
+
+# Old free-text skills -> closest tag (first match wins).
+_TAG_WORDS = [("ML/AI", r"\bml\b|machine|pytorch|tensorflow|\bai\b|llm|model|nlp|vision"),
+              ("Data", r"data|sql|pandas|statistic|\br\b|gis|analytics|viz"),
+              ("Backend", r"backend|back-end|api|fastapi|flask|django|server|python|node"),
+              ("Frontend", r"front|react|vue|web|html|css|javascript|\bjs\b"),
+              ("Mobile", r"mobile|android|ios|flutter|swift|kotlin"),
+              ("Hardware/IoT", r"hardware|iot|arduino|esp32|raspberry|sensor|electronic"),
+              ("Cybersecurity", r"secur|crypto|pentest"),
+              ("UI/UX Design", r"design|ui|ux|figma"),
+              ("Pitching", r"pitch|present|business|slides")]
+
+
+def to_tags(value):
+    """A list of SKILLS tags from a list or old comma-separated text (unknown words map to the closest tag)."""
+    parts = value if isinstance(value, list) else re.split(r"[,;/]", value or "")
+    out = []
+    for raw in parts:
+        s = str(raw).strip()
+        tag = next((t for t in SKILLS if t.lower() == s.lower()), None)
+        if tag is None and s:
+            tag = next((t for t, rx in _TAG_WORDS if re.search(rx, s.lower())), None)
+        if tag and tag not in out:
+            out.append(tag)
+    return out
+
+
+def to_major(text):
+    s = str(text or "")
+    m = next((x for x in MAJORS if re.search(rf"\b{x}\b", s)), None)
+    if m:
+        return m
+    low = s.lower()
+    return "CS" if "computer" in low else "DSAI" if "data" in low else "AISC"
+
+
+def to_year(text):
+    m = re.search(r"[Yy](?:ear)?\s*([1-4])", str(text or ""))
+    return f"Y{m.group(1)}" if m else ""
+
+
+def normalise(inv):
+    """Make an invite (possibly in the old free-text shape) use tags, a major and Y1-Y4."""
+    inv = dict(inv)
+    inv["have"], inv["need"] = to_tags(inv.get("have")), to_tags(inv.get("need"))
+    if inv.get("major") not in MAJORS:
+        inv["major"] = to_major(inv.get("major") or inv.get("year"))
+    if inv.get("year") not in YEARS:
+        inv["year"] = to_year(inv.get("year"))
+    inv.pop("sample", None)
+    return inv
 
 
 def _hash(key):
@@ -52,7 +107,7 @@ def _all():
 
 def public(inv):
     """What anyone may see: no interested list, no Telegram usernames, no key hash."""
-    out = {k: v for k, v in inv.items() if k not in ("interested", "poster_key_sha256")}
+    out = {k: v for k, v in normalise(inv).items() if k not in ("interested", "poster_key_sha256")}
     out["n_interested"] = len(inv.get("interested", []))
     return out
 
@@ -66,16 +121,16 @@ def open_count(hack_slug):
     return sum(1 for i in _all() if i.get("hack_slug") == hack_slug and not i.get("full"))
 
 
-def skills(text):
-    return [s.strip() for s in re.split(r"[,;/]", text or "") if s.strip()]
 
 
 # ---------------------------------------------------------------- posting (poster key = edit key pattern)
 
-def post(hack_slug, who, year, have, need, spots):
-    """Create an invite. Returns (invite_id, poster_key); only the key's SHA-256 is stored."""
+def post(hack_slug, who, major, year, have, need, spots):
+    """Create an invite. Returns (invite_id, poster_key); only the key's SHA-256 is stored.
+    have/need: lists of SKILLS tags."""
     key = secrets.token_urlsafe(16)
-    inv = {"id": secrets.token_hex(6), "hack_slug": hack_slug, "who": who, "year": year, "have": have, "need": need,
+    inv = {"id": secrets.token_hex(6), "hack_slug": hack_slug, "who": who, "major": major, "year": year,
+           "have": to_tags(have), "need": to_tags(need),
            "spots": int(spots), "full": False, "posted": datetime.now().isoformat(timespec="minutes"),
            "poster_key_sha256": _hash(key), "interested": []}
     _save(inv)

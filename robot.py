@@ -123,8 +123,8 @@ JS = f"""
 """
 
 
-def robot_block(width=110):
-    """HTML for the robot button + caption pill + hint (put CSS in a <style> and JS in a <script> next to it)."""
+def robot_block(width=110, hint=True):
+    """HTML for the robot button + caption pill (+ hint) (put CSS in a <style> and JS in a <script> next to it)."""
     art = None
     for name, mime in (("taisp_robot.svg", "image/svg+xml"), ("taisp_robot.png", "image/png")):
         f = ASSETS / name
@@ -132,7 +132,7 @@ def robot_block(width=110):
             art = f'<img class="robot m0" style="--bot-w:{width}px" src="data:{mime};base64,{base64.b64encode(f.read_bytes()).decode()}" alt="">'
     svg = art or SVG.replace('class="robot"', f'class="robot m0" style="--bot-w:{width}px"', 1)
     return f"""<div class="bot">
-      <button id="botBtn" type="button" aria-label="Change the robot's mood">{svg}</button>
+      <button id="botBtn" type="button" aria-label="Change the robot's mood" title="Click me to change my mood">{svg}</button>
       <span class="pill" id="botCap" aria-live="polite">{MOODS[0]}</span>
-      <span class="hint">Click me to change my mood</span>
+      {'<span class="hint">Click me to change my mood</span>' if hint else ""}
     </div>"""

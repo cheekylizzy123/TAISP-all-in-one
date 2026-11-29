@@ -1,4 +1,4 @@
-"""Home page (/): compact hero (logo, headline, three steps, robot), then opportunity feed + activity + doors."""
+"""Home page (/): opportunity feed (left); Your activity with the robot, then three doors (right)."""
 from datetime import datetime, timedelta
 
 import streamlit as st
@@ -20,60 +20,54 @@ def activity():
     return {"interest": invites.unseen_count(ownership.poster_keys()), "comments": comments}
 
 
-# ---------------------------------------------------------------- hero (one self-contained frame: robot clicks never rerun)
+# ---------------------------------------------------------------- Your activity + robot (one self-contained frame,
+# so clicking the robot never reruns the page)
 
-def _hero_html():
-    steps = [("01", "Spot a hackathon", "#feed", ui.ORANGE), ("02", "Find your team", "?page=teammates", ui.PEACH),
-             ("03", "Learn from past builds", "?page=hall", ui.PURPLE)]
-    pills = "".join(
-        f'<a class="step" href="{href}" data-go="{href}"><span class="no" style="background:{bg};color:{"#fff" if bg == ui.PURPLE else ui.INK}">{n}</span>'
-        f'{esc(label)}</a>' for n, label, href, bg in steps)
+def _activity_html(a):
+    def row(ic, n, text, href):
+        inner = f'{icon(ic)}<span class="t">{esc(text)}</span><span class="badge">{n}</span>'
+        return f'<a class="arow" href="{esc(href)}" data-go="{esc(href)}">{inner}</a>' if n else f'<div class="arow off">{inner}</div>'
+
     return f"""<!doctype html><html><head><meta charset="utf-8">
-<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@600&display=swap" rel="stylesheet">
+{ui.BASE_CSS}
 <style>
   * {{ box-sizing: border-box; }}
   html, body {{ margin: 0; background: transparent; font-family: Inter, system-ui, sans-serif; color: {ui.INK}; }}
-  .hero {{ margin: 4px 8px 10px 2px; background: #fff; border: 2px solid {ui.INK}; border-radius: 16px; box-shadow: 5px 5px 0 {ui.PURPLE};
-           padding: 18px 22px; display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }}
-  .left {{ flex: 1 1 380px; min-width: 0; }}
-  .biglogo {{ height: 46px; width: auto; display: block; }}
-  .logo-text {{ display: inline-grid; place-items: center; height: 46px; padding: 0 14px; border-radius: 12px; background: {ui.PURPLE}; color: #fff;
-               border: 2px solid {ui.INK}; font-family: "Archivo Black", sans-serif; font-size: 22px; letter-spacing: .05em; }}
-  h1 {{ font-family: "Archivo Black", sans-serif; font-weight: 400; font-size: 28px; line-height: 1.15; margin: 12px 0 14px; }}
-  .steps {{ display: flex; gap: 10px; flex-wrap: wrap; }}
-  .step {{ display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px 6px 6px; border: 2px solid {ui.INK}; border-radius: 99px;
-           background: #fff; color: {ui.INK}; text-decoration: none; font-weight: 700; font-size: 14px; box-shadow: 2px 2px 0 {ui.INK}; }}
-  .step:hover {{ background: {ui.LAVENDER}; }}
-  .step:active {{ transform: translate(2px, 2px); box-shadow: none; }}
-  .no {{ display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; border: 2px solid {ui.INK};
-         font-family: "Archivo Black", sans-serif; font-size: 12px; }}
+  .act {{ margin: 2px 6px 8px 2px; background: #fff; border: 2px solid {ui.INK}; border-top: 8px solid {ui.PURPLE}; border-radius: 16px;
+          box-shadow: 3px 3px 0 {ui.INK}; padding: 12px 0 10px; }}
+  .head {{ display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; padding: 0 12px 4px 18px; }}
+  h2 {{ font-family: "Archivo Black", system-ui, sans-serif; font-weight: 400; font-size: 20px; margin: 6px 0 0; display: flex; gap: 8px; align-items: center; }}
+  h2 .ico {{ color: {ui.PURPLE}; width: 20px; height: 20px; }}
+  .arow {{ display: flex; align-items: center; gap: 10px; padding: 9px 18px; font-size: 15px; font-weight: 600; color: {ui.INK}; text-decoration: none; }}
+  a.arow:hover {{ background: {ui.PAGE}; }}
+  .arow .ico {{ color: {ui.PURPLE}; }}
+  .arow .t {{ flex: 1; }}
+  .badge {{ min-width: 28px; text-align: center; border-radius: 99px; padding: 2px 8px; font-weight: 700; font-size: 12px;
+           background: {ui.PURPLE}; color: #fff; border: 2px solid {ui.INK}; }}
+  .arow.off {{ opacity: .45; }}
+  .arow.off .badge {{ background: {ui.LAVENDER}; color: {ui.MUTED}; }}
   {robot.CSS}
+  .bot {{ gap: 3px; }}
+  .pill {{ font-size: 8.5px; padding: 2px 7px; box-shadow: 1px 1px 0 {ui.INK}; max-width: 120px; white-space: normal; text-align: center; }}
 </style></head><body>
-<section class="hero">
-  <div class="left">{ui.logo_html("biglogo")}
-    <h1>Everything TAISP, in one place.</h1>
-    <div class="steps">{pills}</div>
-  </div>
-  {robot.robot_block(110)}
+<section class="act">
+  <div class="head"><h2>{icon("pulse")} Your activity</h2>{robot.robot_block(80, hint=False)}</div>
+  {row("people", a["interest"], "Invites", "?page=invite-inbox")}
+  {row("bubble", a["comments"], "Comments", "?page=mine")}
 </section>
 <script>
-  // Links in this frame: #feed scrolls the page to the feed; ?page=... navigates the whole app (the frame's sandbox
-  // blocks target=_top, but a function created in the parent page may navigate it).
-  document.querySelectorAll("[data-go]").forEach((a) => a.addEventListener("click", (e) => {{
+  // The frame's sandbox blocks target=_top links, but a function created in the parent page may navigate it.
+  document.querySelectorAll("[data-go]").forEach((el) => el.addEventListener("click", (e) => {{
     e.preventDefault();
-    const go = a.dataset.go, doc = parent.document;
-    if (go === "#feed") {{
-      const feed = doc.querySelector(".feed"), main = doc.querySelector('[data-testid="stMain"]');
-      if (feed && main) main.scrollTo({{ top: main.scrollTop + feed.getBoundingClientRect().top - 90, behavior: "smooth" }});
-      return;
-    }}
-    try {{ parent.Function("u", "window.location.assign(u)")(new URL(go, doc.baseURI).href); }} catch (err) {{ window.open(go, "_blank"); }}
+    try {{ parent.Function("u", "window.location.assign(u)")(new URL(el.dataset.go, parent.document.baseURI).href); }}
+    catch (err) {{ window.open(el.dataset.go, "_blank"); }}
   }}));
   {robot.JS}
 </script></body></html>"""
 
 
-# ---------------------------------------------------------------- feed + right column
+# ---------------------------------------------------------------- feed + doors
 
 def _feed_html(opps):
     cards = []
@@ -87,8 +81,8 @@ def _feed_html(opps):
           <div class="date" aria-label="Closes {esc(day)} {esc(mon)}"><span>CLOSES</span><b>{esc(day)}</b><span>{esc(mon)}</span></div>
           <div class="body">
             <div class="opp-top"><span class="kind">{esc(opportunities.kind(o))}</span>
-              <span class="muted when">posted {esc(opportunities.ago(o.get("posted")))}</span>
-              {'<span class="chip chip-sample">Sample</span>' if o.get("sample") else ""}</div>
+              {opportunities.difficulty_badge(o)}
+              <span class="muted when">posted {esc(opportunities.ago(o.get("posted")))}</span></div>
             <h3>{esc(o.get("title"))}</h3>
             <p class="details">{esc(o.get("details"))}</p>
             <div class="opp-foot">
@@ -105,25 +99,15 @@ def _feed_html(opps):
     </section></div>"""
 
 
-def _side_html(a):
-    def row(ic, n, text, href):
-        off = " off" if not n else ""
-        inner = f'{icon(ic)}<span class="t">{esc(text)}</span><span class="badge">{n}</span>'
-        return f'<a class="arow{off}" href="{esc(href)}">{inner}</a>' if n else f'<div class="arow{off}">{inner}</div>'
-
+def _doors_html():
     def door(cls, ic, title, text, href, extra=""):
         return f"""<a class="door {cls}" href="{href}">
           <div class="dh">{icon(ic)}<h3>{esc(title)}</h3>{extra}</div>
           <p>{esc(text)} <span class="go">{icon("arrow")}</span></p></a>"""
 
     return f"""<div class="hb side">
-      <section class="hb-card band-teal act">
-        <h2 class="sec">{icon("pulse")} Your activity</h2>
-        {row("people", a["interest"], "Invites", "?page=invite-inbox")}
-        {row("bubble", a["comments"], "Comments", "?page=mine")}
-      </section>
       {door("d-peach", "people", "Open Invites", "Scholars looking for teammates, by hackathon and skill", "?page=teammates")}
-      {door("d-purple", "code", "Hackathon Wins", "Finished builds with code walkthroughs and versions", "?page=hall")}
+      {door("d-purple", "code", "Hackathon Wins", "Finished builds with code walkthroughs, from first version to last", "?page=hall")}
       {door("d-white", "box", "Open Projects", "Still being built. Follow along or ask to join", "?page=open",
             '<span class="chip chip-sample soon">Coming soon</span>')}
     </div>"""
@@ -149,15 +133,6 @@ CSS = f"""<style>
   .hb .tg {{ font-size: 13px; color: {ui.MAROON}; }}
   .hb .opp-foot .btn-amber {{ margin-left: auto; }}
   .hb.side {{ display: grid; gap: 16px; }}
-  .hb .act {{ padding-bottom: 8px; }}
-  .hb .act .sec .ico, .hb .act .arow .ico {{ color: {ui.PURPLE}; }}
-  .hb .arow {{ display: flex; align-items: center; gap: 10px; padding: 9px 18px; font-size: 15px; font-weight: 600; }}
-  .hb a.arow:hover {{ background: {ui.PAGE}; }}
-  .hb .arow .t {{ flex: 1; }}
-  .hb .arow .badge {{ min-width: 28px; text-align: center; border-radius: 99px; padding: 2px 8px; font-weight: 700; font-size: 12px;
-                      background: {ui.PURPLE}; color: #fff; border: 2px solid {ui.INK}; }}
-  .hb .arow.off {{ opacity: .45; }}
-  .hb .arow.off .badge {{ background: {ui.LAVENDER}; color: {ui.MUTED}; }}
   /* keycap doors */
   .hb .door {{ display: block; padding: 14px 18px; border: 2px solid {ui.INK}; border-radius: 16px; box-shadow: 0 5px 0 {ui.INK};
                transition: transform .06s, box-shadow .06s; }}
@@ -177,11 +152,10 @@ CSS = f"""<style>
 
 
 def show():
-    a = activity()
-    st.iframe(_hero_html(), height="content")
     st.html(CSS)
     left, right = st.columns([2.2, 1], gap="medium")
     with left:
         st.html(_feed_html(opportunities.list_open()))
     with right:
-        st.html(_side_html(a))
+        st.iframe(_activity_html(activity()), height="content")
+        st.html(_doors_html())

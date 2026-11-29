@@ -5,6 +5,7 @@ Find teammates · ?page=invite-inbox · ?e=<slug> exhibit · ?page=submit · ?pa
 """
 import streamlit as st
 
+import admin_page
 import exhibit_page
 import gallery
 import invites
@@ -23,7 +24,7 @@ ui.global_style()
 ui.page_style()  # shared classes (top bar, cards, icons) for every page
 _page = st.query_params.get("page")
 _current = "hall" if st.query_params.get("e") else ({"hall": "hall", "teammates": "teammates", "open": "open"}.get(_page) or (None if _page else "home"))
-ui.top_bar(current=_current, show_logo=_current != "home",
+ui.top_bar(current=_current,
            bell_count=0 if _page == "invite-inbox" else invites.unseen_count(ownership.poster_keys()))
 
 slug = st.query_params.get("e")
@@ -43,6 +44,8 @@ elif page == "teammates":
     teammates_page.show()
 elif page == "invite-inbox":
     inbox_page.show()
+elif page == "admin":  # not linked anywhere; needs ADMIN_KEY in .env
+    admin_page.show()
 else:
     home_page.show()
 

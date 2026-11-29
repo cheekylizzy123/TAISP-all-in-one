@@ -44,7 +44,7 @@ def show():
         for inv in my_invites:
             new = sum(1 for p in inv.get("interested", []) if not p.get("seen"))
             c1, c2 = st.columns([4, 1], vertical_alignment="center")
-            c1.markdown(f"**{names.get(inv['hack_slug'], inv['hack_slug'])}** · looking for {inv['need']}"
+            c1.markdown(f"**{names.get(inv['hack_slug'], inv['hack_slug'])}** · looking for {', '.join(inv['need'])}"
                         + (" · Team full" if inv.get("full") else "") + f" · {len(inv.get('interested', []))} interested"
                         + (f" (**{new} new**)" if new else ""))
             c2.button("Open inbox", key=f"mi-{inv['id']}", on_click=_go, kwargs={"page": "invite-inbox"}, width="stretch")

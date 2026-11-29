@@ -1,14 +1,21 @@
 {
   "id": "seed06eafc6b",
-  "hack_slug": "healthcare-ai-sprint",
-  "who": "Placeholder Scholar F",
-  "year": "Y4 Bioengineering",
-  "have": "Medical domain, Figma",
-  "need": "ML (PyTorch), Backend",
+  "hack_slug": "sustainable-cities-datathon",
+  "who": "Daniel Wong",
+  "major": "DSAI",
+  "year": "Y4",
+  "have": [
+    "Data",
+    "ML/AI",
+    "Cybersecurity"
+  ],
+  "need": [
+    "Frontend",
+    "Pitching"
+  ],
   "spots": 2,
   "full": false,
-  "posted": "2026-11-22T13:00",
-  "sample": true,
+  "posted": "2026-11-24T10:00",
   "poster_key_sha256": "fe110c46a352727a23bf581e95f055eaf86e54071c4a9d6d5af6bef523a1ca5c",
   "interested": []
 }

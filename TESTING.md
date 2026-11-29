@@ -3,18 +3,17 @@
 Run the app (`.venv/bin/streamlit run app.py`; restart it after pulling new code) and work through the sections that touch what you changed. Mock mode (`USE_MOCK=true`, the default without an API key) is enough for everything except the live-agent checks. For ownership/privacy checks, use a second browser or a private window as "someone else". Automated sanity check for data: `.venv/bin/python scripts/check_exhibits.py`.
 
 ## 1. Home page
-- [ ] `/` shows the top bar (TAISP Archives, bell, Account + "TS" avatar) without the small logo.
-- [ ] Hero: big logo, "Everything TAISP, in one place.", three step pills: 01 scrolls to the feed, 02 opens Find teammates, 03 opens Hackathon Wins.
-- [ ] Clicking the robot cycles BEEP BOOP → TRUST THE PROCESS (sunglasses) → TAKE A BREAK (closed eyes) → THE ADVENTURE STARTS NOW! (grin) without reloading; it's reachable with Tab + Enter; with "reduce motion" on it doesn't move.
-- [ ] Right column order: Your activity (two rows: Invites, Comments), Open Invites (peach keycap), Hackathon Wins (purple keycap), Open Projects (white keycap, "Coming soon"); keycaps press down on click.
-- [ ] Each door opens the right page (`?page=teammates`, `?page=hall`, `?page=open`).
-- [ ] Activity rows with 0 are greyed out and not clickable; non-zero rows open the inbox / Your submissions.
+- [ ] `/` shows the same top bar as every other page (logo, TAISP Archives, nav, Submit a build, bell, Account + avatar). No "Everything TAISP" hero.
+- [ ] Right column: **Your activity** with the robot (~80px) at the top-right of the card; clicking the robot cycles BEEP BOOP → TRUST THE PROCESS → TAKE A BREAK → THE ADVENTURE STARTS NOW! without reloading; Tab + Enter works; "reduce motion" stops the animation.
+- [ ] Your activity has two rows (Invites, Comments); rows with 0 are greyed out and not clickable; non-zero rows open the inbox / Your submissions.
+- [ ] Then the doors: Open Invites (peach), Hackathon Wins (purple), Open Projects (white, Coming soon); each opens its page and presses down on click.
 - [ ] On a narrow window the two columns stack.
 
 ## 2. Opportunity feed
 - [ ] Cards are sorted by closing date; closed ones are hidden.
-- [ ] Each card shows the date block (CLOSES / day / MON), type (External or TAISP Event), posted time, title, details, "<n> open invites", and "Find teammates →" (opens Find teammates filtered to that hackathon).
+- [ ] Each card: date block (CLOSES / day / MON), type (External or TAISP Event), difficulty badge (1/2/3 bars: Beginner-friendly green, Experienced orange, Advanced maroon), posted time, title, details, "<n> open invites", "Find teammates →" (filtered to that opportunity).
 - [ ] "Open in Telegram ↗" appears only when the opportunity has a post link.
+- [ ] **Admin:** with `ADMIN_KEY` set in `.env`, `?page=admin` asks for the key, then "Add to feed" needs type, difficulty, title, details and closing date; the new card appears on Home. Without `ADMIN_KEY` the page says it's off.
 
 ## 3. Hackathon Wins (gallery)
 - [ ] `?page=hall` shows one card grid (no room tabs); each card shows the hackathon name + year.
@@ -80,8 +79,11 @@ Run the app (`.venv/bin/streamlit run app.py`; restart it after pulling new code
 - [ ] Lists this browser's exhibits with View / Edit, plus "Your invites"; no link buttons or paste box.
 
 ## 15. Find teammates
-- [ ] From a feed card: only that hackathon's invites, with "Showing invites for <name> · Show all".
-- [ ] Skill chips filter the cards; "＋ Post an open invite" requires every field.
+- [ ] No hackathon filter bar, no "No idea what you're doing?" banner, no page-level "We only share your Telegram username…" line.
+- [ ] From a feed card: only that opportunity's invites, with "Showing invites for <name> · Show all".
+- [ ] Skill chips (ML/AI … Pitching) and Difficulty chips filter the cards.
+- [ ] Cards show "Name · Y2 CS", the opportunity chip + difficulty badge, and Brings / Looking for as tag chips.
+- [ ] "＋ Post an open invite": hackathon dropdown (open opportunities only), name, major (only CS / DSAI / AISC), year (Y1–Y4), I bring and Looking for as tag pickers (at least one each), spots 1–4; all required.
 
 ## 16. "I'm interested"
 - [ ] The form has name, Telegram username and an optional message, and **no checkbox**.

@@ -14,16 +14,14 @@ OTHER = "other"
 
 CSS = f"""<style>
   .hb .inv-head {{ border-top: 6px solid {ui.AMBER}; margin: -16px -16px 10px; padding: 12px 16px 0; border-radius: 10px 10px 0 0; }}
-  .hb .inv-who {{ font-family: "Bricolage Grotesque", system-ui, sans-serif; font-weight: 800; font-size: 18px; }}
+  .hb .inv-who {{ font-family: "Archivo Black", system-ui, sans-serif; font-size: 18px; }}
   .hb .inv-year {{ color: {ui.MUTED}; font-size: 13px; }}
   .hb .hack-chip {{ background: #fbf0d4; color: {ui.AMBER_TEXT}; }}
   .hb .inv-row {{ margin-top: 8px; font-size: 14px; }}
   .hb .inv-row b {{ font-family: "JetBrains Mono", monospace; font-size: 11px; letter-spacing: .06em; color: {ui.AMBER_TEXT}; display: block; margin-bottom: 4px; }}
-  .hb .sk {{ display: inline-block; background: #f3efe6; border: 1px solid {ui.BORDER}; border-radius: 99px; padding: 2px 9px; margin: 0 4px 4px 0; font-size: 12.5px; }}
+  .hb .sk {{ display: inline-block; background: #fff; border: 1px solid {ui.INK}; color: {ui.INK}; border-radius: 99px; padding: 3px 11px; margin: 0 4px 4px 0; font-size: 13px; }}
   .hb .inv-meta {{ margin-top: 8px; display: flex; gap: 12px; font-size: 13px; color: {ui.MUTED}; flex-wrap: wrap; }}
   .hb .full {{ color: {ui.RUST}; font-weight: 700; }}
-  .hb .notice {{ display: flex; gap: 8px; align-items: center; color: {ui.MUTED}; font-size: 14px; margin: 14px 2px 4px; }}
-  .hb .notice .ico {{ color: {ui.AMBER_TEXT}; }}
   .hb .filterline {{ font-size: 14px; margin: 6px 2px 0; }}
   .hb .filterline a {{ color: {ui.AMBER_TEXT}; text-decoration: underline; }}
   .hb .pagehead {{ display: flex; align-items: center; gap: 10px; margin-top: 18px; }}
@@ -51,7 +49,6 @@ def show():
         hack = None
 
     st.html(f"""<div class="hb"><div class="pagehead">{icon("people")}<h2>Find teammates</h2></div>
-      <div class="notice">{icon("bubble")} We only share your Telegram username with the poster you choose.</div>
       {f'<div class="filterline">Showing invites for <b>{esc(names[hack])}</b> · <a href="?page=teammates">Show all</a></div>' if hack else ""}
     </div>""")
 
@@ -62,10 +59,14 @@ def show():
     post_area(names)
 
     items = invites.list_public(hack)
-    all_skills = sorted({s for i in items for s in invites.skills(i["have"]) + invites.skills(i["need"])}, key=str.lower)
-    skill = st.pills("Skill", all_skills, selection_mode="single", default=None, key="tm_skill") if all_skills else None
+    opps = {o["slug"]: o for o in opportunities.list_all()}
+    c1, c2 = st.columns([3, 1.3])
+    skill = c1.pills("Skill", invites.SKILLS, selection_mode="single", default=None, key="tm_skill")
+    level = c2.pills("Difficulty", opportunities.DIFFICULTIES, selection_mode="single", default=None, key="tm_diff")
     if skill:
-        items = [i for i in items if skill.lower() in (x.lower() for x in invites.skills(i["have"]) + invites.skills(i["need"]))]
+        items = [i for i in items if skill in i["have"] + i["need"]]
+    if level:
+        items = [i for i in items if opportunities.difficulty(opps.get(i["hack_slug"], {})) == level]
 
     if not items:
         st.info("No open invites here yet. Be the first: post one above.")
@@ -74,20 +75,21 @@ def show():
     cols = st.columns(2, gap="medium")
     for n, inv in enumerate(items):
         with cols[n % 2]:
-            card(inv, names, mine)
+            card(inv, names, mine, opps)
 
 
 # ---------------------------------------------------------------- one invite card
 
-def card(inv, names, mine):
+def card(inv, names, mine, opps):
     with st.container(border=True):
-        have = "".join(f'<span class="sk">{esc(s)}</span>' for s in invites.skills(inv["have"]))
-        need = "".join(f'<span class="sk">{esc(s)}</span>' for s in invites.skills(inv["need"]))
+        have = "".join(f'<span class="sk">{esc(s)}</span>' for s in inv["have"])
+        need = "".join(f'<span class="sk">{esc(s)}</span>' for s in inv["need"])
+        who_line = " ".join(x for x in (inv.get("year"), inv.get("major")) if x)
         spots = f'<span class="full">Team full</span>' if inv.get("full") else f'{inv["spots"]} spot{"s" if inv["spots"] != 1 else ""} open'
         st.html(f"""<div class="hb"><div class="inv-head">
-          <span class="inv-who">{esc(inv["who"])}</span> <span class="inv-year">· {esc(inv["year"])}</span>
-          <div style="margin-top:6px"><span class="chip hack-chip">{esc(names.get(inv["hack_slug"], inv["hack_slug"]))}</span>
-          {'<span class="chip chip-sample">Sample</span>' if inv.get("sample") else ""}</div></div>
+          <span class="inv-who">{esc(inv["who"])}</span> <span class="inv-year">· {esc(who_line)}</span>
+          <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span class="chip hack-chip">{esc(names.get(inv["hack_slug"], inv["hack_slug"]))}</span>
+          {opportunities.difficulty_badge(opps.get(inv["hack_slug"], {}))}</div></div>
           <div class="inv-row"><b>BRINGS</b>{have}</div>
           <div class="inv-row"><b>LOOKING FOR</b>{need}</div>
           <div class="inv-meta"><span>{spots}</span><span>{icon("clock")} posted {esc(opportunities.ago(inv["posted"]))}</span></div>
@@ -158,15 +160,16 @@ def post_area(names):
     if not st.session_state.get("tm_post_open"):
         st.button("＋ Post an open invite", on_click=lambda: st.session_state.update(tm_post_open=True))
         return
-    opts = [o["slug"] for o in opportunities.list_open()] + [OTHER]
+    opts = [o["slug"] for o in opportunities.list_open()]
     with st.form("post-invite"):
         st.markdown("**Post an open invite**")
         hack = st.selectbox("Hackathon", opts, index=None, format_func=lambda s: names.get(s, s))
-        c1, c2 = st.columns(2)
+        c1, c2, c3 = st.columns([2, 1, 1])
         who = c1.text_input("Your name", max_chars=60)
-        year = c2.text_input("Year / course", max_chars=60)
-        have = st.text_input("I bring (skills, comma-separated)", max_chars=200)
-        need = st.text_input("Looking for (skills or roles, comma-separated)", max_chars=200)
+        major = c2.selectbox("Major", invites.MAJORS, index=None)
+        year = c3.selectbox("Year", invites.YEARS, index=None)
+        have = st.pills("I bring", invites.SKILLS, selection_mode="multi", default=None)
+        need = st.pills("Looking for", invites.SKILLS, selection_mode="multi", default=None)
         spots = st.number_input("Spots open", min_value=1, max_value=4, value=None, step=1)
         a, b, _ = st.columns([1, 1, 3])
         go = a.form_submit_button("Post invite", type="primary", width="stretch")
@@ -175,13 +178,13 @@ def post_area(names):
         st.session_state.pop("tm_post_open", None)
         st.rerun()
     if go:
-        missing = [n for n, v in [("the hackathon", hack), ("your name", who.strip()), ("year / course", year.strip()),
-                                  ("what you bring", have.strip()), ("who you're looking for", need.strip()),
+        missing = [n for n, v in [("the hackathon", hack), ("your name", who.strip()), ("your major", major), ("your year", year),
+                                  ("at least one tag under I bring", have), ("at least one tag under Looking for", need),
                                   ("spots open", spots)] if not v]
         if missing:
             st.error("Add " + ", ".join(missing) + ".")
             return
-        iid, key = invites.post(hack, who.strip(), year.strip(), have.strip(), need.strip(), int(spots))
+        iid, key = invites.post(hack, who.strip(), major, year, list(have), list(need), int(spots))
         ownership.remember_invite(iid, key)
         st.session_state.pop("tm_post_open", None)
         st.session_state.tm_posted = (iid, key)

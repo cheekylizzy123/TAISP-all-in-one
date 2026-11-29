@@ -1,14 +1,20 @@
 {
   "id": "seed0196e353",
-  "hack_slug": "smart-campus-challenge",
-  "who": "Placeholder Scholar A",
-  "year": "Y2 Computer Science",
-  "have": "Python, FastAPI",
-  "need": "Frontend (React), UI design",
+  "hack_slug": "taisp-mini-hack-2",
+  "who": "Tan Jun Wei",
+  "major": "CS",
+  "year": "Y2",
+  "have": [
+    "Backend",
+    "ML/AI"
+  ],
+  "need": [
+    "Frontend",
+    "UI/UX Design"
+  ],
   "spots": 2,
   "full": false,
   "posted": "2026-11-27T20:15",
-  "sample": true,
   "poster_key_sha256": "facece2898d3cc2c952cb3993bcc7768afb476fee65567f21d9b78bf0959c300",
   "interested": []
 }

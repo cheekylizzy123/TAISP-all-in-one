@@ -82,6 +82,9 @@ BASE_CSS = f"""
   .chip-deadline {{ background: {CHIP_BG}; color: {CHIP_TEXT}; }}
   .chip-sample {{ background: #ece6da; color: {MUTED}; }}
   .muted {{ color: {MUTED}; }}
+  .diff {{ display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 600; color: {INK}; border: 1px solid;
+           border-radius: 99px; padding: 2px 9px 2px 7px; line-height: 1.3; }}
+  .diff img {{ display: block; }}
   .btn-amber {{ display: inline-block; background: {PEACH}; color: {INK} !important; font-weight: 700; font-size: 14px; padding: 8px 14px;
                  border-radius: 12px; border: 2px solid {INK}; box-shadow: 0 4px 0 {INK}; transition: transform .06s, box-shadow .06s; }}
   .btn-amber:hover {{ filter: brightness(.97); }}
@@ -162,8 +165,8 @@ def logo_html(cls="logo"):
 
 
 def top_bar(current=None, bell_count=0, show_logo=True):
-    """Every page: logo + name (top left), nav, Submit a build keycap, bell, Account + placeholder avatar.
-    Home hides the small logo (the big one is in the hero)."""
+    """Every page, identical (Home included): logo + name (top left), nav, Submit a build keycap, bell,
+    Account + initials avatar."""
     badge = f'<span class="n">{bell_count}</span>' if bell_count else ""
     nav = "".join(f'<a class="nav{" on" if key == current else ""}" href="{href}">{esc(label)}</a>' for label, href, key in NAV)
     st.html(f"""<div class="hb"><div class="hb-top">

@@ -1,20 +1,49 @@
 """Opportunity feed: one JSON file per opportunity in data/opportunities/<slug>.json.
 
-{slug, kind: "External"|"TAISP Event", title, details, closes: "YYYY-MM-DD", url, posted (ISO),
- source: "manual"|"telegram", telegram_post_url, sample: bool}
+{slug, kind: "External"|"TAISP Event", difficulty: "Beginner-friendly"|"Experienced"|"Advanced", title, details,
+ closes: "YYYY-MM-DD", url, posted (ISO), source: "manual"|"telegram", telegram_post_url}
 """
 import json
 from datetime import date, datetime
+from urllib.parse import quote
 
 from exhibits import ROOT
 
 OPP_DIR = ROOT / "data" / "opportunities"
 KINDS = ["External", "TAISP Event"]
+DIFFICULTIES = ["Beginner-friendly", "Experienced", "Advanced"]
+# bars filled, bar colour, light tint behind the dark label
+_DIFF_STYLE = {"Beginner-friendly": (1, "#2f7d5b", "#e2f1e9"), "Experienced": (2, "#b4532a", "#f9e5da"),
+               "Advanced": (3, "#8c1d40", "#f5dde5")}
 
 
 def kind(o):
     """Only two types: TAISP Event, or External for everything else (older files may say HACKATHON etc.)."""
     return "TAISP Event" if str(o.get("kind", "")).strip().lower() == "taisp event" else "External"
+
+
+def difficulty(o):
+    """One of DIFFICULTIES, or None if the opportunity has none."""
+    d = str(o.get("difficulty", "")).strip().lower()
+    return next((x for x in DIFFICULTIES if x.lower() == d), None)
+
+
+def _bars_svg(filled, colour):
+    bars = "".join(f'<rect x="{1 + i * 5}" y="{9 - i * 4}" width="3.5" height="{4 + i * 4}" rx="1" '
+                   f'fill="{colour if i < filled else "none"}" stroke="{colour}" stroke-width="1.2"/>' for i in range(3))
+    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 14" width="16" height="14">{bars}</svg>'
+
+
+def difficulty_badge(o):
+    """Small badge: signal-bar icon (1/2/3 filled) + label. HTML for st.html (inline SVG goes in as an <img>,
+    because st.html strips <svg> tags)."""
+    d = difficulty(o)
+    if not d:
+        return ""
+    filled, colour, tint = _DIFF_STYLE[d]
+    src = "data:image/svg+xml;utf8," + quote(_bars_svg(filled, colour))
+    return (f'<span class="diff" style="background:{tint};border-color:{colour}">'
+            f'<img src="{src}" alt="" width="16" height="14">{d}</span>')
 
 
 def _closes(o):
