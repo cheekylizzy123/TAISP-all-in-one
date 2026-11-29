@@ -110,3 +110,7 @@ Needs internet (the check is one unauthenticated GitHub call). Works in mock mod
 - [ ] **Change the repo link** goes back to the form.
 - [ ] **README fallback:** from the blocked screen, upload a README (.md/.txt) → **Draft from the README** → review screen with pins that have no code excerpts.
 - [ ] **Time limit (live agent only):** a run can never take more than ~2 minutes; if it does, you see "The agent took too long. Try again, or upload your README instead." with **Try again** and the README upload.
+
+## 21. Checkboxes
+- [ ] Every checkbox (submit "I own or wrote this", builders' "Show contact") is a 22px box with a 2px dark border, white when empty, purple with a white tick when checked.
+- [ ] Clicking the label text toggles it; Tab shows an orange focus ring; Space toggles it.

@@ -115,6 +115,16 @@ GLOBAL_CSS = f"""<style>
   [data-testid="stTextInputRootElement"], [data-testid="stTextArea"] textarea, [data-testid="stNumberInputContainer"],
   [data-baseweb="select"] > div {{ border: 2px solid {INK} !important; border-radius: 12px !important; }}
   a {{ color: {PURPLE}; }}
+  /* checkboxes: 22px box, 2px ink border, white; checked = purple with a white tick; focus ring; 44px rows */
+  [data-testid="stCheckbox"] label {{ min-height: 44px; align-items: center !important; cursor: pointer; gap: 10px; }}
+  [data-testid="stCheckbox"] label > div:first-of-type {{
+    width: 22px !important; height: 22px !important; min-width: 22px; border: 2px solid {INK} !important; border-radius: 6px !important;
+    background: #fff !important; box-shadow: 2px 2px 0 {INK}; margin: 0 !important; }}
+  [data-testid="stCheckbox"] label:has(input:checked) > div:first-of-type {{
+    background: {PURPLE} url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 18px no-repeat !important; }}
+  [data-testid="stCheckbox"] label > div:first-of-type > * {{ display: none; }}  /* our tick replaces Streamlit's */
+  [data-testid="stCheckbox"] label:has(input:focus-visible) > div:first-of-type {{ outline: 3px solid {ORANGE}; outline-offset: 2px; }}
+  [data-testid="stCheckbox"] label:hover > div:first-of-type {{ border-color: {PURPLE} !important; }}
 </style>"""
 
 

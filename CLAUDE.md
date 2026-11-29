@@ -211,6 +211,7 @@ Rules for the demo:
 - Meanings: **maroon/orange = opportunities**, **peach = teammates/invites**, **purple = projects**. Selected pins / highlighted code lines use orange with ink text.
 - Style: 2px ink outlines on cards and buttons, small offset shadows (`3px 3px 0 #1d1535`), radius 14–16px. Primary buttons are keycaps (`box-shadow: 0 4px 0 #1d1535`; pressing moves them down 3px).
 - Fonts: **Archivo Black** headings, **Inter** body, **JetBrains Mono** labels and code.
+- **Checkboxes** (every `st.checkbox`, via `ui.GLOBAL_CSS`): 22×22px box, 2px ink border, white when empty; checked = purple fill with a white tick; orange focus ring; the label text toggles it; rows at least 44px tall. The templates have no checkboxes.
 - Contrast ≥ 4.5:1: never white text on peach or orange (use ink); white only on purple, maroon or the ink code panel. Teammate accent text on white is `#8a3f12`.
 - Where it lives: `.streamlit/config.toml` (Streamlit theme), `ui.GLOBAL_CSS` (loaded on every page by `app.py`: sticker cards = `[data-testid="stVerticalBlock"][data-test-scroll-behavior]`, outlined/keycap buttons, outlined inputs), `ui.py` palette for the custom pages, CSS variables at the top of `templates/exhibit.html`, pin colours in `pin_editor.py`.
 
