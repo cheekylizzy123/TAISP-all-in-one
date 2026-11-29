@@ -21,16 +21,19 @@ Deadline: product done by **Mon 30 Nov 12:30**, then a 5-min live demo.
 - `app.py` routes by query param: `?e=<slug>` exhibit, `?page=submit` submit flow, otherwise the gallery.
 - The exhibit view is ONE self-contained HTML/CSS/JS template (`templates/exhibit.html`) rendered with `st.iframe`. Version tabs, mode toggle, steps, hotspot clicks and code switching run in JS (no Streamlit rerun). Streamlit handles forms only.
 - Exhibit content goes into the template as escaped JSON data, never as raw HTML. Links must be `http(s)`.
+- Streamlit's iframe sandbox blocks `target="_top"` links. Internal links in the template use `data-nav` and navigate through a function created in the parent page (`navTop`).
 - Hotspot `x`/`y` are **percentages** of the screenshot's size.
 - **Never execute code from submitted repos.** Only read text via the GitHub API.
 - Keep it simple and demo-safe. Prefer working over clever. Commit after each working block.
 
 ## Repo agent (submit flow)
 - **Inputs:** GitHub URL, video URL, one screenshot, "I own or wrote this" checkbox. Nothing else required.
-- **Agent:** Claude with tools `list_files(path)` and `read_file(path)` over the GitHub API (read-only, max 8 reads). Returns JSON: placard, stack, and 3–4 hotspots (`label`, `user_text`, `file`, `code` excerpt, `start_line`, `highlight`, `ai_explanation`).
-- **Pin placement:** send the screenshot + hotspot labels to Claude (vision) to suggest `x`/`y` percentages. The builder fixes pins by clicking on the screenshot (`streamlit-image-coordinates`).
+- **Agent:** Claude (`claude-opus-5-5`, manual tool loop in `agent.py`) with tools `list_files(path)` and `read_file(path)` over the GitHub API (`github_repo.py`, read-only, max 8 reads; after that `tool_choice` is `none`). Returns JSON (structured outputs): placard, stack, and 3–4 hotspots (`label`, `user_text`, `file`, `start_line`/`end_line`, `highlight`, `ai_explanation`).
+- **The model never writes the code excerpt.** It names `file` + line range; `_finish_draft` cuts the excerpt from the real file, so exhibit code can't be invented.
+- Server-side refusal fallback is on (`fallbacks: "default"`).
+- **Pin placement:** send the screenshot + hotspot labels to Claude (vision) to suggest `x`/`y` percentages. The builder fixes pins by dragging them (or pick a pin + click) on the screenshot (`streamlit-image-coordinates`, `click_and_drag=True`).
 - The agent's steps stream live in the UI ("Reading README...", "Reading core/answer.py...").
-- **Mock mode** (default while there's no key): replays a pre-recorded step log with realistic delays and loads a cached result JSON. `USE_MOCK` in `.env`; the real agent runs only when `ANTHROPIC_API_KEY` is set and `USE_MOCK=false`.
+- **Mock mode** (default while there's no key): replays `data/mock/agent_log.json` with realistic delays and loads `data/mock/result.json` (sample screenshot: `data/mock/screenshot.png`; "Fill in the demo sample" button). `USE_MOCK` in `.env`; the real agent runs only when `ANTHROPIC_API_KEY` is set and `USE_MOCK=false`.
 - The key comes from `.env` only. Results are cached (per repo, and in the exhibit JSON). Token usage is logged to `data/usage.jsonl` for the cost counter.
 - **Review screen** (edit placard, hotspots, pins) → **Approve** saves the JSON and opens the new exhibit.
 
@@ -73,11 +76,13 @@ Deadline: product done by **Mon 30 Nov 12:30**, then a 5-min live demo.
 
 ## Build order
 1. ✅ Seed exhibit + exhibit page (first version)
-2. New palette + JSON shape + version tabs + two modes, on the seed exhibit
-3. Discussion threads (replace sticky notes)
-4. Gallery + seeds: one exhibit with 2 versions + 2 simpler exhibits
-5. Submit flow = repo agent, with mock mode
+2. ✅ New palette + JSON shape + version tabs + two modes, on the seed exhibit
+3. ✅ Discussion threads (replace sticky notes)
+4. ✅ Gallery + seeds: one exhibit with 2 versions + 2 simpler exhibits
+5. ✅ Submit flow = repo agent, with mock mode (live path untested until the API key is set)
 6. Only then: Study Wing, profile
+
+Checks: `.venv/bin/python scripts/check_exhibits.py` (line refs, pins, screenshots).
 
 ## Live demo
 Submit a prepared repo → show the agent log streaming → drag-fix one pin → approve → the new exhibit opens.

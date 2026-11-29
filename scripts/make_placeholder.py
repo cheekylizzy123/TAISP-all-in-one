@@ -148,6 +148,46 @@ def deadline_radar():
     return img
 
 
+def module_mentor():
+    """Sample screenshot for the mock repo agent (data/mock/screenshot.png)."""
+    img, d = canvas("Module Mentor", header="#2B6777", bg="#F4F7F9")
+    # Module picker (sidebar)
+    card(d, [30, 110, 290, 770])
+    d.text((55, 135), "Your modules", font=font(22), fill="#2B6777")
+    for i, (code, on) in enumerate([("MH1810 Maths", True), ("SC1003 Python", False), ("CC0001 Inquiry", False)]):
+        y = 185 + i * 70
+        d.rounded_rectangle([50, y, 270, y + 54], radius=10, fill="#C8D8E4" if on else "#F4F7F9")
+        d.text((70, y + 15), code, font=font(20), fill="#0F2F36")
+    d.text((55, 420), "Notes loaded: 12 PDFs", font=font(17), fill="#777")
+    # Chat
+    card(d, [320, 110, 900, 660])
+    d.rounded_rectangle([520, 140, 870, 200], radius=14, fill="#2B6777")
+    d.text((540, 158), "What is a Taylor series for?", font=font(20), fill="white")
+    d.rounded_rectangle([350, 230, 820, 500], radius=14, fill="#EEF3F6")
+    for i, ln in enumerate(["It approximates a function near a point", "using a polynomial, so hard functions",
+                            "become easy to compute. e.g. sin(x) is", "about x - x^3/6 for small x."]):
+        d.text((372, 252 + i * 36), ln, font=font(20), fill="#222")
+    for i, src in enumerate(["Lecture 9, p.4", "Tutorial 5, Q2"]):
+        x = 372 + i * 190
+        d.rounded_rectangle([x, 420, x + 175, 460], radius=18, fill="#52AB98")
+        d.text((x + 16, 430), src, font=font(17), fill="#0F2F36")
+    # Ask box
+    card(d, [320, 690, 900, 770])
+    d.text((350, 718), "Ask about MH1810...", font=font(21), fill="#999")
+    d.rounded_rectangle([790, 706, 880, 754], radius=12, fill="#2B6777")
+    d.text((812, 718), "Ask", font=font(20), fill="white")
+    # Sources panel
+    card(d, [930, 110, 1250, 770])
+    d.text((955, 135), "Sources used", font=font(22), fill="#2B6777")
+    for i, (name, page) in enumerate([("Lecture 9.pdf", "page 4"), ("Tutorial 5.pdf", "Q2"), ("Lecture 8.pdf", "page 11")]):
+        y = 185 + i * 110
+        d.rounded_rectangle([950, y, 1230, y + 90], radius=10, fill="#F4F7F9")
+        d.text((970, y + 15), name, font=font(20), fill="#0F2F36")
+        d.text((970, y + 50), page, font=font(17), fill="#777")
+    stamp(d)
+    return img
+
+
 SHOTS = {
     "senior-memory-v1.png": lambda: senior_memory(v2=False),
     "senior-memory-v2.png": lambda: senior_memory(v2=True),
@@ -160,3 +200,7 @@ if __name__ == "__main__":
     for name, draw in SHOTS.items():
         draw().save(OUT / name)
         print(f"wrote {OUT / name}")
+    mock = OUT.parent / "mock" / "screenshot.png"
+    mock.parent.mkdir(parents=True, exist_ok=True)
+    module_mentor().save(mock)
+    print(f"wrote {mock}")

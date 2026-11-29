@@ -6,6 +6,7 @@ import streamlit as st
 
 import exhibit_page
 import gallery
+import submit_page
 
 st.set_page_config(page_title="Hall of Builds", page_icon="🏛️", layout="wide")
 
@@ -15,6 +16,6 @@ page = st.query_params.get("page")
 if slug:
     exhibit_page.show(slug)
 elif page == "submit":
-    st.info("The submit flow is coming next.")
+    submit_page.show()
 else:
     gallery.show()

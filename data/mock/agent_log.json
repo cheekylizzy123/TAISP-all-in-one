@@ -1,0 +1,12 @@
+[
+  {"text": "Connected to github.com/{repo} (branch main, commit e3b9a71).", "delay": 0.9},
+  {"text": "Listing the repo root...", "delay": 1.2},
+  {"text": "Reading README.md...", "delay": 1.6},
+  {"text": "Listing core...", "delay": 1.1},
+  {"text": "Reading app.py...", "delay": 1.8},
+  {"text": "Reading core/retrieve.py...", "delay": 1.7},
+  {"text": "Reading core/answer.py...", "delay": 1.9},
+  {"text": "Reading core/sources.py...", "delay": 1.5},
+  {"text": "Draft written: 4 hotspots. Cutting code excerpts from the real files...", "delay": 2.4},
+  {"text": "Looking at your screenshot to place the pins...", "delay": 2.0}
+]
