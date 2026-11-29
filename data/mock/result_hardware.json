@@ -65,8 +65,27 @@
         35
       ],
       "ai_explanation": "Takes five readings and returns the median, so a single bad echo (from a hand or a cup) doesn't trigger a warning.",
-      "notes": [],
-      "comments": []
+      "comments": [],
+      "ai_comments": [
+        {
+          "line": 32,
+          "text": "Takes five distance readings in a row."
+        }
+      ],
+      "whys": [
+        {
+          "line": 35,
+          "question": "Why use the median of 5 readings?",
+          "answer": "",
+          "who": "",
+          "source": null,
+          "commit": null,
+          "suggestion": {
+            "text": "Use median of 5 pings: single stray echoes from my hand kept triggering the buzzer",
+            "commit": "c03e7d1"
+          }
+        }
+      ]
     },
     {
       "n": 2,
@@ -89,8 +108,9 @@
         3
       ],
       "ai_explanation": "Names every pin once so the rest of the firmware never uses raw numbers.",
-      "notes": [],
-      "comments": []
+      "comments": [],
+      "ai_comments": [],
+      "whys": []
     },
     {
       "n": 3,
@@ -113,8 +133,23 @@
         51
       ],
       "ai_explanation": "Reads the DHT22 at most every 2 seconds (its limit) and keeps the last good value when a read fails.",
-      "notes": [],
-      "comments": []
+      "comments": [],
+      "ai_comments": [
+        {
+          "line": 49,
+          "text": "Reads the temperature in °C."
+        }
+      ],
+      "whys": [
+        {
+          "line": 48,
+          "question": "Why only read the DHT22 every 2 seconds?",
+          "answer": "",
+          "who": "",
+          "source": null,
+          "commit": null
+        }
+      ]
     },
     {
       "n": 4,
@@ -134,8 +169,9 @@
       "start_line": 1,
       "highlight": [],
       "ai_explanation": "",
-      "notes": [],
-      "comments": []
+      "comments": [],
+      "ai_comments": [],
+      "whys": []
     },
     {
       "n": 5,
@@ -158,8 +194,9 @@
         66
       ],
       "ai_explanation": "Draws the distance in big text and the climate below it, then pushes the frame to the screen.",
-      "notes": [],
-      "comments": []
+      "comments": [],
+      "ai_comments": [],
+      "whys": []
     }
   ]
 }

@@ -164,7 +164,7 @@ def review(s):
     st.divider()
     a, b, _ = st.columns([1, 1, 3])
     if a.button("Approve and publish →", type="primary", width="stretch"):
-        values, errors = editor.collect(s["es"], P)
+        values, errors = editor.collect(s["es"], P, require_whys=True)
         if errors:
             for e in errors:
                 st.error(e)

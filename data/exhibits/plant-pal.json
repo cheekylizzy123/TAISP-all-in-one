@@ -111,15 +111,18 @@
             7
           ],
           "ai_explanation": "Gives every pin a name in one header file, so the rest of the firmware never uses raw pin numbers.",
-          "notes": [
+          "comments": [],
+          "whys": [
             {
               "line": 4,
-              "who": "Placeholder Senior",
-              "title": "ADC2 and Wi-Fi don't mix",
-              "text": "Our first build used GPIO 15 for the sensor. It read 4095 the moment Wi-Fi connected, because ADC2 pins are shared with the radio. Use ADC1 pins (32–39)."
+              "question": "Why GPIO 34 for the soil sensor?",
+              "answer": "Our first build used GPIO 15 for the sensor. It read 4095 the moment Wi-Fi connected, because ADC2 pins are shared with the radio. Use ADC1 pins (32–39).",
+              "who": "Placeholder Builder H",
+              "source": "builder",
+              "commit": null
             }
           ],
-          "comments": []
+          "ai_comments": []
         },
         {
           "n": 2,
@@ -141,15 +144,18 @@
             25
           ],
           "ai_explanation": "Averages 10 readings to smooth out noise, then maps the raw value onto 0–100% using two hand-measured calibration points.",
-          "notes": [
+          "comments": [],
+          "whys": [
             {
               "line": 25,
-              "who": "Placeholder Senior",
-              "title": "Calibrate, don't trust",
-              "text": "The datasheet range was off by about 600 counts for our sensor. Two measurements (dry air, glass of water) fixed it in five minutes."
+              "question": "Why hand-calibrated 3200 and 1400?",
+              "answer": "The datasheet range was off by about 600 counts for our sensor. Two measurements (dry air, glass of water) fixed it in five minutes.",
+              "who": "Placeholder Builder H",
+              "source": "builder",
+              "commit": null
             }
           ],
-          "comments": []
+          "ai_comments": []
         },
         {
           "n": 3,
@@ -171,15 +177,18 @@
             45
           ],
           "ai_explanation": "Clears the screen buffer, prints the moisture in large text, then pushes the buffer to the display.",
-          "notes": [
+          "comments": [],
+          "whys": [
             {
               "line": 45,
-              "who": "Placeholder Senior",
-              "title": "Nothing shows up?",
-              "text": "Drawing only changes a buffer in memory. Forget display.display() and the screen stays blank, which looks exactly like a wiring fault."
+              "question": "Why call display.display() at the end?",
+              "answer": "Drawing only changes a buffer in memory. Forget display.display() and the screen stays blank, which looks exactly like a wiring fault.",
+              "who": "Placeholder Builder H",
+              "source": "builder",
+              "commit": null
             }
           ],
-          "comments": []
+          "ai_comments": []
         },
         {
           "n": 4,
@@ -201,14 +210,6 @@
             60
           ],
           "ai_explanation": "Waters only below the dry threshold, and always for a fixed maximum time, so a bad reading can't leave the pump running.",
-          "notes": [
-            {
-              "line": 55,
-              "who": "Placeholder Senior",
-              "title": "The flood",
-              "text": "Version zero ran the pump 'until wet'. The sensor slipped out of the pot and the pump emptied the whole reservoir onto a desk. Always cap actuator time."
-            }
-          ],
           "comments": [
             {
               "who": "Placeholder Junior",
@@ -216,7 +217,18 @@
               "text": "Could you check that moisture actually rose after watering, and stop if it didn't?",
               "time": "2026-10-21T09:00"
             }
-          ]
+          ],
+          "whys": [
+            {
+              "line": 55,
+              "question": "Why cap the pump at 4 seconds?",
+              "answer": "Version zero ran the pump 'until wet'. The sensor slipped out of the pot and the pump emptied the whole reservoir onto a desk. Always cap actuator time.",
+              "who": "Placeholder Builder H",
+              "source": "builder",
+              "commit": null
+            }
+          ],
+          "ai_comments": []
         },
         {
           "n": 5,
@@ -235,8 +247,9 @@
           "code": "",
           "highlight": [],
           "ai_explanation": "",
-          "notes": [],
-          "comments": []
+          "comments": [],
+          "whys": [],
+          "ai_comments": []
         }
       ]
     }

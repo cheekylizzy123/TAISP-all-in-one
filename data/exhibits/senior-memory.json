@@ -80,26 +80,40 @@
             17
           ],
           "ai_explanation": "Opens the uploaded image, rotates it upright using the phone's EXIF data, shrinks it to at most 1024px and re-saves it as a JPEG. Smaller images mean faster, cheaper Claude vision calls.",
-          "notes": [
-            {
-              "line": 16,
-              "who": "Placeholder Senior",
-              "title": "The sideways-grandma bug",
-              "text": "Phone photos store rotation in EXIF instead of rotating the pixels. Without exif_transpose, half our test photos came out sideways, and Claude described them as 'a person lying down'."
-            },
-            {
-              "line": 17,
-              "who": "Placeholder Senior",
-              "title": "Pixels cost money",
-              "text": "Images are billed by size. Shrinking to 1024px kept every photo readable and cut our token bill by about 4x compared to raw 12MP phone photos."
-            }
-          ],
           "comments": [
             {
               "who": "Placeholder Junior",
               "tag": "Pro",
               "text": "The exif_transpose tip saved me an hour on my own project. Didn't know phones did that.",
               "time": "2026-11-21T09:12"
+            }
+          ],
+          "whys": [
+            {
+              "line": 16,
+              "question": "Why call exif_transpose before anything else?",
+              "answer": "Phone photos store rotation in EXIF instead of rotating the pixels. Without exif_transpose, half our test photos came out sideways, and Claude described them as 'a person lying down'.",
+              "who": "Placeholder Builder A",
+              "source": "builder",
+              "commit": null
+            },
+            {
+              "line": 17,
+              "question": "Why shrink photos to 1024px?",
+              "answer": "Images are billed by size. Shrinking to 1024px kept every photo readable and cut our token bill by about 4x compared to raw 12MP phone photos.",
+              "who": "Placeholder Builder A",
+              "source": "builder",
+              "commit": null
+            }
+          ],
+          "ai_comments": [
+            {
+              "line": 15,
+              "text": "Opens the uploaded file as a Pillow image."
+            },
+            {
+              "line": 20,
+              "text": "Returns the compressed JPEG bytes."
             }
           ]
         },
@@ -119,26 +133,6 @@
             9
           ],
           "ai_explanation": "A system prompt limits Claude to one short, kind question and bans upsetting topics. next_question sends the photo plus the conversation so far, and caps the reply at 60 tokens.",
-          "notes": [
-            {
-              "line": 2,
-              "who": "Placeholder Senior",
-              "title": "One question, not five",
-              "text": "Our first version asked three questions at once. Testers' grandparents answered only the first one and then felt they had 'failed'. One short question per screen fixed it."
-            },
-            {
-              "line": 4,
-              "who": "Placeholder Senior",
-              "title": "Guardrails are kindness",
-              "text": "A photo of a hospital visit got 'How did you feel when they passed?' in testing. Name the topics to avoid explicitly; don't hope the model guesses."
-            },
-            {
-              "line": 9,
-              "who": "Placeholder Senior",
-              "title": "max_tokens as a style rule",
-              "text": "A low max_tokens is a cheap backstop. If the prompt slips, the question still can't turn into a paragraph."
-            }
-          ],
           "comments": [
             {
               "who": "Placeholder Junior",
@@ -151,6 +145,42 @@
               "tag": "Con",
               "text": "max_tokens=60 can cut a question off mid-word in Chinese, since it uses more tokens per word.",
               "time": "2026-11-23T11:02"
+            }
+          ],
+          "whys": [
+            {
+              "line": 2,
+              "question": "Why exactly ONE question per screen?",
+              "answer": "Our first version asked three questions at once. Testers' grandparents answered only the first one and then felt they had 'failed'. One short question per screen fixed it.",
+              "who": "Placeholder Builder A",
+              "source": "builder",
+              "commit": null
+            },
+            {
+              "line": 4,
+              "question": "Why list the banned topics explicitly?",
+              "answer": "A photo of a hospital visit got 'How did you feel when they passed?' in testing. Name the topics to avoid explicitly; don't hope the model guesses.",
+              "who": "Placeholder Builder A",
+              "source": "builder",
+              "commit": null
+            },
+            {
+              "line": 9,
+              "question": "Why max_tokens=60?",
+              "answer": "A low max_tokens is a cheap backstop. If the prompt slips, the question still can't turn into a paragraph.",
+              "who": "Placeholder Builder A",
+              "source": "builder",
+              "commit": null
+            }
+          ],
+          "ai_comments": [
+            {
+              "line": 6,
+              "text": "Defines the function that asks Claude for the next question."
+            },
+            {
+              "line": 13,
+              "text": "Returns just the question text, trimmed."
             }
           ]
         },
@@ -169,20 +199,6 @@
             12
           ],
           "ai_explanation": "Each story is saved as its own JSON file in a per-user folder. timeline() reads them all back and sorts by year, putting stories with no year at the end.",
-          "notes": [
-            {
-              "line": 7,
-              "who": "Placeholder Senior",
-              "title": "ensure_ascii=False",
-              "text": "Stories had Chinese and Malay names in them. The default escapes them to \\u4e00-style junk, which made the files impossible to debug by eye."
-            },
-            {
-              "line": 12,
-              "who": "Placeholder Senior",
-              "title": "Unknown years go last",
-              "text": "Lots of answers are 'I don't remember the year'. Sorting None crashed the timeline mid-demo-rehearsal; 9999 pushes them to the end instead."
-            }
-          ],
           "comments": [
             {
               "who": "Placeholder Junior",
@@ -195,6 +211,34 @@
               "tag": "Con",
               "text": "Reading every JSON file on each page load will get slow once someone has hundreds of stories.",
               "time": "2026-11-25T10:12"
+            }
+          ],
+          "whys": [
+            {
+              "line": 7,
+              "question": "Why ensure_ascii=False?",
+              "answer": "Stories had Chinese and Malay names in them. The default escapes them to \\u4e00-style junk, which made the files impossible to debug by eye.",
+              "who": "Placeholder Builder A",
+              "source": "builder",
+              "commit": null
+            },
+            {
+              "line": 12,
+              "question": "Why sort missing years as 9999?",
+              "answer": "Lots of answers are 'I don't remember the year'. Sorting None crashed the timeline mid-demo-rehearsal; 9999 pushes them to the end instead.",
+              "who": "Placeholder Builder A",
+              "source": "builder",
+              "commit": null
+            }
+          ],
+          "ai_comments": [
+            {
+              "line": 5,
+              "text": "Creates the user's folder if it doesn't exist yet."
+            },
+            {
+              "line": 11,
+              "text": "Loads every saved story file back into memory."
             }
           ]
         },
@@ -213,20 +257,6 @@
             28
           ],
           "ai_explanation": "Creates a random, unguessable token that points at a user's timeline. When someone opens the app with ?view=<token>, they see that timeline in read-only mode and nothing else.",
-          "notes": [
-            {
-              "line": 21,
-              "who": "Placeholder Senior",
-              "title": "No accounts for grandparents",
-              "text": "Making relatives sign up killed sharing. An unguessable link is 'good enough' security for a hackathon. (v2 makes them expire.)"
-            },
-            {
-              "line": 28,
-              "who": "Placeholder Senior",
-              "title": "read_only is not optional",
-              "text": "Before this flag, anyone with the link could add stories to Grandma's timeline. A cousin did. As a joke."
-            }
-          ],
           "comments": [
             {
               "who": "Placeholder Junior B",
@@ -239,6 +269,42 @@
               "tag": "Pro",
               "text": "Yes, exactly that risk. That's why v2 makes them expire after 7 days. For a 2-day hack it was the right trade-off.",
               "time": "2026-11-22T15:47"
+            }
+          ],
+          "whys": [
+            {
+              "line": 21,
+              "question": "Why a share link instead of accounts?",
+              "answer": "Making relatives sign up killed sharing. An unguessable link is 'good enough' security for a hackathon. (v2 makes them expire.)",
+              "who": "Placeholder Builder A",
+              "source": "builder",
+              "commit": null
+            },
+            {
+              "line": 28,
+              "question": "Why is read_only=True needed here?",
+              "answer": "Before this flag, anyone with the link could add stories to Grandma's timeline. A cousin did. As a joke.",
+              "who": "Placeholder Builder A",
+              "source": "builder",
+              "commit": null
+            },
+            {
+              "line": 21,
+              "question": "Why token_urlsafe(16) and not a shorter code?",
+              "answer": "",
+              "who": "",
+              "source": null,
+              "commit": null
+            }
+          ],
+          "ai_comments": [
+            {
+              "line": 22,
+              "text": "Remembers which user this token belongs to."
+            },
+            {
+              "line": 26,
+              "text": "Reads the ?view= token from the page URL."
             }
           ]
         }
@@ -271,20 +337,6 @@
             17
           ],
           "ai_explanation": "A table of supported languages, and a helper that adds a 'reply in this language' line to the system prompt. Non-English questions also get an English translation so family members can follow.",
-          "notes": [
-            {
-              "line": 11,
-              "who": "Placeholder Senior",
-              "title": "Hokkien has no standard script",
-              "text": "Asking for 'Hokkien' gave a random mix of characters and pinyin. Naming the romanisation system (Tai-lo) made the output consistent."
-            },
-            {
-              "line": 17,
-              "who": "Placeholder Senior",
-              "title": "Translations are for the grandkids",
-              "text": "The senior reads the dialect line. The English line is what lets a grandchild who doesn't speak Hokkien follow along."
-            }
-          ],
           "comments": [
             {
               "who": "Placeholder Junior",
@@ -298,7 +350,26 @@
               "text": "We transcribe as Mandarin, then ask Claude to rewrite it into Tai-lo. Not perfect, but testers understood it.",
               "time": "2026-11-25T18:02"
             }
-          ]
+          ],
+          "whys": [
+            {
+              "line": 11,
+              "question": "Why name the Tai-lo romanisation?",
+              "answer": "Asking for 'Hokkien' gave a random mix of characters and pinyin. Naming the romanisation system (Tai-lo) made the output consistent.",
+              "who": "Placeholder Builder A",
+              "source": "builder",
+              "commit": null
+            },
+            {
+              "line": 17,
+              "question": "Why add an English translation line?",
+              "answer": "The senior reads the dialect line. The English line is what lets a grandchild who doesn't speak Hokkien follow along.",
+              "who": "Placeholder Builder A",
+              "source": "builder",
+              "commit": null
+            }
+          ],
+          "ai_comments": []
         },
         {
           "n": 2,
@@ -314,14 +385,6 @@
             9
           ],
           "ai_explanation": "Same call as v1, but the system prompt now depends on the chosen language, and max_tokens doubled to fit the question plus its translation.",
-          "notes": [
-            {
-              "line": 9,
-              "who": "Placeholder Senior",
-              "title": "We fixed our own Con",
-              "text": "A junior pointed out in the v1 discussion that 60 tokens cut off Chinese questions. Doubling it for two lines of text fixed it."
-            }
-          ],
           "comments": [
             {
               "who": "Placeholder Junior A",
@@ -329,7 +392,18 @@
               "text": "Love that you credited the junior who spotted the token bug. Makes me want to comment more.",
               "time": "2026-11-26T19:30"
             }
-          ]
+          ],
+          "whys": [
+            {
+              "line": 9,
+              "question": "Why raise max_tokens to 120?",
+              "answer": "A junior pointed out in the v1 discussion that 60 tokens cut off Chinese questions. Doubling it for two lines of text fixed it.",
+              "who": "Placeholder Builder A",
+              "source": "builder",
+              "commit": null
+            }
+          ],
+          "ai_comments": []
         },
         {
           "n": 3,
@@ -347,14 +421,6 @@
             19
           ],
           "ai_explanation": "Loads a saved story, stores the old values of the changed fields in a history list, then applies the edits and saves. Nothing is ever lost.",
-          "notes": [
-            {
-              "line": 17,
-              "who": "Placeholder Senior",
-              "title": "Keep the old version",
-              "text": "An auntie 'corrected' Grandpa's wedding year, and she was wrong. Keeping history meant we could put it back in one click."
-            }
-          ],
           "comments": [
             {
               "who": "Placeholder Junior C",
@@ -362,7 +428,18 @@
               "text": "You could show the history list as an 'undo' button instead of only keeping it in the file.",
               "time": "2026-11-27T08:55"
             }
-          ]
+          ],
+          "whys": [
+            {
+              "line": 17,
+              "question": "Why keep the old values in a history list?",
+              "answer": "An auntie 'corrected' Grandpa's wedding year, and she was wrong. Keeping history meant we could put it back in one click.",
+              "who": "Placeholder Builder A",
+              "source": "builder",
+              "commit": null
+            }
+          ],
+          "ai_comments": []
         },
         {
           "n": 4,
@@ -379,14 +456,6 @@
             27
           ],
           "ai_explanation": "Each share token now stores an expiry time 7 days ahead. A link only works if the token exists and hasn't expired yet.",
-          "notes": [
-            {
-              "line": 22,
-              "who": "Placeholder Senior",
-              "title": "Closing v1's open item",
-              "text": "'Share links never expire' was on our Unfinished Business list. Storing an expiry next to the token was a 2-line fix once we sat down to do it."
-            }
-          ],
           "comments": [
             {
               "who": "Placeholder Junior B",
@@ -394,7 +463,18 @@
               "text": "Do expired links show a friendly message, or just an empty page?",
               "time": "2026-11-27T11:20"
             }
-          ]
+          ],
+          "whys": [
+            {
+              "line": 22,
+              "question": "Why make links expire after 7 days?",
+              "answer": "'Share links never expire' was on our Unfinished Business list. Storing an expiry next to the token was a 2-line fix once we sat down to do it.",
+              "who": "Placeholder Builder A",
+              "source": "builder",
+              "commit": null
+            }
+          ],
+          "ai_comments": []
         }
       ],
       "key_results": "Placeholder: 18 of 20 dialect test answers transcribed understandably, up from 9 of 20 in v1",
@@ -425,8 +505,9 @@
             17
           ],
           "ai_explanation": "A table of supported languages, and a helper that adds a 'reply in this language' line to the system prompt. Non-English questions also get an English translation so family members can follow.",
-          "notes": [],
-          "comments": []
+          "comments": [],
+          "whys": [],
+          "ai_comments": []
         },
         {
           "n": 2,
@@ -442,8 +523,9 @@
             9
           ],
           "ai_explanation": "Same call as v1, but the system prompt now depends on the chosen language, and max_tokens doubled to fit the question plus its translation.",
-          "notes": [],
-          "comments": []
+          "comments": [],
+          "whys": [],
+          "ai_comments": []
         },
         {
           "n": 3,
@@ -461,8 +543,9 @@
             19
           ],
           "ai_explanation": "Loads a saved story, stores the old values of the changed fields in a history list, then applies the edits and saves. Nothing is ever lost.",
-          "notes": [],
-          "comments": []
+          "comments": [],
+          "whys": [],
+          "ai_comments": []
         },
         {
           "n": 4,
@@ -479,8 +562,9 @@
             27
           ],
           "ai_explanation": "Each share token now stores an expiry time 7 days ahead. A link only works if the token exists and hasn't expired yet.",
-          "notes": [],
-          "comments": []
+          "comments": [],
+          "whys": [],
+          "ai_comments": []
         }
       ],
       "key_results": "Placeholder: replace with v3's reported results",

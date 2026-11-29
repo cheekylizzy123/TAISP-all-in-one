@@ -32,8 +32,18 @@
         21
       ],
       "ai_explanation": "Lists every module folder under notes/, lets the student pick one in the sidebar, and loads that module's search index. load_index is cached, so the PDFs are only processed once per module.",
-      "notes": [],
-      "comments": []
+      "comments": [],
+      "ai_comments": [
+        {
+          "line": 19,
+          "text": "Lists the module folders under notes/, alphabetically."
+        },
+        {
+          "line": 21,
+          "text": "Loads that module's search index."
+        }
+      ],
+      "whys": []
     },
     {
       "n": 2,
@@ -50,8 +60,27 @@
         35
       ],
       "ai_explanation": "When a question arrives, it finds the 6 most relevant note excerpts, then asks Claude to answer using them plus the last few chat turns. The reply and its sources are saved in the chat history.",
-      "notes": [],
-      "comments": []
+      "comments": [],
+      "ai_comments": [
+        {
+          "line": 33,
+          "text": "Finds the 6 note excerpts closest to the question."
+        }
+      ],
+      "whys": [
+        {
+          "line": 33,
+          "question": "Why retrieve k=6 excerpts and not more?",
+          "answer": "",
+          "who": "",
+          "source": null,
+          "commit": null,
+          "suggestion": {
+            "text": "Lower k from 10 to 6: answers got shorter and stopped mixing topics from different lectures",
+            "commit": "a91f3c2"
+          }
+        }
+      ]
     },
     {
       "n": 3,
@@ -69,8 +98,23 @@
         4
       ],
       "ai_explanation": "The system prompt restricts Claude to the given excerpts, makes it cite an excerpt id after every claim, and tells it to admit when the notes don't cover something. cited_ids then turns those ids into real source objects.",
-      "notes": [],
-      "comments": []
+      "comments": [],
+      "ai_comments": [
+        {
+          "line": 7,
+          "text": "Asks Claude for an answer using only the excerpts."
+        }
+      ],
+      "whys": [
+        {
+          "line": 3,
+          "question": "Why require a citation after every claim?",
+          "answer": "",
+          "who": "",
+          "source": null,
+          "commit": null
+        }
+      ]
     },
     {
       "n": 4,
@@ -86,8 +130,23 @@
         9
       ],
       "ai_explanation": "Finds every [L9-p4]-style id in Claude's answer with a regular expression, keeps them in order without duplicates, and shows each matching source file and page in the side panel.",
-      "notes": [],
-      "comments": []
+      "comments": [],
+      "ai_comments": [
+        {
+          "line": 9,
+          "text": "Finds every [L9-p4]-style id in the answer."
+        }
+      ],
+      "whys": [
+        {
+          "line": 9,
+          "question": "Why match ids with a regex instead of asking for JSON?",
+          "answer": "",
+          "who": "",
+          "source": null,
+          "commit": null
+        }
+      ]
     }
   ],
   "key_results": "Cited the correct lecture page in 46 of 50 test questions (92%), measured on MH1810 tutorial questions",

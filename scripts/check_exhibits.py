@@ -32,7 +32,22 @@ for ex in list_exhibits():
         for h in v.get("hotspots", []):
             start = int(h.get("start_line") or 1)
             end = start + len(h.get("code", "").split("\n")) - 1
-            refs = list(h.get("highlight", [])) + [n["line"] for n in h.get("notes", [])]
+            if "notes" in h:
+                problems.append(f"{where} pin {h['n']}: old 'notes' field (now 'whys' / 'ai_comments')")
+            for c in h.get("ai_comments", []):
+                if not str(c.get("text", "")).strip():
+                    problems.append(f"{where} pin {h['n']}: empty AI comment on line {c.get('line')}")
+            for w in h.get("whys", []):
+                if not str(w.get("question", "")).strip():
+                    problems.append(f"{where} pin {h['n']}: WHY on line {w.get('line')} has no question")
+                if w.get("source") not in (None, "builder", "commit"):
+                    problems.append(f"{where} pin {h['n']}: WHY source must be builder, commit or null")
+                if str(w.get("answer") or "").strip() and not w.get("who"):
+                    problems.append(f"{where} pin {h['n']}: answered WHY on line {w.get('line')} has no 'who'")
+                if w.get("source") == "commit" and not w.get("commit"):
+                    problems.append(f"{where} pin {h['n']}: commit-sourced WHY needs a commit SHA")
+            refs = (list(h.get("highlight", [])) + [c["line"] for c in h.get("ai_comments", [])]
+                    + [w["line"] for w in h.get("whys", [])])
             bad = [r for r in refs if not start <= r <= end]
             if bad:
                 problems.append(f"{where} hotspot {h['n']}: lines {bad} outside {start}-{end}")

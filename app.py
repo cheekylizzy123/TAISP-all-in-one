@@ -39,7 +39,7 @@ SCROLL_TOP_JS = """<script>
 
 # Streamlit keeps the scroll position between "pages". When the page changes (opening an exhibit,
 # publishing, finishing an edit), jump back to the top. Same-page reruns (e.g. posting a comment) don't.
-route = (slug, page, st.session_state.get("editing"), st.query_params.get("nv"))
+route = (slug, page, st.session_state.get("editing"), st.query_params.get("ask"))
 if st.session_state.get("_route") != route:
     st.session_state._route = route
     st.session_state._route_n = st.session_state.get("_route_n", 0) + 1

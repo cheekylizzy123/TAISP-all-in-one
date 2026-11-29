@@ -92,8 +92,23 @@
         22
       ],
       "ai_explanation": "Runs the whole pipeline for one upload: extract, split, generate, save, and returns the new quiz id.",
-      "notes": [],
-      "comments": []
+      "comments": [],
+      "ai_comments": [
+        {
+          "line": 20,
+          "text": "Pulls the text out of the uploaded PDF."
+        }
+      ],
+      "whys": [
+        {
+          "line": 22,
+          "question": "Why generate and save in one request instead of a background job?",
+          "answer": "",
+          "who": "",
+          "source": null,
+          "commit": null
+        }
+      ]
     },
     {
       "n": 2,
@@ -110,8 +125,27 @@
         9
       ],
       "ai_explanation": "One call per topic with a JSON schema, so every response parses into question objects.",
-      "notes": [],
-      "comments": []
+      "comments": [],
+      "ai_comments": [
+        {
+          "line": 6,
+          "text": "Collects questions from every topic into one list."
+        }
+      ],
+      "whys": [
+        {
+          "line": 9,
+          "question": "Why one Claude call per topic?",
+          "answer": "",
+          "who": "",
+          "source": null,
+          "commit": null,
+          "suggestion": {
+            "text": "Split generation per topic: one big call kept dropping later topics",
+            "commit": "5d2a8e0"
+          }
+        }
+      ]
     },
     {
       "n": 3,
@@ -128,8 +162,9 @@
         3
       ],
       "ai_explanation": "Reads every page with pypdf; pages without a text layer become empty strings instead of crashing.",
-      "notes": [],
-      "comments": []
+      "comments": [],
+      "ai_comments": [],
+      "whys": []
     }
   ]
 }

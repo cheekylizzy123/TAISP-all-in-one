@@ -16,7 +16,7 @@ Deadline: product done by **Mon 30 Nov 12:30**, then a 5-min live demo.
 
 **Exhibit page in detail**
 - **User mode = "what it does":** screenshot with the current pin spotlighted, next to a walkthrough step card ("Step 2 of 4", title, plain-English text, Back/Next, arrow keys). Below: builders (contact only if they opted in), **Build on this**, slides link if any.
-- **Builder mode = "how it's built":** screenshot with numbered pins + comment counts, pin list, and a code panel for the selected pin: file, **View on GitHub ↗** (the file at that version's commit, scrolled to the lines), "AI EXPLANATION", code with real line numbers, highlighted lines, and **senior notes** between lines ("SENIOR NOTE · name · title"). Owners also see **＋ Add a senior note** under the code. Below: the discussion thread for that pin, plus a General tab.
+- **Builder mode = "how it's built":** screenshot with numbered pins + comment counts, pin list, and a code panel for the selected pin: file, **View on GitHub ↗** (the file at that version's commit, scrolled to the lines), "AI EXPLANATION", code with real line numbers, highlighted lines, and between the lines: **AI comments** (light, "AI COMMENT": what a line does) and **WHYs** (prominent): answered ones show "WHY · answered by <builder>" (plus "from commit <sha>" when the answer came from the commit history); skipped ones show "WHY · not answered yet" with **Ask in the discussion →**. Below: the discussion thread for that pin, plus a General tab.
 - **Placard** (top of the page, both modes): problem, how it works (followed by the version's **key results** in brackets, e.g. "(Key results: 91% accuracy on 200 questions. source)", only if set), tech stack, the version's **learning pointer**, unfinished business, and the **demo video as a link**. The video is optional everywhere: with no video, visitors see no video cell at all, and owners see an **＋ Add a demo video** hint that opens the editor (`?e=<slug>&edit=1`, owners only).
 - **Version chain** (bottom of the page): versions drawn as a linked list, `[v1 · Mini Hack] → [v2 · Sem 2] → [v3 · …]`, current one highlighted. Clicking a node swaps screenshot, pins, code, learning pointer and video link, and scrolls back up to the screenshot. One-version exhibits show no chain. (`what_changed` is still stored per version but no longer shown or edited.)
 - **Discussion:** a thread per pin + one general thread. Comments have author, tag (Pro / Con / Question / Idea), text, time. Posting reopens the exhibit in Builder mode on that thread. Seeds carry placeholder mock discussion.
@@ -32,10 +32,10 @@ Deadline: product done by **Mon 30 Nov 12:30**, then a 5-min live demo.
 Gallery → pick a room tab → **Open exhibit** → read the placard at the top (learning pointer, unfinished business, **Demo video** link) → User mode: Next through the steps → at the bottom, click the next node in the **version chain** to see how it evolved.
 
 **2. Study the code (junior builder)**
-Exhibit → **Builder mode** → click a pin (on the screenshot or in the list) → read the AI explanation and senior notes between the code lines → **View on GitHub ↗** for the full file at that commit → read that pin's discussion.
+Exhibit → **Builder mode** → click a pin (on the screenshot or in the list) → read the AI explanation, AI comments and WHYs between the code lines → **View on GitHub ↗** for the full file at that commit → read that pin's discussion.
 
-**2b. Add a senior note (owner)**
-Exhibit → **Builder mode** → select a pin → **＋ Add a senior note** (under the code) → the page reloads with a note form for that pin, showing the excerpt with line numbers → line (must be inside the excerpt), your name, fun title, note (all required) → **Add note** → back in Builder mode on that pin with the note between the code lines. Everyone can read notes; only someone with a valid edit link can add them (checked again on save).
+**2b. Ask about a decision (anyone)**
+Exhibit → **Builder mode** → an unanswered WHY → **Ask in the discussion →** → the page reloads with an "Ask the builders" form at the top, already set to that pin's thread with the question prefilled (a deliberate exception to "no default inputs") → your name → **Post question** → back in Builder mode on that pin's thread (tag: Question).
 
 **3. Discuss**
 Exhibit → scroll to **Join the discussion** → pick a thread (General, or a version's pin), your name, a tag, a comment (all required) → **Post comment** → page reopens in Builder mode on that thread with the comment shown.
@@ -45,11 +45,12 @@ Gallery → **Submit your build** → pick the project type (App / Hardware / Ba
 1. **Pins:** drag to fix positions, or select + click; **Add a pin** (label it yourself); **Delete pin**.
 2. **Placard:** title, room (or new room), award, problem, how it works, stack, unfinished business, learning pointer, **key results (optional, self-reported) + source**, video link.
 3. **Builders:** you first, then teammates (contact optional, "Show contact" to publish it).
+3b. **Explain your decisions:** each WHY with its code line, the question and an answer box; **Use this** fills in a commit-message suggestion. Answer at least 2 (or all, if fewer than 2) to publish; the rest show as "not answered yet". AI comments are editable per pin (`line | comment`, delete a line to remove it).
 4. **Pin details:** label, user text, AI explanation, file, first line, highlighted lines, code. Hardware also: part name, model, role, datasheet link; the placard gets a parts list (`part | model | qty` per line). Backend: section 1 is the **Diagram** (boxes `id | label`, arrows `from -> to`, live preview); each pin picks its **Diagram box**; the placard gets an optional example input/output.
 → **Approve and publish** → exhibit opens with a **"Published!" box listing one edit link per builder** (copy buttons) → send each builder their link.
 
 **5. Edit later (owner)**
-Gallery → **Your submissions** → **✏️ Edit** (or exhibit → **Edit this exhibit**) → optionally pick a version, replace the screenshot/photo (hardware: replace or add the wiring diagram) → change anything in the editor → **Save changes**. Comments posted while you edit are kept; deleting a pin deletes its comments.
+Gallery → **Your submissions** → **✏️ Edit** (or exhibit → **Edit this exhibit**) → optionally pick a version, replace the screenshot/photo (hardware: replace or add the wiring diagram) → change anything in the editor → **Save changes**. Comments posted while you edit are kept; deleting a pin deletes its comments. The edit screen also has **Explain your decisions**: answer WHYs you skipped at submit (credited to you); the 2-answer minimum only applies at submit.
 
 **6. Teammate / another device**
 Teammate opens their edit link, or pastes it into **Your submissions → "Got an edit link…? Paste it here" → Add**. Their card then says "You're editing as <name>". Links are remembered in that browser for a year (cookie).
@@ -64,7 +65,7 @@ Exhibit (User mode) → **Build on this** (or "Be the first →" in Built on by)
 Suggested order, each step maps to a workflow above:
 1. **Gallery** (10s): rooms, cards. (Workflow 1)
 2. **Senior Memory, User mode** (60s): placard, step through pins; click v1 → v2 in the version chain to show evolution and the new learning pointer. (1)
-3. **Builder mode** (60s): pin 2, senior notes between lines, AI explanation, a Con comment and how v2 fixed it. (2, 3)
+3. **Builder mode** (60s): pin 2, AI comments and answered WHYs between lines, a Con comment and how v2 fixed it; pin 4's unanswered WHY → Ask in the discussion. (2, 2b, 3)
 4. **Submit** (90s): prepared repo + screenshot → agent log streams → **drag-fix one pin** → add builders → publish → show per-builder links. (4)
 5. **Your submissions** (20s): the new exhibit is there with Edit / Link. (5, 6)
 6. **Built on by** (20s): Deadline Radar ← Lecture Lens. (8)
@@ -76,9 +77,10 @@ Rules for the demo:
 
 ## Known gaps (candidates for next)
 - **Live agent never run against the real API** (needs `ANTHROPIC_API_KEY` + `USE_MOCK=false`). Loop, read cap and excerpt cutting are tested with a fake client.
-- **Seeds are placeholders:** names, senior notes, comments, screenshots, key results (Senior Memory's are marked "Placeholder:"); no videos.
+- **Seeds are placeholders:** names, WHY answers (converted from the old senior notes), AI comments, discussion comments, screenshots, key results (Senior Memory's are marked "Placeholder:"); no videos.
 - Key results are **self-reported**: nothing checks them against the repo beyond the agent's instruction to only copy stated numbers.
-- **No UI to add a new version** (v2): only by editing the JSON. Senior notes can be added (owners, Builder mode) but not edited or deleted in the UI.
+- **No UI to add a new version** (v2): only by editing the JSON. When it's built, its review must reuse `editor.render`/`collect(require_whys=True)` so it gets the "Explain your decisions" step.
+- WHY questions can be answered but not deleted or reworded in the UI; builders can't add their own WHYs.
 - "Your submissions" is **per browser**, not per person (no login). Cross-device = paste the edit link. Real login would be Streamlit `st.login` with Microsoft/Google (NTU accounts), storing the owner email in the JSON; ~30–60 min plus app registration.
 - No deleting a whole exhibit, no comment moderation/deleting, no builders' profiles.
 - Mock-made exhibits (`aigc-detector`, `module-mentor`) have sample content and "View on GitHub" links that 404.
@@ -91,7 +93,7 @@ Rules for the demo:
 - Files: `gallery.py`, `exhibit_page.py` (exhibit + discussion form + owner edit screen), `templates/exhibit.html` (the exhibit, all JS), `submit_page.py`, `editor.py` (shared editor: pins, placard, builders), `mine_page.py` + `ownership.py` (owner keys, cookie), `agent.py` + `github_repo.py` (repo agent), `exhibits.py` (load/save/render, comments, owner keys).
 - The exhibit view is ONE self-contained HTML/CSS/JS template rendered with `st.iframe`. Version chain, mode toggle, steps, pin clicks and code switching run in JS (no Streamlit rerun). Streamlit handles forms only.
 - **Page changes scroll to the top** (opening an exhibit, publishing, finishing an edit): `app.py` injects a scroll script when the route changes. Same-page reruns (posting a comment) keep their position.
-- The template gets `INIT.owner` (true when this browser holds a valid key) only to show owner-only buttons; every owner action is verified again in Python. "Add a senior note" navigates to `?e=<slug>&nv=<version id>&np=<pin n>`, which `exhibit_page.note_form` handles (`exhibits.add_note` rejects lines outside the excerpt).
+- The template gets `INIT.owner` (true when this browser holds a valid key) only to show owner-only buttons; every owner action is verified again in Python. "Ask in the discussion" navigates to `?e=<slug>&ask=<version id>&ap=<pin n>&aw=<why index>`, which `exhibit_page.ask_form` handles (anyone can post).
 - Exhibit content goes into the template as escaped JSON data, never as raw HTML. Links must be `http(s)`. Owner key hashes are stripped before rendering.
 - Streamlit's iframe sandbox blocks `target="_top"` links. Internal links in the template use `data-nav` and navigate through a function created in the parent page (`navTop`). The same trick writes the owner-keys cookie (`ownership.sync()`).
 - **Naming:** the UI says **pins** everywhere. The JSON key is still `hotspots`.
@@ -110,6 +112,8 @@ Rules for the demo:
 - **Models:** the repo agent runs on `claude-sonnet-5-5` (`agent.MODEL`, server-side refusal fallback on); vision pin placement (`suggest_pins`) runs on `claude-haiku-5-5` (`agent.PIN_MODEL`, no fallback: Haiku 5.5 has none). Prices per model are in `agent.PRICES` (cache-write prices estimated at 1.25x input).
 - **Agent:** Claude (manual tool loop in `agent.py`) with tools `list_files(path)` and `read_file(path)` over the GitHub API (`github_repo.py`, read-only, max 8 reads; after that `tool_choice` is `none`). Returns JSON (structured outputs): placard, stack, `key_results` + `key_results_source`, and 3–4 pins (`label`, `user_text`, `file`, `start_line`/`end_line`, `highlight`, `ai_explanation`).
 - **Key results:** the agent looks in the README and results/eval/metrics files (results.md, metrics.json, eval output, *.csv summaries) and leaderboard links, and only copies numbers the repo explicitly states, with the metric and what it was measured on. It never calculates or invents numbers. The schema uses `""` for "nothing reported"; `_finish_draft` stores that as `null`. The builder can edit or clear it; the review/editor field is labelled "self-reported".
+- **AI comments and WHYs:** per pin the agent returns 1–3 `comments` (WHAT a line does, ~20 words) and at most one `why` ({line, question}) on a genuine decision line (a chosen number/threshold, retry, model or library choice, workaround); `line_notes` drops anything outside the excerpt and `cap_whys` keeps at most 4 per exhibit. The agent never answers a WHY.
+- **Commit suggestions** (`suggest_why_answers`, Haiku): reads the recent commit messages of each WHY's file (GitHub API, read-only). The model only picks which commit (or none) answers each WHY; the suggestion text is the commit message itself, so no reason is invented.
 - **The model never writes the code excerpt.** It names `file` + line range; `_finish_draft` cuts the excerpt from the real file, so exhibit code can't be invented.
 - Server-side refusal fallback is on (`fallbacks: "default"`).
 - **Pin placement:** screenshot + pin labels to Claude (vision) for `x`/`y` suggestions; the builder fixes them in review.
@@ -142,14 +146,17 @@ Rules for the demo:
       "file": "app.py", "code": "", "start_line": 12, "highlight": [14, 15], "ai_explanation": "",
       "part": {"name": "", "model": "", "role": "", "datasheet": "https://..."},
       "node": "api",
-      "notes": [{"line": 15, "who": "", "title": "", "text": ""}],
+      "ai_comments": [{"line": 14, "text": "Opens the uploaded file as an image."}],
+      "whys": [{"line": 15, "question": "Why shrink to 1024px?", "answer": "", "who": "Alice",
+                "source": "builder", "commit": null}],
       "comments": [{"who": "", "tag": "Pro", "text": "", "time": ""}]
     }]
   }]
 }
 ```
 - `comments` at the top level is the general thread; each pin (`hotspots[]` entry) has its own.
-- `highlight` and note `line` are real file line numbers (the code excerpt starts at `start_line`).
+- `highlight`, `ai_comments[].line` and `whys[].line` are real file line numbers inside the excerpt (it starts at `start_line`).
+- `whys`: `answer` empty = not answered yet (`who`/`source`/`commit` empty). `source` is `"builder"` (typed) or `"commit"` (accepted from the commit history, with `commit` = short SHA). There are no `notes` any more; `comments` stays the pin's discussion thread.
 - `lesson` is the version's learning pointer (shown in the placard). `built_on` is optional.
 - `type`: `"app"` (default when missing), `"hardware"` or `"backend"`. Backend only: `version.diagram` (required, ≥2 boxes), `version.example` (optional), `hotspot.node` (required, a diagram box id; `x`/`y` are 0), `screenshot: null`. Hardware only: `version.wiring` (optional image), `hotspot.part` (optional card), `placard.parts` (optional list). For hardware pins `code`/`file` may be empty.
 - `key_results` (optional, ~25 words max, `null` when none) and `key_results_source` (repo file path, linked to the file at the version's commit, or a URL) are per version.
@@ -161,7 +168,7 @@ Rules for the demo:
 - Accent `#52ab98` for the selected pin and success states. Always dark text `#0f2f36` on it, never white.
 - Code panel `#1e3f47`
 - Fonts: Bricolage Grotesque (headings), Inter (body), JetBrains Mono (labels and code)
-- Senior notes are cards between code lines with a mono label "SENIOR NOTE · [name] · [fun title]"; AI explanations are labelled "AI EXPLANATION"
+- Between code lines: AI comments are light (dashed left line, muted text, "AI COMMENT"); WHYs are prominent white cards with a thick accent edge ("WHY · answered by [name]"); unanswered WHYs are pale with a dashed edge. AI explanations are labelled "AI EXPLANATION"
 - Pins are numbered circles; the selected one is accent green
 
 ## Checks

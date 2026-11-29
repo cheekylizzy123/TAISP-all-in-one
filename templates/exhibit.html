@@ -118,7 +118,16 @@
   .ln.hl { background: rgba(82, 171, 152, .2); box-shadow: inset 3px 0 0 var(--accent); }
   .ln.hl .no { color: var(--accent); }
   .tk-kw { color: #f0a6ca; } .tk-str { color: #b8e2a0; } .tk-com { color: #7fa3ad; font-style: italic; } .tk-num { color: #f7c08a; } .tk-fn { color: #9cd3ff; }
-  .note { margin: 6px 14px 8px 62px; background: var(--card); color: var(--ink); border-radius: 8px; padding: 10px 12px; font-family: var(--body); white-space: normal; line-height: 1.45; font-size: 13.5px; border-left: 4px solid var(--accent); }
+  /* AI comments: light. WHYs: prominent. Both sit between code lines. */
+  .aic { margin: 2px 14px 4px 62px; padding: 4px 10px; border-left: 2px dashed #5f8590; color: #a9c3ca; font-family: var(--body); font-size: 12.5px; white-space: normal; line-height: 1.4; }
+  .aic .label { color: #7fa3ad; margin-right: 8px; font-size: 10px; }
+  .why { margin: 6px 14px 8px 62px; background: var(--card); color: var(--ink); border-radius: 8px; padding: 10px 12px; font-family: var(--body); white-space: normal; line-height: 1.45; font-size: 13.5px; border-left: 5px solid var(--accent); }
+  .why .label { display: block; margin-bottom: 4px; color: var(--primary); }
+  .why b { display: block; margin-bottom: 3px; }
+  .why p { margin: 0; }
+  .why .from { text-transform: none; letter-spacing: 0; color: var(--muted); }
+  .why.open { background: #f6f9fb; border-left-color: var(--soft); border-left-style: dashed; }
+  .why.open a { display: inline-block; margin-top: 4px; font-size: 13px; }
   .viewsw { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
   .viewsw .sw { display: inline-flex; background: var(--page); border: 1px solid var(--line); border-radius: 10px; padding: 3px; }
   .viewsw button { border: 0; background: none; padding: 6px 14px; border-radius: 8px; cursor: pointer; font-family: var(--mono); font-size: 12px; color: var(--muted); }
@@ -148,8 +157,6 @@
   .example .io { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; margin-top: 8px; }
   .example pre { margin: 0; background: var(--codebg); color: #e6f0f2; border-radius: 8px; padding: 10px; font-family: var(--mono); font-size: 12px; white-space: pre-wrap; word-break: break-word; }
   .example .to { font-size: 20px; color: var(--primary); }
-  .add-note { display: inline-block; margin-top: 10px; color: var(--accent); font-family: var(--mono); font-size: 12px; }
-  .note .label { display: block; margin-bottom: 4px; color: var(--primary); }
 
   /* Discussion */
   .thread-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0 12px; }
@@ -503,13 +510,24 @@ function renderCode() {
   if (!h) { $("codePanel").innerHTML = `<p>No pins yet.</p>`; return; }
   const start = Number(h.start_line) || 1;
   const hl = new Set((h.highlight || []).map(Number));
-  const notes = {};
-  (h.notes || []).forEach((n) => (notes[n.line] ||= []).push(n));
+  const byLine = (list) => { const m = {}; (list || []).forEach((x, i) => (m[x.line] ||= []).push([x, i])); return m; };
+  const aic = byLine(h.ai_comments), whys = byLine(h.whys);
+  const repo = safeUrl(EX.repo).replace(/\/+$/, "");
   const lines = (h.code || "").split("\n").map((ln, k) => {
     const no = start + k;
     let html = `<div class="ln${hl.has(no) ? " hl" : ""}"><span class="no">${no}</span><span>${highlight(ln) || " "}</span></div>`;
-    for (const n of notes[no] || [])
-      html += `<div class="note"><span class="label">Senior note · ${esc(n.who)} · ${esc(n.title)}</span>${esc(n.text)}</div>`;
+    for (const [c] of aic[no] || [])
+      html += `<div class="aic"><span class="label">AI comment</span>${esc(c.text)}</div>`;
+    for (const [w, wi] of whys[no] || []) {
+      if (String(w.answer || "").trim()) {
+        const commit = w.source === "commit" && w.commit
+          ? ` <span class="from">from commit ${/^https:\/\/github\.com\//.test(repo) ? `<a href="${esc(repo)}/commit/${esc(w.commit)}" target="_blank" rel="noopener">${esc(w.commit)}</a>` : esc(w.commit)}</span>` : "";
+        html += `<div class="why"><span class="label">WHY · answered by ${esc(w.who || "the builder")}${commit}</span><b>${esc(w.question)}</b><p>${esc(w.answer)}</p></div>`;
+      } else {
+        html += `<div class="why open"><span class="label">WHY · not answered yet</span><b>${esc(w.question)}</b>
+          <a data-nav href="?e=${encodeURIComponent(EX.slug)}&ask=${encodeURIComponent(V().id)}&ap=${encodeURIComponent(h.n)}&aw=${wi}">Ask in the discussion →</a></div>`;
+      }
+    }
     return html;
   }).join("");
   $("codePanel").innerHTML = `
@@ -519,8 +537,7 @@ function renderCode() {
     </div>
     ${partCard(h)}
     ${h.ai_explanation ? `<div class="ai"><span class="label">AI explanation</span>${esc(h.ai_explanation)}</div>` : ""}
-    ${h.code ? `<div class="code">${lines}</div>` : `<p class="nocode">No code for this ${IS_HW ? "part" : "pin"}.</p>`}
-    ${INIT.owner && h.code ? `<a class="add-note" data-nav href="?e=${encodeURIComponent(EX.slug)}&nv=${encodeURIComponent(V().id)}&np=${encodeURIComponent(h.n)}">＋ Add a senior note</a>` : ""}`;
+    ${h.code ? `<div class="code">${lines}</div>` : `<p class="nocode">No code for this ${IS_HW ? "part" : "pin"}.</p>`}`;
 }
 
 function renderDiscussion() {

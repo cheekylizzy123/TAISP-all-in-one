@@ -76,20 +76,6 @@
             16
           ],
           "ai_explanation": "Loops through each course, fetches its assignments with a 10-second timeout, converts them into one common format and removes duplicates.",
-          "notes": [
-            {
-              "line": 13,
-              "who": "Placeholder Senior",
-              "title": "Always set a timeout",
-              "text": "NTULearn sometimes just hangs. Without timeout=10, the whole app froze during our demo rehearsal."
-            },
-            {
-              "line": 16,
-              "who": "Placeholder Senior",
-              "title": "Cross-listed modules",
-              "text": "Some assignments appear in two courses. dedupe() by title + due date stopped double nudges."
-            }
-          ],
           "comments": [
             {
               "who": "Placeholder Junior B",
@@ -97,7 +83,26 @@
               "text": "Cache the last sync and only refetch every 30 minutes, so the button can't hammer the server.",
               "time": "2026-11-27T21:05"
             }
-          ]
+          ],
+          "whys": [
+            {
+              "line": 13,
+              "question": "Why timeout=10?",
+              "answer": "NTULearn sometimes just hangs. Without timeout=10, the whole app froze during our demo rehearsal.",
+              "who": "Placeholder Builder D",
+              "source": "builder",
+              "commit": null
+            },
+            {
+              "line": 16,
+              "question": "Why dedupe the deadlines?",
+              "answer": "Some assignments appear in two courses. dedupe() by title + due date stopped double nudges.",
+              "who": "Placeholder Builder D",
+              "source": "builder",
+              "commit": null
+            }
+          ],
+          "ai_comments": []
         },
         {
           "n": 2,
@@ -114,14 +119,6 @@
             4
           ],
           "ai_explanation": "Turns a deadline into a point: distance from the centre is time left (capped at one week), and the angle is fixed per course so each course has its own direction.",
-          "notes": [
-            {
-              "line": 4,
-              "who": "Placeholder Senior",
-              "title": "Same course, same direction",
-              "text": "Random angles looked messy and moved every refresh. Hashing the course name keeps each module in a stable slice of the radar."
-            }
-          ],
           "comments": [
             {
               "who": "Placeholder Junior",
@@ -129,7 +126,18 @@
               "text": "Python's hash() of a string changes between runs unless PYTHONHASHSEED is set, so the directions aren't actually stable across restarts.",
               "time": "2026-11-27T10:44"
             }
-          ]
+          ],
+          "whys": [
+            {
+              "line": 4,
+              "question": "Why hash the course name for the angle?",
+              "answer": "Random angles looked messy and moved every refresh. Hashing the course name keeps each module in a stable slice of the radar.",
+              "who": "Placeholder Builder D",
+              "source": "builder",
+              "commit": null
+            }
+          ],
+          "ai_comments": []
         },
         {
           "n": 3,
@@ -145,14 +153,6 @@
             4
           ],
           "ai_explanation": "Scores each unstarted task by estimated effort divided by hours left, and nudges about the highest-scoring one.",
-          "notes": [
-            {
-              "line": 4,
-              "who": "Placeholder Senior",
-              "title": "Urgent is not the same as soon",
-              "text": "A 10-hour report due in 3 days beats a 20-minute quiz due tomorrow. Dividing effort by time left captured that in one line."
-            }
-          ],
           "comments": [
             {
               "who": "Placeholder Junior A",
@@ -166,7 +166,18 @@
               "text": "We guess it from the assignment type and let you correct it. Most people never do, so the guess matters.",
               "time": "2026-11-28T09:50"
             }
-          ]
+          ],
+          "whys": [
+            {
+              "line": 4,
+              "question": "Why divide effort by hours left?",
+              "answer": "A 10-hour report due in 3 days beats a 20-minute quiz due tomorrow. Dividing effort by time left captured that in one line.",
+              "who": "Placeholder Builder D",
+              "source": "builder",
+              "commit": null
+            }
+          ],
+          "ai_comments": []
         }
       ]
     }

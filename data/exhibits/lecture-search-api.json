@@ -114,15 +114,18 @@
             15
           ],
           "ai_explanation": "Embeds the question, pulls 20 candidates from the index, keeps the best 5 after re-ranking, then asks for an answer with citations.",
-          "notes": [
+          "comments": [],
+          "whys": [
             {
               "line": 14,
-              "who": "Placeholder Senior",
-              "title": "Over-fetch, then re-rank",
-              "text": "Asking the index for 20 and re-ranking down to 5 fixed most wrong answers. Vector search alone is a rough first pass."
+              "question": "Why fetch 20 and keep only 5?",
+              "answer": "Asking the index for 20 and re-ranking down to 5 fixed most wrong answers. Vector search alone is a rough first pass.",
+              "who": "Placeholder Builder K",
+              "source": "builder",
+              "commit": null
             }
           ],
-          "comments": []
+          "ai_comments": []
         },
         {
           "n": 2,
@@ -139,8 +142,9 @@
             10
           ],
           "ai_explanation": "Caches embeddings for repeated text; normalising makes dot product equal to cosine similarity.",
-          "notes": [],
-          "comments": []
+          "comments": [],
+          "whys": [],
+          "ai_comments": []
         },
         {
           "n": 3,
@@ -157,8 +161,9 @@
             23
           ],
           "ai_explanation": "Builds an inner-product FAISS index over all chunk embeddings (exact search; fine for a few thousand chunks).",
-          "notes": [],
-          "comments": []
+          "comments": [],
+          "whys": [],
+          "ai_comments": []
         },
         {
           "n": 4,
@@ -174,8 +179,9 @@
             1
           ],
           "ai_explanation": "Restricts the model to the retrieved excerpts and requires a citation for each claim.",
-          "notes": [],
-          "comments": []
+          "comments": [],
+          "whys": [],
+          "ai_comments": []
         }
       ]
     }

@@ -32,6 +32,14 @@
     "delay": 1.8
   },
   {
+    "text": "Reading commit messages for api/main.py, api/generate.py to find answers to the WHY questions...",
+    "delay": 1.6
+  },
+  {
+    "text": "Commit history suggests answers for 1 WHY question(s).",
+    "delay": 0.8
+  },
+  {
     "text": "Draft written: 3 pins. Cutting code excerpts from the real files...",
     "delay": 1.6
   }

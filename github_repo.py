@@ -97,6 +97,12 @@ class GitHubRepo:
             numbered += "\n[file truncated]"
         return numbered
 
+    def recent_commits(self, path, n=8):
+        """[{sha, message}] of the latest commits touching `path` (read-only GitHub API)."""
+        items = self._get(f"/repos/{self.owner}/{self.name}/commits",
+                          params={"path": _clean_path(path), "sha": self.branch, "per_page": n})
+        return [{"sha": c["sha"], "message": (c.get("commit", {}).get("message") or "").strip()} for c in items]
+
     def excerpt(self, path, start, end, max_lines=40):
         """Exact lines [start, end] of a file, capped at max_lines. Returns (code, start, end)."""
         lines = self.fetch_text(path).split("\n")

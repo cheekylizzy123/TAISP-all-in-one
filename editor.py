@@ -26,7 +26,18 @@ def new_pid():
 def _pin(h):
     pin = dict(h)
     pin["pid"] = new_pid()
+    pin.pop("notes", None)
+    pin["ai_comments"] = list(h.get("ai_comments") or [])
+    pin["whys"] = [dict(w, wid=new_pid()) for w in h.get("whys") or []]
     return pin
+
+
+def _aic_text(comments):
+    return "\n".join(f"{c['line']} | {c['text']}" for c in comments or [])
+
+
+def _use_suggestion(key, text):
+    st.session_state[key] = text
 
 
 def _parts_text(parts):
@@ -173,7 +184,7 @@ def apply_pin_event(es, ev):
 
 def _add_pin(es):
     pin = {"pid": new_pid(), "label": "", "x": 50, "y": 50, "user_text": "", "file": "", "code": "",
-           "start_line": 1, "highlight": [], "ai_explanation": "", "notes": [], "comments": []}
+           "start_line": 1, "highlight": [], "ai_explanation": "", "ai_comments": [], "whys": [], "comments": []}
     es["pins"].append(pin)
     es["sel"] = pin["pid"]
     es["round"] += 1
@@ -274,7 +285,9 @@ def render(es, p, rooms):
             c4.button("✕", key=k("del"), on_click=_delete_builder, args=(es, b["bid"]), help="Remove this builder")
     st.button("＋ Add a builder", key=f"{p}_badd", on_click=lambda: es["builders"].append(_builder()))
 
-    st.subheader("4 · Pin details" if be else "3 · Pin details")
+    _explain_decisions(es, p, "4" if be else "3")
+
+    st.subheader("5 · Pin details" if be else "4 · Pin details")
     if be:
         node_ids = [n["id"] for n in diagram["nodes"]]
         node_label = {n["id"]: f"{n['label']}  ({n['id']})" for n in diagram["nodes"]}
@@ -306,9 +319,57 @@ def render(es, p, rooms):
             a.number_input("First line number", min_value=1, value=int(pin.get("start_line") or 1), key=k("start"))
             b.text_input("Highlighted lines (comma-separated)", ", ".join(map(str, pin.get("highlight", []))), key=k("hl"))
             st.text_area("Code excerpt", pin.get("code", ""), key=k("code"), height=200)
+            st.text_area("AI comments (one per line: line | comment). Edit them, or delete a line to remove it.",
+                         _aic_text(pin.get("ai_comments")), key=k("aic"), height=90)
 
 
-def collect(es, p):
+def _explain_decisions(es, p, num):
+    """Every WHY with its code line, the question, an answer box, and 'Use this' for a commit suggestion."""
+    items = [(i, pin, w) for i, pin in enumerate(es["pins"], 1) for w in pin.get("whys", [])]
+    st.subheader(f"{num} · Explain your decisions")
+    if not items:
+        st.caption("No WHY questions for this version.")
+        return
+    need = min(2, len(items))
+    answered = sum(1 for _, _, w in items if (st.session_state.get(f"{p}_why_{w['wid']}", w.get("answer")) or "").strip())
+    st.caption(f"The agent spotted decisions only you can explain. Answer at least {need} of {len(items)} to publish; "
+               f"skip the rest (visitors can then ask about them). Answered so far: **{answered}**.")
+    for i, pin, w in items:
+        key = f"{p}_why_{w['wid']}"
+        with st.container(border=True):
+            lines = (pin.get("code") or "").split("\n")
+            idx = int(w["line"]) - int(pin.get("start_line") or 1)
+            code_line = lines[idx] if 0 <= idx < len(lines) else ""
+            st.caption(f"Pin {i}: {pin['label']} · {pin.get('file', '')} line {w['line']}")
+            if code_line:
+                st.code(f"{w['line']}  {code_line}", language=None)
+            st.markdown(f"**{w['question']}**")
+            st.text_area("Your answer", w.get("answer") or "", key=key, height=80, label_visibility="collapsed")
+            sug = w.get("suggestion")
+            if sug and sug.get("text"):
+                c1, c2 = st.columns([5, 1], vertical_alignment="center")
+                c1.caption(f"From commit {sug.get('commit', '')}: “{sug['text']}”")
+                c2.button("Use this", key=f"{p}_use_{w['wid']}", on_click=_use_suggestion, args=(key, sug["text"]), width="stretch")
+
+
+def _parse_aic(text, first, last, i, errors):
+    out = []
+    for line in (text or "").splitlines():
+        if not line.strip():
+            continue
+        num, sep, body = line.partition("|")
+        if not sep or not num.strip().isdigit() or not body.strip():
+            errors.append(f"Pin {i}: AI comment '{line.strip()[:40]}' should look like 'line | comment'.")
+        elif not first <= int(num) <= last:
+            errors.append(f"Pin {i}: AI comment on line {num.strip()} is outside the excerpt ({first}–{last}).")
+        else:
+            out.append({"line": int(num), "text": body.strip()})
+    return out
+
+
+def collect(es, p, require_whys=False, answerer=None):
+    """require_whys: the submit review needs at least 2 WHYs answered (or all, if fewer).
+    answerer: whose name goes on new answers (default: the first builder)."""
     """Read the editor's widgets. Returns (values, errors)."""
     ss = st.session_state
     room = ss.get(f"{p}_room")
@@ -359,8 +420,23 @@ def collect(es, p):
             "ai_explanation": (g("ai") or "").strip(), "start_line": int(g("start") or 1),
             "highlight": [int(x) for x in re.findall(r"\d+", g("hl") or "")], "code": g("code") or "",
         })
-        kept.setdefault("notes", [])
+        kept.pop("notes", None)
         kept.setdefault("comments", [])
+        first = kept["start_line"]
+        last = first + max(0, len(kept["code"].split("\n")) - 1)
+        kept["ai_comments"] = _parse_aic(g("aic") if g("aic") is not None else _aic_text(pin.get("ai_comments")), first, last, i, errors)
+        whys = []
+        for w in pin.get("whys", []):
+            answer = (ss.get(f"{p}_why_{w['wid']}", w.get("answer")) or "").strip()
+            sug = w.get("suggestion") or {}
+            out = {"line": w["line"], "question": w["question"], "answer": answer,
+                   "who": w.get("who") or "", "source": w.get("source"), "commit": w.get("commit")}
+            if answer != (w.get("answer") or "").strip():  # new or changed answer
+                from_commit = bool(answer) and answer == (sug.get("text") or "").strip()
+                out.update(who=(answerer or "") if answer else "", source=("commit" if from_commit else "builder") if answer else None,
+                           commit=sug.get("commit") if from_commit else None)
+            whys.append(out)
+        kept["whys"] = whys
         pins.append(kept)
 
     builders = []
@@ -373,6 +449,18 @@ def collect(es, p):
         errors.append("Add at least one builder (you).")
     if len({b["name"].lower() for b in builders}) < len(builders):
         errors.append("Two builders have the same name. Make each name unique so each gets their own edit link.")
+
+    names = [b["name"] for b in builders]
+    for pin in pins:  # fill in who answered, now that builders are known
+        for w in pin["whys"]:
+            if w["answer"] and not w["who"]:
+                w["who"] = names[0] if names else "the builder"
+    all_whys = [w for pin in pins for w in pin["whys"]]
+    if require_whys and all_whys:
+        need = min(2, len(all_whys))
+        done = sum(1 for w in all_whys if w["answer"])
+        if done < need:
+            errors.append(f"Explain your decisions: answer at least {need} WHY question{'s' if need > 1 else ''} ({done} answered so far).")
 
     values = {
         "builders": builders,
