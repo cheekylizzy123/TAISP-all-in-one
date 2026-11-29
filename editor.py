@@ -46,6 +46,59 @@ def parse_parts(text):
     return parts
 
 
+_ID = re.compile(r"[^a-z0-9_-]+")
+
+
+def _norm_id(x):
+    return _ID.sub("_", str(x).strip().lower()).strip("_")
+
+
+def _nodes_text(diagram):
+    return "\n".join(f"{n['id']} | {n.get('label', '')}" for n in (diagram or {}).get("nodes", []))
+
+
+def _edges_text(diagram):
+    return "\n".join(f"{a} -> {b}" for a, b in (diagram or {}).get("edges", []))
+
+
+def parse_diagram(nodes_text, edges_text):
+    """'id | label' and 'from -> to' lines -> ({"nodes", "edges"}, errors)."""
+    nodes, errors, seen = [], [], set()
+    for line in (nodes_text or "").splitlines():
+        if not line.strip():
+            continue
+        nid, _, label = line.partition("|")
+        nid = _norm_id(nid)
+        if not nid:
+            continue
+        if nid in seen:
+            errors.append(f"Diagram box id '{nid}' is used twice.")
+            continue
+        seen.add(nid)
+        nodes.append({"id": nid, "label": label.strip() or nid})
+    edges = []
+    for line in (edges_text or "").splitlines():
+        if not line.strip():
+            continue
+        a, sep, b = line.partition("->")
+        a, b = _norm_id(a), _norm_id(b)
+        if not sep or a not in seen or b not in seen:
+            errors.append(f"Arrow '{line.strip()}' must be 'from -> to' between existing box ids.")
+        elif a != b and [a, b] not in edges:
+            edges.append([a, b])
+    if len(nodes) < 2:
+        errors.append("The diagram needs at least 2 boxes.")
+    return {"nodes": nodes, "edges": edges}, errors
+
+
+def _dot(diagram):
+    q = lambda t: '"' + str(t).replace('"', "'") + '"'
+    lines = ["digraph { rankdir=LR; node [shape=box, style=\"rounded,filled\", fillcolor=\"#eef3f6\", color=\"#2b6777\", fontname=Helvetica];"]
+    lines += [f"{q(n['id'])} [label={q(n['label'])}];" for n in diagram["nodes"]]
+    lines += [f"{q(a)} -> {q(b)} [color=\"#2b6777\"];" for a, b in diagram["edges"]]
+    return "\n".join(lines + ["}"])
+
+
 def state_from_draft(draft, image, video, kind="app", wiring=None):
     pins = [_pin(h) for h in draft.get("hotspots", [])]
     return {"title": draft.get("title", ""), "room": None, "award": "", "problem": draft.get("problem", ""),
@@ -53,6 +106,8 @@ def state_from_draft(draft, image, video, kind="app", wiring=None):
             "lesson": "", "what_changed": "", "video": video, "image": image, "pins": pins,
             "key_results": draft.get("key_results") or "", "key_results_source": draft.get("key_results_source") or "",
             "type": kind, "wiring": wiring, "parts": _parts_text(draft.get("parts")),
+            "nodes": _nodes_text(draft.get("diagram")), "edges": _edges_text(draft.get("diagram")),
+            "ex_in": (draft.get("example") or {}).get("input", ""), "ex_out": (draft.get("example") or {}).get("output", ""),
             "sel": pins[0]["pid"] if pins else None, "round": 0, "builders": [_builder()]}
 
 
@@ -63,7 +118,7 @@ def _builder(b=None):
 
 def state_from_exhibit(ex, version_id):
     v = next(v for v in ex["versions"] if v["id"] == version_id)
-    shot = ROOT / v.get("screenshot", "")
+    shot = ROOT / (v.get("screenshot") or "")
     pins = [_pin(h) for h in v.get("hotspots", [])]
     p = ex.get("placard", {})
     return {"title": ex.get("title", ""), "room": ex.get("room"), "award": ex.get("award", ""),
@@ -73,6 +128,8 @@ def state_from_exhibit(ex, version_id):
             "pins": pins, "sel": pins[0]["pid"] if pins else None, "round": 0, "version_id": version_id,
             "key_results": v.get("key_results") or "", "key_results_source": v.get("key_results_source") or "",
             "type": ex.get("type") or "app", "parts": _parts_text(p.get("parts")),
+            "nodes": _nodes_text(v.get("diagram")), "edges": _edges_text(v.get("diagram")),
+            "ex_in": (v.get("example") or {}).get("input", ""), "ex_out": (v.get("example") or {}).get("output", ""),
             "builders": [_builder(b) for b in ex.get("builders", [])] or [_builder()]}
 
 
@@ -140,9 +197,18 @@ def _pin_label(p, pin):
 
 def render(es, p, rooms):
     """Render all editor widgets. Read the results back with collect(es, p)."""
-    hw = es.get("type") == "hardware"
-    st.subheader("1 · Pins")
-    st.caption(("Pins go on the **photo**: one per part. " if hw else "") +
+    hw, be = es.get("type") == "hardware", es.get("type") == "backend"
+    if be:
+        st.subheader("1 · Diagram")
+        st.caption("Your project has no screen, so the exhibit shows this diagram instead. Each pin points at one box.")
+        c1, c2 = st.columns(2)
+        c1.text_area("Boxes (one per line: id | label)", es.get("nodes", ""), key=f"{p}_nodes", height=170)
+        c2.text_area("Arrows (one per line: from -> to)", es.get("edges", ""), key=f"{p}_edges", height=170)
+        diagram, _ = parse_diagram(st.session_state.get(f"{p}_nodes", es.get("nodes")), st.session_state.get(f"{p}_edges", es.get("edges")))
+        if diagram["nodes"]:
+            st.graphviz_chart(_dot(diagram), width="stretch")
+    st.subheader("2 · Pins" if be else "1 · Pins")
+    st.caption(("Pick each pin's box under Pin details. " if be else "") + ("Pins go on the **photo**: one per part. " if hw else "") +
                "Drag a pin to move it, or select a pin and click where it should go. Add your own pins, or delete ones that are wrong.")
     pins = es["pins"]
     a, b, _ = st.columns([1, 1, 3])
@@ -159,7 +225,7 @@ def render(es, p, rooms):
             st.caption(f"Deleting this pin also deletes its {len(sel['comments'])} comment(s).")
     else:
         st.info("No pins yet. Add one to point at a part of your app.")
-    if es.get("image"):
+    if es.get("image") and not be:
         ev = streamlit_image_coordinates(_pinned_image(es["image"], pins, es.get("sel")), width="stretch",
                                          click_and_drag=True, key=f"{p}_img_{es['round']}")
         if ev and pins:
@@ -167,7 +233,7 @@ def render(es, p, rooms):
             es["round"] += 1  # fresh widget so the same event isn't applied twice
             st.rerun()
 
-    st.subheader("2 · Placard")
+    st.subheader("3 · Placard" if be else "2 · Placard")
     c1, c2, c3 = st.columns([2, 2, 1])
     c1.text_input("Title", es["title"], key=f"{p}_title")
     options = rooms + [NEW_ROOM]
@@ -181,6 +247,10 @@ def render(es, p, rooms):
     c1, c2 = st.columns(2)
     c1.text_input("Tech stack (comma-separated)", ", ".join(es["stack"]), key=f"{p}_stack")
     c2.text_area("Unfinished business (one per line)", "\n".join(es["unfinished"]), key=f"{p}_unfinished", height=90)
+    if be:
+        c1, c2 = st.columns(2)
+        c1.text_area("Example input (optional, e.g. a request)", es.get("ex_in", ""), key=f"{p}_ex_in", height=90)
+        c2.text_area("Example output (optional, e.g. the response)", es.get("ex_out", ""), key=f"{p}_ex_out", height=90)
     if hw:
         st.text_area("Parts list (optional, one per line: part | model | qty)", es.get("parts", ""), key=f"{p}_parts", height=120)
     st.text_area("Learning pointer: what should juniors take away?", es["lesson"], key=f"{p}_lesson", height=90)
@@ -204,7 +274,10 @@ def render(es, p, rooms):
             c4.button("✕", key=k("del"), on_click=_delete_builder, args=(es, b["bid"]), help="Remove this builder")
     st.button("＋ Add a builder", key=f"{p}_badd", on_click=lambda: es["builders"].append(_builder()))
 
-    st.subheader("3 · Pin details")
+    st.subheader("4 · Pin details" if be else "3 · Pin details")
+    if be:
+        node_ids = [n["id"] for n in diagram["nodes"]]
+        node_label = {n["id"]: f"{n['label']}  ({n['id']})" for n in diagram["nodes"]}
     if not pins:
         st.caption("Add a pin above to fill in its details.")
     for i, pin in enumerate(pins, 1):
@@ -213,6 +286,12 @@ def render(es, p, rooms):
             a, b = st.columns(2)
             a.text_input("Label (what users see on screen)", pin["label"], key=k("label"))
             b.text_input("File" + (" (optional for hardware)" if hw else ""), pin.get("file", ""), key=k("file"))
+            if be:
+                st.selectbox("Diagram box (id)", node_ids, index=node_ids.index(pin["node"]) if pin.get("node") in node_ids else None,
+                             key=k("node"))
+                chosen = st.session_state.get(k("node"), pin.get("node"))
+                if chosen in node_label:
+                    st.caption(f"Box: {node_label[chosen]}")
             if hw:
                 pt = pin.get("part") or {}
                 c1, c2 = st.columns(2)
@@ -250,6 +329,13 @@ def collect(es, p):
     if len(key_results.split()) > 30:
         errors.append(f"Key results is {len(key_results.split())} words. Keep it to about 25.")
 
+    be = es.get("type") == "backend"
+    diagram = None
+    if be:
+        diagram, derr = parse_diagram(ss.get(f"{p}_nodes"), ss.get(f"{p}_edges"))
+        errors += derr
+        node_ids = {n["id"] for n in diagram["nodes"]}
+
     pins = []
     for i, pin in enumerate(es["pins"], 1):
         g = lambda field: ss.get(f"{p}_{field}_{pin['pid']}")
@@ -257,6 +343,11 @@ def collect(es, p):
         if not label:
             errors.append(f"Pin {i} needs a label.")
         kept = {k: v for k, v in pin.items() if k != "pid"}
+        if be:
+            kept["node"] = g("node") or ""
+            kept["x"] = kept["y"] = 0
+            if kept["node"] not in node_ids:
+                errors.append(f"Pin {i}: pick which diagram box it belongs to.")
         if es.get("type") == "hardware":
             part = {"name": (g("pname") or "").strip(), "model": (g("pmodel") or "").strip(),
                     "role": (g("prole") or "").strip(), "datasheet": (g("pds") or "").strip()}
@@ -291,7 +382,10 @@ def collect(es, p):
                     "unfinished": [x.strip() for x in (ss.get(f"{p}_unfinished") or "").splitlines() if x.strip()],
                     **({"parts": parse_parts(ss.get(f"{p}_parts"))} if es.get("type") == "hardware" else {})},
         "key_results": key_results or None, "key_results_source": (kr_source or None) if key_results else None,
-        "lesson": (ss.get(f"{p}_lesson") or "").strip(), "what_changed": es.get("what_changed", ""),
+        "lesson": (ss.get(f"{p}_lesson") or "").strip(),
+        **({"diagram": diagram, "example": ({"input": (ss.get(f"{p}_ex_in") or "").strip(), "output": (ss.get(f"{p}_ex_out") or "").strip()}
+                                             if ((ss.get(f"{p}_ex_in") or "").strip() or (ss.get(f"{p}_ex_out") or "").strip()) else None)}
+           if be else {}), "what_changed": es.get("what_changed", ""),
         "pins": pins,
     }
     return values, errors

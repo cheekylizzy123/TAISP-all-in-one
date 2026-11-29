@@ -129,8 +129,8 @@ def render_exhibit_html(ex, init=None):
     data.pop("owner_key_sha256", None)  # never send key hashes to the page
     data.pop("owner_keys", None)
     data["type"] = ex.get("type") or "app"
-    data["versions"] = [dict(v, screenshot_src=screenshot_data_uri(v.get("screenshot", "")),
-                             wiring_src=screenshot_data_uri(v.get("wiring", "")))
+    data["versions"] = [dict(v, screenshot_src=screenshot_data_uri(v.get("screenshot") or ""),
+                             wiring_src=screenshot_data_uri(v.get("wiring") or ""))
                         for v in ex.get("versions", [])]
     html = TEMPLATE.read_text(encoding="utf-8")
     return html.replace("__EXHIBIT_JSON__", _to_script_json(data)).replace("__INIT_JSON__", _to_script_json(init or {}))

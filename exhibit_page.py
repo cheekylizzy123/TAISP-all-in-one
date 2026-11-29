@@ -194,7 +194,8 @@ def edit_screen(ex):
         st.session_state.edit_es = es
 
     hw = (ex.get("type") or "app") == "hardware"
-    new_shot = st.file_uploader("Replace the photo (optional)" if hw else "Replace the screenshot (optional)", type=["png", "jpg", "jpeg", "webp"], key=f"{P}_shot")
+    be = (ex.get("type") or "app") == "backend"
+    new_shot = None if be else st.file_uploader("Replace the photo (optional)" if hw else "Replace the screenshot (optional)", type=["png", "jpg", "jpeg", "webp"], key=f"{P}_shot")
     if new_shot is not None:
         try:
             img = Image.open(io.BytesIO(new_shot.getvalue()))
@@ -270,6 +271,8 @@ def save_edits(slug, es, values):
     v = next(v for v in ex["versions"] if v["id"] == es["version_id"])
     v.update(video=values["video"], lesson=values["lesson"], what_changed=values["what_changed"],
              key_results=values["key_results"], key_results_source=values["key_results_source"])
+    if "diagram" in values:
+        v.update(diagram=values["diagram"], example=values["example"])
     # Keep comments that arrived while editing, matched to pins by their original number.
     latest = {h["n"]: h.get("comments", []) for h in v.get("hotspots", [])}
     original_n = {pin["pid"]: pin.get("n") for pin in es["pins"]}

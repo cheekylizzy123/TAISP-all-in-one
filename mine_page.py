@@ -52,9 +52,11 @@ def _card(ex):
     n_comments = len(ex.get("comments", [])) + sum(len(h.get("comments", [])) for ver in ex.get("versions", [])
                                                   for h in ver.get("hotspots", []))
     with st.container(border=True):
-        shot = ROOT / v.get("screenshot", "")
+        shot = ROOT / (v.get("screenshot") or "")
         if v.get("screenshot") and shot.is_file():
             st.image(str(shot), width="stretch")
+        elif v.get("diagram", {}).get("nodes"):
+            st.graphviz_chart(editor._dot(v["diagram"]), width="stretch")
         st.subheader(ex["title"], anchor=False)
         n_v, n_p = len(ex.get("versions", [])), len(v.get("hotspots", []))
         st.caption(f"{ex.get('room', '')}  ·  {n_v} version{'s' if n_v != 1 else ''}  ·  {n_p} pins  ·  💬 {n_comments}")

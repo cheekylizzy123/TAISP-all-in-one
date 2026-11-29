@@ -15,6 +15,15 @@ for ex in list_exhibits():
         where = f"{ex['slug']}/{v.get('id')}"
         if kind != "backend" and not (ROOT / (v.get("screenshot") or "")).is_file():
             problems.append(f"{where}: missing screenshot/photo {v.get('screenshot')}")
+        node_ids = set()
+        if kind == "backend":
+            nodes = (v.get("diagram") or {}).get("nodes", [])
+            node_ids = {n.get("id") for n in nodes}
+            if len(nodes) < 2 or len(node_ids) != len(nodes):
+                problems.append(f"{where}: diagram needs at least 2 boxes with unique ids")
+            for a, b in (v.get("diagram") or {}).get("edges", []):
+                if a not in node_ids or b not in node_ids:
+                    problems.append(f"{where}: arrow {a} -> {b} points at a missing box")
         if v.get("wiring") and not (ROOT / v["wiring"]).is_file():
             problems.append(f"{where}: missing wiring image {v['wiring']}")
         kr = v.get("key_results") or ""
@@ -30,6 +39,8 @@ for ex in list_exhibits():
             ds = (h.get("part") or {}).get("datasheet") or ""
             if ds and not ds.startswith(("http://", "https://")):
                 problems.append(f"{where} pin {h['n']}: datasheet must be an http(s) link")
+            if kind == "backend" and h.get("node") not in node_ids:
+                problems.append(f"{where} pin {h['n']}: node {h.get('node')!r} isn't a diagram box")
             if kind != "backend" and not (0 <= h.get("x", -1) <= 100 and 0 <= h.get("y", -1) <= 100):
                 problems.append(f"{where} hotspot {h['n']}: x/y out of range")
 print("\n".join(problems) or "all exhibits OK")

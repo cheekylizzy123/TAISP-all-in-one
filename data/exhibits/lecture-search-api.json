@@ -1,0 +1,183 @@
+{
+  "slug": "lecture-search-api",
+  "title": "Lecture Search API",
+  "type": "backend",
+  "room": "AI for Education Hack Sep 2026",
+  "award": "",
+  "repo": "",
+  "placard": {
+    "problem": "Placeholder: students can't search inside lecture videos and slides; the course site only searches titles.",
+    "how": "Placeholder: a search API that embeds every slide and transcript chunk once, finds the closest chunks to a question, re-ranks them, and asks Claude for a short answer with citations.",
+    "stack": [
+      "Python",
+      "FastAPI",
+      "FAISS",
+      "Claude API"
+    ],
+    "unfinished": [
+      "Placeholder: no auth on the endpoint",
+      "Placeholder: index rebuild takes 6 minutes"
+    ]
+  },
+  "builders": [
+    {
+      "name": "Placeholder Builder K",
+      "contact": "",
+      "show": false
+    }
+  ],
+  "built_on_by": [],
+  "comments": [],
+  "versions": [
+    {
+      "id": "v1",
+      "label": "v1 · AI for Education Hack",
+      "video": "",
+      "slides": "",
+      "screenshot": null,
+      "commit": "",
+      "what_changed": "",
+      "lesson": "Placeholder: retrieval quality mattered more than the prompt. A re-ranker fixed most bad answers.",
+      "key_results": "Placeholder: top-3 retrieval hit rate 87% on 120 hand-labelled questions",
+      "key_results_source": null,
+      "diagram": {
+        "nodes": [
+          {
+            "id": "client",
+            "label": "Student app"
+          },
+          {
+            "id": "api",
+            "label": "FastAPI /search"
+          },
+          {
+            "id": "embed",
+            "label": "Embedder"
+          },
+          {
+            "id": "index",
+            "label": "Vector index"
+          },
+          {
+            "id": "rerank",
+            "label": "Re-ranker"
+          },
+          {
+            "id": "llm",
+            "label": "Claude answer"
+          }
+        ],
+        "edges": [
+          [
+            "client",
+            "api"
+          ],
+          [
+            "api",
+            "embed"
+          ],
+          [
+            "embed",
+            "index"
+          ],
+          [
+            "index",
+            "rerank"
+          ],
+          [
+            "rerank",
+            "llm"
+          ],
+          [
+            "llm",
+            "api"
+          ]
+        ]
+      },
+      "example": {
+        "input": "GET /search?q=why does recursion need a base case",
+        "output": "{\n  \"answer\": \"Without one the calls never stop...\",\n  \"sources\": [\"Lecture 7, slide 12\"]\n}"
+      },
+      "hotspots": [
+        {
+          "n": 1,
+          "label": "Search endpoint",
+          "node": "api",
+          "x": 0,
+          "y": 0,
+          "user_text": "Students send a question; the API returns a short answer and where it came from.",
+          "file": "app/main.py",
+          "start_line": 12,
+          "code": "@app.get(\"/search\")\ndef search(q: str, k: int = 5):\n    hits = index.search(embed(q), k=20)\n    top = rerank(q, hits)[:k]\n    return {\"answer\": answer(q, top), \"sources\": [h.cite for h in top]}",
+          "highlight": [
+            14,
+            15
+          ],
+          "ai_explanation": "Embeds the question, pulls 20 candidates from the index, keeps the best 5 after re-ranking, then asks for an answer with citations.",
+          "notes": [
+            {
+              "line": 14,
+              "who": "Placeholder Senior",
+              "title": "Over-fetch, then re-rank",
+              "text": "Asking the index for 20 and re-ranking down to 5 fixed most wrong answers. Vector search alone is a rough first pass."
+            }
+          ],
+          "comments": []
+        },
+        {
+          "n": 2,
+          "label": "Embedding cache",
+          "node": "embed",
+          "x": 0,
+          "y": 0,
+          "user_text": "Turns text into numbers once, and reuses them so searches stay fast.",
+          "file": "app/embed.py",
+          "start_line": 8,
+          "code": "@lru_cache(maxsize=4096)\ndef embed(text: str) -> tuple[float, ...]:\n    vec = model.encode(text, normalize_embeddings=True)\n    return tuple(vec)",
+          "highlight": [
+            8,
+            10
+          ],
+          "ai_explanation": "Caches embeddings for repeated text; normalising makes dot product equal to cosine similarity.",
+          "notes": [],
+          "comments": []
+        },
+        {
+          "n": 3,
+          "label": "Vector index",
+          "node": "index",
+          "x": 0,
+          "y": 0,
+          "user_text": "Finds the lecture chunks closest in meaning to the question.",
+          "file": "app/index.py",
+          "start_line": 20,
+          "code": "def build(chunks):\n    vecs = np.array([embed(c.text) for c in chunks], dtype=\"float32\")\n    idx = faiss.IndexFlatIP(vecs.shape[1])\n    idx.add(vecs)\n    return idx",
+          "highlight": [
+            22,
+            23
+          ],
+          "ai_explanation": "Builds an inner-product FAISS index over all chunk embeddings (exact search; fine for a few thousand chunks).",
+          "notes": [],
+          "comments": []
+        },
+        {
+          "n": 4,
+          "label": "Answer with citations",
+          "node": "llm",
+          "x": 0,
+          "y": 0,
+          "user_text": "Writes a short answer from the best chunks only, citing each one.",
+          "file": "app/answer.py",
+          "start_line": 1,
+          "code": "SYSTEM = \"Answer only from the excerpts. Cite each as [Lecture N, slide M].\"\n\ndef answer(q, chunks):\n    ctx = \"\\n\\n\".join(f\"[{c.cite}] {c.text}\" for c in chunks)\n    msg = client.messages.create(model=MODEL, max_tokens=400, system=SYSTEM,\n        messages=[{\"role\": \"user\", \"content\": f\"{ctx}\\n\\nQ: {q}\"}])\n    return msg.content[0].text",
+          "highlight": [
+            1
+          ],
+          "ai_explanation": "Restricts the model to the retrieved excerpts and requires a citation for each claim.",
+          "notes": [],
+          "comments": []
+        }
+      ]
+    }
+  ]
+}

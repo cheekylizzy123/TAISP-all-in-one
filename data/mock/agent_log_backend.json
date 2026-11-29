@@ -1,0 +1,38 @@
+[
+  {
+    "text": "Connected to github.com/{repo} (branch main, commit 2be41f0).",
+    "delay": 0.9
+  },
+  {
+    "text": "Listing the repo root...",
+    "delay": 1.1
+  },
+  {
+    "text": "Reading README.md...",
+    "delay": 1.5
+  },
+  {
+    "text": "Listing api...",
+    "delay": 1.0
+  },
+  {
+    "text": "Reading api/main.py...",
+    "delay": 1.7
+  },
+  {
+    "text": "Reading api/generate.py...",
+    "delay": 1.6
+  },
+  {
+    "text": "Reading api/extract.py...",
+    "delay": 1.4
+  },
+  {
+    "text": "Drawing the architecture: 6 boxes, 6 arrows...",
+    "delay": 1.8
+  },
+  {
+    "text": "Draft written: 3 pins. Cutting code excerpts from the real files...",
+    "delay": 1.6
+  }
+]

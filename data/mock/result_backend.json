@@ -1,0 +1,135 @@
+{
+  "title": "Quiz Maker API",
+  "problem": "Tutors spend hours writing practice questions for every lecture.",
+  "how": "Upload a lecture PDF; the API extracts the text, splits it into topics, asks Claude for multiple-choice questions per topic, and stores them for the class to fetch.",
+  "stack": [
+    "Python",
+    "FastAPI",
+    "pypdf",
+    "Claude API",
+    "SQLite"
+  ],
+  "unfinished": [
+    "Diagrams in the PDF are skipped",
+    "No editing of generated questions"
+  ],
+  "key_results": "Tutors accepted 78% of 300 generated questions without edits",
+  "key_results_source": "README.md",
+  "commit": "2be41f0",
+  "repo": "",
+  "diagram": {
+    "nodes": [
+      {
+        "id": "upload",
+        "label": "PDF upload"
+      },
+      {
+        "id": "extract",
+        "label": "Text extractor"
+      },
+      {
+        "id": "chunk",
+        "label": "Topic splitter"
+      },
+      {
+        "id": "gen",
+        "label": "Question generator"
+      },
+      {
+        "id": "store",
+        "label": "Quiz store"
+      },
+      {
+        "id": "api",
+        "label": "REST API"
+      }
+    ],
+    "edges": [
+      [
+        "upload",
+        "extract"
+      ],
+      [
+        "extract",
+        "chunk"
+      ],
+      [
+        "chunk",
+        "gen"
+      ],
+      [
+        "gen",
+        "store"
+      ],
+      [
+        "store",
+        "api"
+      ],
+      [
+        "upload",
+        "api"
+      ]
+    ]
+  },
+  "example": {
+    "input": "POST /quizzes  (lecture7.pdf)",
+    "output": "{ \"quiz_id\": 41, \"questions\": 12 }"
+  },
+  "hotspots": [
+    {
+      "n": 1,
+      "label": "Upload endpoint",
+      "node": "upload",
+      "x": 0,
+      "y": 0,
+      "timestamp": null,
+      "user_text": "Tutors upload a lecture PDF and get a quiz id back.",
+      "file": "api/main.py",
+      "start_line": 18,
+      "code": "@app.post(\"/quizzes\")\nasync def create_quiz(pdf: UploadFile):\n    text = extract_text(await pdf.read())\n    topics = split_topics(text)\n    quiz_id = save(generate(topics))\n    return {\"quiz_id\": quiz_id, \"questions\": count(quiz_id)}",
+      "highlight": [
+        20,
+        22
+      ],
+      "ai_explanation": "Runs the whole pipeline for one upload: extract, split, generate, save, and returns the new quiz id.",
+      "notes": [],
+      "comments": []
+    },
+    {
+      "n": 2,
+      "label": "Question generator",
+      "node": "gen",
+      "x": 0,
+      "y": 0,
+      "timestamp": null,
+      "user_text": "Claude writes a few multiple-choice questions for each topic.",
+      "file": "api/generate.py",
+      "start_line": 5,
+      "code": "def generate(topics):\n    out = []\n    for t in topics:\n        msg = client.messages.create(model=MODEL, max_tokens=1200,\n            output_config={\"format\": QUIZ_SCHEMA}, messages=[prompt(t)])\n        out += json.loads(msg.content[0].text)[\"questions\"]\n    return out",
+      "highlight": [
+        9
+      ],
+      "ai_explanation": "One call per topic with a JSON schema, so every response parses into question objects.",
+      "notes": [],
+      "comments": []
+    },
+    {
+      "n": 3,
+      "label": "Text extractor",
+      "node": "extract",
+      "x": 0,
+      "y": 0,
+      "timestamp": null,
+      "user_text": "Pulls the text out of each PDF page.",
+      "file": "api/extract.py",
+      "start_line": 1,
+      "code": "def extract_text(data: bytes) -> str:\n    reader = PdfReader(io.BytesIO(data))\n    pages = [p.extract_text() or \"\" for p in reader.pages]\n    return \"\\n\\n\".join(pages)",
+      "highlight": [
+        3
+      ],
+      "ai_explanation": "Reads every page with pypdf; pages without a text layer become empty strings instead of crashing.",
+      "notes": [],
+      "comments": []
+    }
+  ]
+}

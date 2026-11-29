@@ -3,6 +3,8 @@ import re
 
 import streamlit as st
 
+import editor
+
 import ownership
 
 from exhibits import ROOT, latest_version, list_exhibits
@@ -64,15 +66,19 @@ def show():
 def _card(ex):
     v = latest_version(ex)
     with st.container(border=True):
-        shot = ROOT / v.get("screenshot", "")
+        shot = ROOT / (v.get("screenshot") or "")
         if v.get("screenshot") and shot.is_file():
             st.image(str(shot), width="stretch")
+        elif v.get("diagram", {}).get("nodes"):
+            st.graphviz_chart(editor._dot(v["diagram"]), width="stretch")
         st.subheader(ex["title"], anchor=False)
         badges = []
         if ex.get("award"):
             badges.append(f":green-badge[🏆 {ex['award']}]")
         if ex.get("type") == "hardware":
             badges.append(":orange-badge[🔧 Hardware]")
+        if ex.get("type") == "backend":
+            badges.append(":violet-badge[🧩 Backend]")
         n = len(ex.get("versions", []))
         badges.append(f":blue-badge[{n} version{'s' if n != 1 else ''}]")
         if ex.get("built_on", {}).get("title"):

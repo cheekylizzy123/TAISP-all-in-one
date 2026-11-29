@@ -85,7 +85,7 @@
 
 
   /* Step card */
-  .step { position: sticky; top: 8px; }
+  .side { position: sticky; top: 8px; display: grid; gap: 14px; }
   .step h2 { font-family: var(--head); font-size: 28px; margin: 6px 0 10px; line-height: 1.1; }
   .step p { font-size: 17px; line-height: 1.6; margin: 0 0 14px; }
   .dots { display: flex; gap: 6px; margin: 4px 0 16px; }
@@ -131,6 +131,23 @@
   .part p { margin: 4px 0 0; font-size: 13.5px; line-height: 1.45; }
   .part a { display: inline-block; margin-top: 6px; font-size: 13px; }
   .nocode { color: var(--soft); font-family: var(--mono); font-size: 12px; margin: 6px 0 0; }
+  .diagram { width: 100%; height: auto; display: block; background: var(--card); }
+  .diagram .edge { fill: none; stroke: var(--primary); stroke-width: 2.5; }
+  .diagram marker path { fill: var(--primary); }
+  .dnode rect { fill: #eef3f6; stroke: var(--soft); stroke-width: 2; }
+  .dnode text { font-family: var(--body); font-size: 15px; font-weight: 600; fill: var(--ink); line-height: 1; }
+  .dnode.has { cursor: pointer; }
+  .dnode.has rect { stroke: var(--primary); }
+  .dnode.has:hover rect { fill: #e3ecf1; }
+  .dnode.on rect { fill: var(--accent); stroke: var(--on-accent); }
+  .dnode.dim { opacity: .45; }
+  .dnode .badge { fill: var(--primary); stroke: #fff; stroke-width: 2; }
+  .dnode.on .badge { fill: var(--on-accent); }
+  .dnode .bn { fill: #fff; font-family: var(--mono); font-size: 12px; }
+  .dnode .cnt { font-size: 11px; font-weight: 400; }
+  .example .io { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; margin-top: 8px; }
+  .example pre { margin: 0; background: var(--codebg); color: #e6f0f2; border-radius: 8px; padding: 10px; font-family: var(--mono); font-size: 12px; white-space: pre-wrap; word-break: break-word; }
+  .example .to { font-size: 20px; color: var(--primary); }
   .add-note { display: inline-block; margin-top: 10px; color: var(--accent); font-family: var(--mono); font-size: 12px; }
   .note .label { display: block; margin-bottom: 4px; color: var(--primary); }
 
@@ -184,7 +201,10 @@
   <section id="userView">
     <div class="split">
       <div class="card"><div class="viewsw" id="userSw"></div><div class="shot" id="userShot"></div></div>
-      <div class="card step" id="stepCard"></div>
+      <div class="side">
+        <div class="card step" id="stepCard"></div>
+        <div class="card example" id="exampleCard" hidden></div>
+      </div>
     </div>
     <div class="bottom-row" id="userBottom"></div>
   </section>
@@ -311,10 +331,86 @@ function renderMode() {
   $("builderView").hidden = state.mode !== "builder";
 }
 
+/* ---------- backend: architecture diagram instead of a screenshot ---------- */
+const IS_BE = EX.type === "backend";
+
+// Boxes in columns by data-flow depth (longest path from a source), arrows between them.
+function layoutDiagram(diag) {
+  const nodes = (diag && diag.nodes) || [], ids = new Set(nodes.map((n) => n.id));
+  const edges = ((diag && diag.edges) || []).filter((e) => ids.has(e[0]) && ids.has(e[1]) && e[0] !== e[1]);
+  const level = Object.fromEntries(nodes.map((n) => [n.id, 0]));
+  for (let k = 0; k < nodes.length; k++)
+    for (const [a, b] of edges) if (level[b] < level[a] + 1 && level[a] + 1 < nodes.length) level[b] = level[a] + 1;
+  const cols = [];
+  nodes.forEach((n) => (cols[level[n.id]] ||= []).push(n));
+  const C = cols.filter(Boolean), maxRows = Math.max(1, ...C.map((c) => c.length));
+  // At most 3 columns per row so text stays readable; longer flows wrap onto the next band.
+  const perBand = 3, bands = Math.ceil(C.length / perBand);
+  const colW = 230, rowH = 92, bw = 180, bh = 58, pad = 24, bandH = (maxRows - 1) * rowH + bh + 70, pos = {}, band = {};
+  C.forEach((col, ci) => col.forEach((n, ri) => {
+    band[n.id] = Math.floor(ci / perBand);
+    pos[n.id] = { x: pad + (ci % perBand) * colW, y: pad + band[n.id] * bandH + (ri + (maxRows - col.length) / 2) * rowH };
+  }));
+  const usedCols = Math.min(perBand, C.length);
+  return { nodes, edges, pos, band, bw, bh, W: pad * 2 + (usedCols - 1) * colW + bw, H: pad * 2 + (bands - 1) * bandH + (maxRows - 1) * rowH + bh };
+}
+
+function diagramHtml(v, selNode, builder) {
+  const L = layoutDiagram(v.diagram);
+  if (!L.nodes.length) return `<div class="empty">no diagram yet</div>`;
+  const hs = HS(), pinOf = {};
+  hs.forEach((h, i) => { if (h.node && !(h.node in pinOf)) pinOf[h.node] = i; });
+  const arrows = L.edges.map(([a, b]) => {
+    const p = L.pos[a], q = L.pos[b], pc = p.x + L.bw / 2, qc = q.x + L.bw / 2;
+    let d;
+    if (L.band[b] > L.band[a])        // down to the next band: bottom -> top
+      d = `M ${pc} ${p.y + L.bh} C ${pc} ${p.y + L.bh + 45}, ${qc} ${q.y - 45}, ${qc} ${q.y - 4}`;
+    else if (L.band[b] < L.band[a])   // back up a band: top -> bottom
+      d = `M ${pc} ${p.y} C ${pc} ${p.y - 45}, ${qc} ${q.y + L.bh + 45}, ${qc} ${q.y + L.bh + 4}`;
+    else if (q.x > p.x)               // same band, left to right
+      d = `M ${p.x + L.bw} ${p.y + L.bh / 2} C ${p.x + L.bw + 40} ${p.y + L.bh / 2}, ${q.x - 40} ${q.y + L.bh / 2}, ${q.x - 4} ${q.y + L.bh / 2}`;
+    else                              // same band, backwards: loop under the boxes
+      d = `M ${pc} ${p.y + L.bh} C ${pc} ${p.y + L.bh + 50}, ${qc} ${q.y + L.bh + 50}, ${qc} ${q.y + L.bh + 4}`;
+    return `<path d="${d}" class="edge" marker-end="url(#arr)"/>`;
+  }).join("");
+  const boxes = L.nodes.map((n) => {
+    const p = L.pos[n.id], i = pinOf[n.id], has = i !== undefined, on = n.id === selNode;
+    const label = String(n.label || n.id);
+    const short = label.length > 22 ? label.slice(0, 21) + "…" : label;
+    const c = has ? (hs[i].comments || []).length : 0;
+    return `<g class="dnode${on ? " on" : ""}${!builder && selNode && !on ? " dim" : ""}${has ? " has" : ""}" data-node="${esc(n.id)}" ${has ? `data-i="${i}"` : ""}>
+      <rect x="${p.x}" y="${p.y}" width="${L.bw}" height="${L.bh}" rx="10"/>
+      <text x="${p.x + L.bw / 2}" y="${p.y + L.bh / 2 + 5}" text-anchor="middle"><title>${esc(label)}</title>${esc(short)}</text>
+      ${has ? `<circle cx="${p.x + 4}" cy="${p.y + 4}" r="13" class="badge"/><text x="${p.x + 4}" y="${p.y + 9}" text-anchor="middle" class="bn">${esc(hs[i].n ?? i + 1)}</text>` : ""}
+      ${builder && c ? `<text x="${p.x + L.bw - 8}" y="${p.y + 16}" text-anchor="end" class="cnt">💬${c}</text>` : ""}</g>`;
+  }).join("");
+  return `<svg class="diagram" viewBox="0 0 ${L.W} ${L.H + 40}" role="img" aria-label="Architecture diagram of ${esc(EX.title)}">
+    <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker></defs>
+    ${arrows}${boxes}</svg>`;
+}
+
+function bindDiagram(id, onPick) {
+  $(id).querySelectorAll(".dnode.has").forEach((g) => g.onclick = () => onPick(+g.dataset.i));
+}
+
+// User mode, backend: "Example: input -> output" (only when the README showed one).
+function renderExample() {
+  const ex = V().example || {}, box = $("exampleCard");
+  box.hidden = !(IS_BE && (ex.input || ex.output));
+  if (box.hidden) return;
+  box.innerHTML = `<span class="label">Example</span>
+    <div class="io"><pre>${esc(ex.input || "")}</pre><span class="to">→</span><pre>${esc(ex.output || "")}</pre></div>`;
+}
+
 /* ---------- user mode ---------- */
 function renderUserShot() {
   const v = V(), h = HS()[state.sel];
   renderViewSwitch("userSw");
+  if (IS_BE) {
+    $("userShot").innerHTML = diagramHtml(v, h && h.node, false);
+    bindDiagram("userShot", (i) => goStep(i));
+    return;
+  }
   $("userShot").innerHTML = shotHtml(v) + (h && v.screenshot_src && !showingWiring()
     ? `<div class="spot" style="left:${+h.x}%;top:${+h.y}%"><div class="spot-n">${esc(h.n ?? state.sel + 1)}</div></div>` : "");
 }
@@ -361,10 +457,21 @@ function goStep(i) {
 function renderBuilderShot() {
   const v = V(), hs = HS();
   renderViewSwitch("builderSw");
+  if (IS_BE) {
+    $("builderShot").innerHTML = diagramHtml(v, (hs[state.sel] || {}).node, true);
+    bindDiagram("builderShot", (i) => { state.sel = i; state.thread = "hotspot"; renderBuilder(); });
+    renderPinList();
+    return;
+  }
   $("builderShot").innerHTML = shotHtml(v) + (showingWiring() ? [] : hs).map((h, i) => {
     const c = (h.comments || []).length;
     return `<button class="pin${i === state.sel ? " on" : ""}" data-i="${i}" style="left:${+h.x}%;top:${+h.y}%" title="${esc(h.label)}">${esc(h.n ?? i + 1)}${c ? `<span class="cnt">💬${c}</span>` : ""}</button>`;
   }).join("");
+  renderPinList();
+}
+
+function renderPinList() {
+  const hs = HS();
   $("hsList").innerHTML = hs.map((h, i) =>
     `<li data-i="${i}" class="${i === state.sel ? "on" : ""}"><span class="num">${esc(h.n ?? i + 1)}</span>${esc(h.label)}<span class="file">${esc(h.file || (h.part || {}).model || "")} · 💬${(h.comments || []).length}</span></li>`).join("");
   document.querySelectorAll("#builderShot [data-i], #hsList [data-i]").forEach((el) =>
@@ -479,7 +586,7 @@ function renderBuiltOnBy() {
 
 function render() {
   renderChain(); renderMode(); renderPlacard();
-  if (state.mode === "user") { renderUserShot(); renderStep(); renderUserBottom(); }
+  if (state.mode === "user") { renderUserShot(); renderStep(); renderExample(); renderUserBottom(); }
   else renderBuilder();
 }
 

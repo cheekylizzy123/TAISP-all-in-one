@@ -14,7 +14,7 @@ from github_repo import RepoError, parse_repo_url
 
 TAGLINE = "Paste your repo, a demo video and one screenshot. The repo agent reads your code and drafts the exhibit; you fix anything it got wrong."
 P = "rv"  # widget-key prefix for the review editor
-TYPES = {"app": "App (web, mobile, desktop)", "hardware": "Hardware"}
+TYPES = {"app": "App (web, mobile, desktop)", "hardware": "Hardware", "backend": "Backend / API / pipeline (no screen)"}
 
 
 def _state():
@@ -79,13 +79,15 @@ def form(s):
                     format_func=TYPES.get)
     if kind is None:
         return
-    hw = kind == "hardware"
+    hw, be = kind == "hardware", kind == "backend"
     image_word = "photo" if hw else "screenshot"
+    if be:
+        st.caption("No screenshot needed: the agent draws your architecture as a diagram, and pins point at its boxes.")
 
     with st.form("submit"):
         repo = st.text_input("GitHub repo URL" + (" (optional: links each part to your firmware)" if hw else ""), key="in_repo")
         video = st.text_input("Demo video link (optional)", key="in_video")
-        shot = st.file_uploader("A photo of your hardware" if hw else "One screenshot of your app", type=["png", "jpg", "jpeg", "webp"])
+        shot = None if be else st.file_uploader("A photo of your hardware" if hw else "One screenshot of your app", type=["png", "jpg", "jpeg", "webp"])
         wiring = st.file_uploader("Wiring diagram (optional)", type=["png", "jpg", "jpeg", "webp"]) if hw else None
         own = st.checkbox("I own or wrote this project, and I'm happy for its code to be shown in the Hall.", key="in_own")
         go = st.form_submit_button("Run the repo agent →", type="primary")
@@ -100,12 +102,12 @@ def form(s):
             problems.append(str(e))
     if video and not re.match(r"^https?://", video.strip()):
         problems.append("The video link should start with http(s)://")
-    if shot is None:
+    if shot is None and not be:
         problems.append(f"Add a {image_word}.")
     if not own:
         problems.append("Tick the box to confirm you own or wrote this project.")
     image = wiring_image = None
-    if not problems:
+    if not problems and not be:
         try:
             image = _normalise_image(shot.getvalue())
         except Exception:
@@ -189,8 +191,10 @@ def _unique_slug(title):
 def publish(s, values):
     """Save the new exhibit. Returns (slug, [(builder name, edit key), ...]) with the submitter first."""
     slug = _unique_slug(values["title"])
-    shot_rel = f"data/screenshots/{slug}-v1.png"
-    (ROOT / shot_rel).write_bytes(s["es"]["image"])
+    shot_rel = None
+    if s["es"].get("image"):
+        shot_rel = f"data/screenshots/{slug}-v1.png"
+        (ROOT / shot_rel).write_bytes(s["es"]["image"])
     wiring_rel = None
     if s["es"].get("wiring"):
         wiring_rel = f"data/screenshots/{slug}-v1-wiring.png"
@@ -201,6 +205,7 @@ def publish(s, values):
         "versions": [{
             "id": "v1", "label": "v1 · First build", "video": values["video"], "slides": "", "screenshot": shot_rel,
             **({"wiring": wiring_rel} if wiring_rel else {}),
+            **({"diagram": values["diagram"], "example": values["example"]} if "diagram" in values else {}),
             "commit": s["draft"].get("commit", ""), "what_changed": values["what_changed"], "lesson": values["lesson"],
             "key_results": values["key_results"], "key_results_source": values["key_results_source"],
             "hotspots": values["pins"],
