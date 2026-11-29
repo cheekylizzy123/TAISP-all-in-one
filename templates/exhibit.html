@@ -25,6 +25,13 @@
 
   /* Header */
   header { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 14px; }
+  .titlerow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .ghbtn { font-family: var(--mono); font-size: 12px; font-weight: 600; padding: 7px 12px; border-radius: 99px; background: var(--ink); color: #fff; text-decoration: none; border: 0; cursor: pointer; }
+  .ghbtn.alt { background: var(--soft); color: var(--ink); }
+  .ghbtn:hover { opacity: .9; }
+  .buildpanel { margin-top: 10px; background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 10px; padding: 12px 16px; max-width: 620px; }
+  .buildpanel ol { margin: 6px 0 0; padding-left: 20px; line-height: 1.9; }
+  .buildpanel li span { color: var(--muted); font-size: 13px; }
   h1 { font-family: var(--head); font-weight: 800; font-size: 40px; margin: 2px 0 0; line-height: 1.05; color: var(--ink); }
   .meta { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
   .chip { font-family: var(--mono); font-size: 12px; padding: 4px 10px; border-radius: 99px; background: var(--soft); color: var(--ink); text-decoration: none; }
@@ -205,8 +212,11 @@
   <header>
     <div>
       <div class="label" id="room"></div>
-      <h1 id="title"></h1>
+      <div class="titlerow"><h1 id="title"></h1>
+        <a class="ghbtn" id="ghBtn" target="_blank" rel="noopener" hidden>GitHub repo ↗</a>
+        <button class="ghbtn alt" id="buildBtn" aria-expanded="false">Build on this</button></div>
       <div class="meta" id="meta"></div>
+      <div class="buildpanel" id="buildPanel" hidden></div>
     </div>
     <div class="modes" role="group" aria-label="Mode">
       <button data-mode="user"><b>User mode</b><span>What it does</span></button>
@@ -295,7 +305,6 @@ function renderHeader() {
     const href = EX.built_on.slug ? `?e=${encodeURIComponent(EX.built_on.slug)}&from=${encodeURIComponent(EX.slug)}` : safeUrl(EX.built_on.url);
     chips += href ? `<a class="chip" href="${esc(href)}" data-nav>Built on ${esc(EX.built_on.title)}</a>` : `<span class="chip">Built on ${esc(EX.built_on.title)}</span>`;
   }
-  if (safeUrl(EX.repo)) chips += `<a class="chip" href="${esc(safeUrl(EX.repo))}" target="_blank" rel="noopener">Repo ↗</a>`;
   $("meta").innerHTML = chips;
 }
 
@@ -303,6 +312,32 @@ function renderHeader() {
 // another project) on the left, and projects built on it branching off below. Versions switch in place;
 // other projects open their exhibit (with &from= so they can offer "← Back").
 function projectHref(slug) { return `?e=${encodeURIComponent(slug)}&from=${encodeURIComponent(EX.slug)}`; }
+
+// GitHub: the current version's repo (a version may point at its own repo), else the exhibit's.
+function repoUrl() {
+  const u = safeUrl(V().repo || EX.repo).replace(/\/+$/, "");
+  return /^https:\/\/github\.com\/[^/]+\/[^/]+$/.test(u) ? u : "";
+}
+
+function renderRepoButton() {
+  const u = repoUrl(), b = $("ghBtn");
+  b.hidden = !u;
+  if (u) b.href = u;
+  if (!$("buildPanel").hidden) toggleBuild(true);  // keep the panel's fork link on the current version
+}
+
+// "Build on this": 1. fork on GitHub, 2. submit it here (built_on prefilled through ?fork=).
+function toggleBuild(open) {
+  const panel = $("buildPanel"), show = open ?? panel.hidden, u = repoUrl();
+  panel.hidden = !show;
+  $("buildBtn").setAttribute("aria-expanded", String(show));
+  if (!show) return;
+  panel.innerHTML = `<span class="label">Build on this</span><ol>
+    <li>${u ? `<a href="${esc(u)}/fork" target="_blank" rel="noopener">Fork it on GitHub ↗</a> <span>copies the code to your GitHub account</span>`
+            : `<span>This project has no GitHub repo linked, so start from the walkthrough and code shown here.</span>`}</li>
+    <li><a href="?page=submit&fork=${encodeURIComponent(EX.slug)}" data-nav>When it works, submit it here →</a>
+      <span>it'll be linked as built on ${esc(EX.title)}</span></li></ol>`;
+}
 
 function renderMap() {
   const el = $("projectMap"), parent = EX.built_on && EX.built_on.title ? EX.built_on : null;
@@ -468,11 +503,12 @@ function renderUserBottom() {
   const people = (EX.builders || []).map((b) =>
     `<li><b>${esc(b.name)}</b>${b.show && b.contact ? `<br><span class="contact">${esc(b.contact)}</span>` : ""}</li>`).join("");
   const slides = safeUrl(v.slides);
+  setTimeout(() => { if ($("ctaBuild")) $("ctaBuild").onclick = () => { toggleBuild(true); $("buildBtn").scrollIntoView({ behavior: "smooth", block: "center" }); }; });
   $("userBottom").innerHTML = `
     <div class="card"><span class="label">Builders</span><ul class="people">${people || "<li class='empty-note'>Not listed</li>"}</ul></div>
     <div class="card cta"><span class="label">Like it?</span><h3>Build on this</h3>
-      <p>Start your own version from this project. It'll show up under "Built on by".</p>
-      <a class="btn primary" href="?page=submit&fork=${encodeURIComponent(EX.slug)}" data-nav>Build on this →</a></div>
+      <p>Fork the code, make it your own, then submit it. Both projects' maps will link to each other.</p>
+      <button class="btn primary" id="ctaBuild">Build on this →</button></div>
     ${slides ? `<div class="card cta"><span class="label">Pitch deck</span><h3>Slides</h3><p>The slides from this version's demo.</p>
       <a class="btn ghost" href="${esc(slides)}" target="_blank" rel="noopener">Open slides ↗</a></div>` : ""}`;
 }
@@ -660,7 +696,7 @@ function renderPlacard() {
 
 
 function render() {
-  renderMap(); renderMode(); renderPlacard();
+  renderRepoButton(); renderMap(); renderMode(); renderPlacard();
   $("discussion").hidden = state.mode !== "builder";
   if (state.mode === "user") { renderUserShot(); renderStep(); renderExample(); renderUserBottom(); }
   else renderBuilder();
@@ -686,6 +722,7 @@ document.addEventListener("click", (e) => {
   if (a) { e.preventDefault(); navTop(a.getAttribute("href")); }
 });
 
+$("buildBtn").onclick = () => toggleBuild();
 renderHeader(); render();
 </script>
 </body>

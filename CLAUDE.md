@@ -10,7 +10,7 @@ Deadline: product done by **Mon 30 Nov 12:30**, then a 5-min live demo.
 |---|---|---|
 | **Home** | `/` | Top bar (app name; invite bell, "Account" + placeholder avatar). Left: **Opportunity feed** (rust): cards with type, posted time, title, one-line details, "Closes <date>", "<n> open invites", optional "Open in Telegram ↗", amber **Find teammates →**; sorted by closing date, closed ones hidden. Right: **Your activity** (unseen interest in your invites → inbox; comments on your exhibits in the last 7 days → Your submissions; unanswered WHYs → that exhibit; 0 = greyed out), then the doors **Open Invites** (amber) → Find teammates, **Hackathon Submissions** (teal) → `?page=hall`, **Open Projects** (teal) → `?page=open`. Columns stack on narrow screens. |
 | **Gallery** (Hackathon Submissions, "the Hall") | `?page=hall` | **Search** (title, problem, how it works, stack, builders, hackathon name; case-insensitive, applies on Enter/blur) and two chip rows: **Year** and **Track** (multi-select within a row = any of; rows combine with AND); **Clear** resets. One card grid (newest year first), no room tabs; each card shows the hackathon name + year, award, type, versions, tracks, stack. Top right: **Submit your build**, **Your submissions** under it. |
-| **Exhibit** | `?e=<slug>[&from=<slug>]` | "← Back to the Hall" and, when you came from another exhibit (`&from=`) or this one was built on another, **← Back to <title>**. Placard on top, then **User mode** / **Builder mode**, then the **Project map**, then the discussion (Builder mode). Owners also see **Edit this exhibit**. |
+| **Exhibit** | `?e=<slug>[&from=<slug>]` | **GitHub repo ↗** (current version's repo, new tab; hidden without a GitHub repo) and **Build on this** next to the title. "← Back to the Hall" and, when you came from another exhibit (`&from=`) or this one was built on another, **← Back to <title>**. Placard on top, then **User mode** / **Builder mode**, then the **Project map**, then the discussion (Builder mode). Owners also see **Edit this exhibit**. |
 | **Submit** | `?page=submit` | Project type (App / Hardware / Backend) → repo URL (optional for hardware) + video link + screenshot or photo (+ optional wiring diagram for hardware) + ownership tick → **repo agent** drafts the exhibit (log streams live) → **review** (pins, placard, builders) → **publish** → one **edit link per builder**. |
 | **Find teammates** | `?page=teammates[&hack=<slug>]` | Top bar with "← Home". Privacy notice, skill filter chips, **＋ Post an open invite**, invite cards (amber band: who + year, hackathon chip, Brings, Looking for, spots open / Team full, posted time, **I'm interested**). With `&hack=` (from a feed card): "Showing invites for <name> · Show all". No hackathon chip bar. |
 | **Invite inbox** | `?page=invite-inbox` | Poster only: per invite, interested people with name, **@telegram → t.me link**, message, time, NEW badges; Mark full / Reopen, Delete (two-step), private link. Opening it marks everything seen. `&inv=<id>&key=<secret>` (the private link) claims the invite in this browser. |
@@ -75,7 +75,7 @@ Teammate opens their edit link, or pastes it into **Your submissions → "Got an
 Any owner → Edit → **Team edit links** → **New edit link** for that builder → send the new link. The old one stops working. Replacing your own link keeps your browser signed in. For exhibits without links (made before this feature): `.venv/bin/python scripts/owner_link.py <slug> "Name"`.
 
 **8. Build on someone's project**
-Exhibit (User mode) → **Build on this**  → submit flow with a "You're building on X" notice → after publishing, the new exhibit says "Built on X" and both Project maps show the link.
+Exhibit → **Build on this** (next to the title, or the User-mode card) → panel: **1. Fork it on GitHub ↗** (the repo's `/fork` page, new tab; if there's no GitHub repo it says so) → **2. When it works, submit it here →** (submit flow with `?fork=<slug>`, "You're building on X") → after publishing, the new exhibit says "Built on X" and both Project maps show the link.
 
 ## Demo plan (5 min)
 Suggested order, each step maps to a workflow above:
@@ -172,7 +172,7 @@ Rules for the demo:
   "built_on_by": [{"title": "", "slug": "", "url": ""}],
   "comments": [{"who": "", "tag": "Question", "text": "", "time": "2026-11-29T10:00"}],
   "versions": [{
-    "id": "v1", "label": "v1 · Mini Hack", "video": "https://youtu.be/...", "slides": "",
+    "id": "v1", "label": "v1 · Mini Hack", "video": "https://youtu.be/...", "slides": "", "repo": "(optional: this version's own repo)",
     "screenshot": "data/screenshots/senior-memory-v1.png", "wiring": "data/screenshots/x-v1-wiring.png", "commit": "a1b2c3d",
     "what_changed": "", "lesson": "",
     "key_results": "91% answer accuracy on 200 student questions", "key_results_source": "results.md",
