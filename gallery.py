@@ -38,6 +38,7 @@ def _go_mine():
 def show():
     exhibits = list_exhibits()
 
+    st.button("← Home", on_click=st.query_params.clear, type="tertiary")
     n_mine = len(ownership.my_exhibits())
     left, right = st.columns([4, 1], vertical_alignment="center")
     left.title("Hall of Builds")

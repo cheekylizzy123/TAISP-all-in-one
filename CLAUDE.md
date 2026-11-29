@@ -8,9 +8,11 @@ Deadline: product done by **Mon 30 Nov 12:30**, then a 5-min live demo.
 
 | Page | URL | What you can do |
 |---|---|---|
-| **Gallery** (home) | `/` | Browse exhibits in **rooms** (tabs per hackathon, newest first). Cards show screenshot, title, award, version count, stack. Top right: **Submit your build**, with **Your submissions** (with count) under it. |
+| **Home** | `/` | New home page (see "Home and teammates" below). |
+| **Gallery** (Hackathon Submissions, "the Hall") | `?page=hall` | Browse exhibits in **rooms** (tabs per hackathon, newest first). Cards show screenshot, title, award, version count, stack. Top right: **Submit your build**, with **Your submissions** (with count) under it. |
 | **Exhibit** | `?e=<slug>` | Placard on top, then **User mode** / **Builder mode**, then the **version chain** (v1 → v2 → …, only when >1 version), "Built on by", discussion form. Owners also see **Edit this exhibit**. |
 | **Submit** | `?page=submit` | Project type (App / Hardware / Backend) → repo URL (optional for hardware) + video link + screenshot or photo (+ optional wiring diagram for hardware) + ownership tick → **repo agent** drafts the exhibit (log streams live) → **review** (pins, placard, builders) → **publish** → one **edit link per builder**. |
+| **Open Projects** | `?page=open` | "Coming soon" placeholder (HOME_SPEC step 4, only if time). |
 | **Your submissions** | `?page=mine` | Every exhibit this browser can edit: **View**, **Edit**, **🔗 Link** (your edit link). Paste an edit link from a teammate or another device to add one. |
 | **Edit** (owner only) | exhibit page → Edit | Same editor as the submit review, plus replace screenshot, pick which version to edit, and **Team edit links**. |
 
@@ -89,7 +91,7 @@ Rules for the demo:
 ## Stack and rules
 - Python (venv in `.venv`), Streamlit 1.67, `anthropic`, `requests`, `python-dotenv`, `streamlit-image-coordinates`, Pillow (`requirements.txt`).
 - **No database:** one JSON file per exhibit in `data/exhibits/<slug>.json`, screenshots in `data/screenshots/`.
-- `app.py` routes by query param: `?e=<slug>` exhibit, `?page=submit` submit flow, `?page=mine` your submissions, otherwise the gallery.
+- `app.py` routes by query param: `/` home, `?page=hall` gallery, `?page=open` Open Projects, `?page=teammates[&hack=<slug>]` Find teammates, `?page=invite-inbox`, `?e=<slug>` exhibit, `?page=submit`, `?page=mine`. "Back to the Hall" buttons go to `?page=hall`; the gallery has "← Home".
 - Files: `gallery.py`, `exhibit_page.py` (exhibit + discussion form + owner edit screen), `templates/exhibit.html` (the exhibit, all JS), `submit_page.py`, `editor.py` (shared editor: pins, placard, builders), `mine_page.py` + `ownership.py` (owner keys, cookie), `agent.py` + `github_repo.py` (repo agent), `exhibits.py` (load/save/render, comments, owner keys).
 - The exhibit view is ONE self-contained HTML/CSS/JS template rendered with `st.iframe`. Version chain, mode toggle, steps, pin clicks and code switching run in JS (no Streamlit rerun). Streamlit handles forms only.
 - **Page changes scroll to the top** (opening an exhibit, publishing, finishing an edit): `app.py` injects a scroll script when the route changes. Same-page reruns (posting a comment) keep their position.
@@ -162,6 +164,9 @@ Rules for the demo:
 - `key_results` (optional, ~25 words max, `null` when none) and `key_results_source` (repo file path, linked to the file at the version's commit, or a URL) are per version.
 
 ## Look
+**New pages (home, Find teammates, inbox, Open Projects) use the Mix 4 palette** (`ui.py`): page `#f7f4ee`, cards `#ffffff` with border `#e4dccb`, ink `#2b2419`, muted `#6b5f4e`; teal `#2b6777` top bar with white text. Colour = meaning, as a 6px top band: **rust `#b4532a`** = opportunity feed, **amber `#e3b23c`** = teammates/invites (dark text `#2b2419` on amber; amber text on white is `#946500`), **teal** = projects. Deadline chips `#f6e2c6` / `#7a3d10`. They're built with `st.html` (renders in the page: `<style>` and `<a href>` work, `<svg>` and `target` are stripped), so icons are stroke SVGs used as CSS masks (`ui.icon(name)`) and take the colour of their section. Links between these pages are plain `<a href>` (full reload; ownership comes back from the cookie).
+
+**Hall pages (gallery, exhibit, submit, your submissions) keep the original palette:**
 - Page `#f2f2f2`, cards `#ffffff`
 - Primary `#2b6777` (white text is fine on it)
 - Soft `#c8d8e4` for tags, borders and selected tabs

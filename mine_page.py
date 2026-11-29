@@ -20,7 +20,7 @@ def _edit(slug):
 
 
 def show():
-    st.button("← Back to the Hall", on_click=_go, type="tertiary")
+    st.button("← Back to the Hall", on_click=_go, kwargs={"page": "hall"}, type="tertiary")
     left, right = st.columns([4, 1], vertical_alignment="bottom")
     left.title("Your submissions")
     left.caption("Everything you've submitted from this browser, plus any exhibit you've added with an edit link.")

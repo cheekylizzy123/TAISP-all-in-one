@@ -38,7 +38,7 @@ def show():
     fork = st.query_params.get("fork")
     if fork:
         s["fork"] = fork
-    st.button("← Back to the Hall", on_click=_go, type="tertiary")
+    st.button("← Back to the Hall", on_click=_go, kwargs={"page": "hall"}, type="tertiary")
     st.title("Submit your build")
     _cost_counter()
     if s["stage"] == "review":

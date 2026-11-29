@@ -14,6 +14,7 @@ P = "ed"  # widget-key prefix for the edit screen
 
 def _back():
     st.query_params.clear()
+    st.query_params["page"] = "hall"
     st.session_state.pop("editing", None)
 
 

@@ -1,0 +1,98 @@
+"""Shared look for the new pages (home, Find teammates, inbox): Mix 4 palette, icons, top bar.
+
+st.html renders straight into the page (no iframe): <style> applies, <a href> links navigate the
+whole app, but <svg> and target= are stripped. So icons are stroke SVGs used as CSS masks: they take
+the colour of whatever section they sit in.
+"""
+from html import escape
+from urllib.parse import quote
+
+import streamlit as st
+
+# Mix 4 palette (see CLAUDE.md "Look")
+PAGE, CARD, BORDER, INK, MUTED = "#f7f4ee", "#ffffff", "#e4dccb", "#2b2419", "#6b5f4e"
+TEAL, RUST, AMBER, AMBER_TEXT = "#2b6777", "#b4532a", "#e3b23c", "#946500"
+CHIP_BG, CHIP_TEXT = "#f6e2c6", "#7a3d10"
+
+_SVG = {
+    "people": '<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 14.3A5 5 0 0 1 21 19"/>',
+    "bubble": '<path d="M4 5h16v11H9l-5 4z"/>',
+    "question": '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6"/><path d="M12 17h.01"/>',
+    "bell": '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/>',
+    "pulse": '<path d="M3 12h4l3-7 4 14 3-7h4"/>',
+    "flag": '<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>',
+    "box": '<path d="M3 7l9-4 9 4-9 4z"/><path d="M3 7v10l9 4 9-4V7"/><path d="M12 11v10"/>',
+    "code": '<path d="M8 8l-4 4 4 4"/><path d="M16 8l4 4-4 4"/><path d="M13.5 5l-3 14"/>',
+    "clock": '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    "arrow": '<path d="M5 12h14"/><path d="M13 6l6 6-6 6"/>',
+}
+
+
+def _mask(name):
+    svg = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" '
+           f'stroke-width="2" stroke-linecap="round" stroke-linejoin="round">{_SVG[name]}</svg>')
+    url = f'url("data:image/svg+xml,{quote(svg)}")'
+    return f".i-{name} {{ -webkit-mask: {url} center/contain no-repeat; mask: {url} center/contain no-repeat; }}"
+
+
+BASE_CSS = f"""
+<style>
+  .stApp {{ background: {PAGE} !important; }}
+  .hb, .hb * {{ box-sizing: border-box; }}
+  .hb {{ color: {INK}; font-family: "Inter", system-ui, sans-serif; }}
+  .hb a {{ color: inherit; text-decoration: none; }}
+  .ico {{ display: inline-block; width: 18px; height: 18px; background: currentColor; flex: none; vertical-align: -3px; }}
+  {''.join(_mask(n) for n in _SVG)}
+  /* top bar */
+  .hb-top {{ background: {TEAL}; color: #fff; border-radius: 12px; padding: 12px 18px; display: flex; align-items: center; gap: 14px; }}
+  .hb-top .name {{ font-family: "Bricolage Grotesque", system-ui, sans-serif; font-weight: 800; font-size: 22px; }}
+  .hb-top .back {{ font-size: 14px; opacity: .9; }}
+  .hb-top .back:hover {{ opacity: 1; text-decoration: underline; }}
+  .hb-top .right {{ margin-left: auto; display: flex; align-items: center; gap: 14px; }}
+  .hb-top .acct {{ font-size: 14px; opacity: .95; }}
+  .hb-top .avatar {{ width: 36px; height: 36px; border-radius: 50%; background: {TEAL}; border: 2px solid #fff; display: grid; place-items: center;
+                     font-family: "JetBrains Mono", monospace; font-size: 13px; font-weight: 600; }}
+  .hb-top .bell {{ position: relative; display: inline-flex; padding: 4px; color: #fff; }}
+  .hb-top .bell .ico {{ width: 22px; height: 22px; }}
+  .hb-top .bell .n {{ position: absolute; top: -4px; right: -6px; min-width: 18px; height: 18px; border-radius: 9px; background: {AMBER}; color: {INK};
+                      font-size: 11px; font-weight: 700; display: grid; place-items: center; padding: 0 4px; }}
+  /* cards and bands */
+  .hb-card {{ background: {CARD}; border: 1px solid {BORDER}; border-radius: 12px; overflow: hidden; }}
+  .band-rust {{ border-top: 6px solid {RUST}; }}
+  .band-amber {{ border-top: 6px solid {AMBER}; }}
+  .band-teal {{ border-top: 6px solid {TEAL}; }}
+  .hb h2, .hb h3 {{ font-family: "Bricolage Grotesque", system-ui, sans-serif; margin: 0; color: {INK}; }}
+  .chip {{ display: inline-block; font-family: "JetBrains Mono", monospace; font-size: 11px; padding: 3px 8px; border-radius: 99px; }}
+  .chip-deadline {{ background: {CHIP_BG}; color: {CHIP_TEXT}; }}
+  .chip-sample {{ background: #ece6da; color: {MUTED}; }}
+  .muted {{ color: {MUTED}; }}
+  .btn-amber {{ display: inline-block; background: {AMBER}; color: {INK} !important; font-weight: 600; font-size: 14px; padding: 8px 14px; border-radius: 8px; }}
+  .btn-amber:hover {{ filter: brightness(.96); }}
+</style>
+"""
+
+
+def icon(name):
+    return f'<span class="ico i-{name}" aria-hidden="true"></span>'
+
+
+def esc(text):
+    return escape(str(text or ""), quote=True)
+
+
+def page_style():
+    """Mix 4 page background + shared classes. Call once at the top of a new-style page."""
+    st.html(BASE_CSS)
+
+
+def top_bar(back=None, bell_count=0):
+    """App name (links home) · optional back link · Account + placeholder avatar + invite bell."""
+    back_html = f'<a class="back" href="{esc(back[1])}">← {esc(back[0])}</a>' if back else ""
+    badge = f'<span class="n">{bell_count}</span>' if bell_count else ""
+    st.html(f"""<div class="hb"><div class="hb-top">
+      <a class="name" href="./">TAISP All in One</a>{back_html}
+      <div class="right">
+        <a class="bell" href="?page=invite-inbox" title="People interested in your invites">{icon("bell")}{badge}</a>
+        <span class="acct">Account</span>
+        <span class="avatar" title="Placeholder avatar">TS</span>
+      </div></div></div>""")
