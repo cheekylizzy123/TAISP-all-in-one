@@ -46,6 +46,7 @@ def show():
         kind = c1.selectbox("Type", opportunities.KINDS, index=None)
         difficulty = c2.selectbox("Difficulty", opportunities.DIFFICULTIES, index=None)
         title = st.text_input("Title", max_chars=80)
+        picked = st.pills("Tracks (optional)", opportunities.TRACKS, selection_mode="multi", default=None)
         details = st.text_input("One-line details", max_chars=160)
         c1, c2 = st.columns(2)
         closes = c1.date_input("Closes", value=None)
@@ -60,7 +61,7 @@ def show():
                                                  ("The " + " and ".join(bad) + " should start with https://.") if bad else ""])))
                 return
             o = {"slug": _slug(title), "kind": kind, "difficulty": difficulty, "title": title.strip(), "details": details.strip(),
-                 "closes": closes.isoformat(), "posted": datetime.now().isoformat(timespec="minutes"), "url": url.strip(),
+                 "tracks": list(picked or []), "closes": closes.isoformat(), "posted": datetime.now().isoformat(timespec="minutes"), "url": url.strip(),
                  "source": "manual", "telegram_post_url": tg.strip()}
             opportunities.OPP_DIR.mkdir(parents=True, exist_ok=True)
             (opportunities.OPP_DIR / f"{o['slug']}.json").write_text(json.dumps(o, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")

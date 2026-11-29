@@ -1,6 +1,6 @@
 """One-off migration to the v2 data shapes. Safe to run again (it only rewrites what's still old).
 
-- exhibits: comment tags Pro / Con / Idea -> Feedback (only Feedback and Question remain)
+- exhibits: comment tags Pro / Con / Idea -> Feedback (only Feedback and Question remain); track "Hardware" -> "Hardware/IoT"
 - opportunities: kind -> External unless "TAISP Event"; difficulty backfilled (Experienced) when missing
 - invites: have/need -> skill tag lists, major -> CS/DSAI/AISC, year -> Y1-Y4
 
@@ -13,7 +13,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import invites  # noqa: E402
 import opportunities  # noqa: E402
-from exhibits import EXHIBITS_DIR, comment_tag  # noqa: E402
+from exhibits import EXHIBITS_DIR, comment_tag, norm_tracks  # noqa: E402
 
 
 def _write(path, data):
@@ -33,13 +33,16 @@ changed = 0
 for path in sorted(EXHIBITS_DIR.glob("*.json")):
     ex = json.loads(path.read_text(encoding="utf-8"))
     n = _tags(ex.get("comments"))
+    if "tracks" in ex and norm_tracks(ex["tracks"]) != ex["tracks"]:
+        ex["tracks"] = norm_tracks(ex["tracks"])
+        n += 1
     for v in ex.get("versions", []):
         for h in v.get("hotspots", []):
             n += _tags(h.get("comments"))
     if n:
         _write(path, ex)
         changed += 1
-        print(f"{path.name}: {n} comment tag(s) -> Feedback")
+        print(f"{path.name}: {n} change(s) (comment tags / tracks)")
 
 for path in sorted(opportunities.OPP_DIR.glob("*.json")):
     o = json.loads(path.read_text(encoding="utf-8"))

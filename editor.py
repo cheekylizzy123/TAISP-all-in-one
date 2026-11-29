@@ -11,7 +11,7 @@ import secrets
 
 import streamlit as st
 
-from exhibits import ROOT, TRACKS
+from exhibits import ROOT, TRACKS, norm_tracks
 from pin_editor import pin_editor
 
 NEW_ROOM = "New room..."
@@ -116,7 +116,7 @@ def state_from_draft(draft, image, video, kind="app", wiring=None):
             "lesson": "", "what_changed": "", "video": video, "image": image, "pins": pins,
             "key_results": draft.get("key_results") or "", "key_results_source": draft.get("key_results_source") or "",
             "type": kind, "wiring": wiring, "parts": _parts_text(draft.get("parts")),
-            "year": None, "tracks": [t for t in draft.get("tracks", []) if t in TRACKS],
+            "year": None, "tracks": norm_tracks(draft.get("tracks", [])),
             "nodes": _nodes_text(draft.get("diagram")), "edges": _edges_text(draft.get("diagram")),
             "ex_in": (draft.get("example") or {}).get("input", ""), "ex_out": (draft.get("example") or {}).get("output", ""),
             "sel": pins[0]["pid"] if pins else None, "round": 0, "builders": [_builder()]}
@@ -139,7 +139,7 @@ def state_from_exhibit(ex, version_id):
             "pins": pins, "sel": pins[0]["pid"] if pins else None, "round": 0, "version_id": version_id,
             "key_results": v.get("key_results") or "", "key_results_source": v.get("key_results_source") or "",
             "type": ex.get("type") or "app", "parts": _parts_text(p.get("parts")),
-            "year": ex.get("year"), "tracks": [t for t in ex.get("tracks", []) if t in TRACKS],
+            "year": ex.get("year"), "tracks": norm_tracks(ex.get("tracks", [])),
             "nodes": _nodes_text(v.get("diagram")), "edges": _edges_text(v.get("diagram")),
             "ex_in": (v.get("example") or {}).get("input", ""), "ex_out": (v.get("example") or {}).get("output", ""),
             "builders": [_builder(b) for b in ex.get("builders", [])] or [_builder()]}

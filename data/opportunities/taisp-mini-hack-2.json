@@ -2,6 +2,10 @@
   "slug": "taisp-mini-hack-2",
   "kind": "TAISP Event",
   "difficulty": "Beginner-friendly",
+  "tracks": [
+    "AI/ML",
+    "Education"
+  ],
   "title": "TAISP Mini Hack 2",
   "details": "24 hours in the TAISP lounge to build any AI idea. Teams of 2–4, seniors on call through the night, supper provided.",
   "closes": "2026-12-04",

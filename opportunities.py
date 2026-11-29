@@ -1,13 +1,14 @@
 """Opportunity feed: one JSON file per opportunity in data/opportunities/<slug>.json.
 
-{slug, kind: "External"|"TAISP Event", difficulty: "Beginner-friendly"|"Experienced"|"Advanced", title, details,
+{slug, kind: "External"|"TAISP Event", difficulty: "Beginner-friendly"|"Experienced"|"Advanced", tracks: [optional,
+ exhibits.TRACKS tags], title, details,
  closes: "YYYY-MM-DD", url, posted (ISO), source: "manual"|"telegram", telegram_post_url}
 """
 import json
 from datetime import date, datetime
 from urllib.parse import quote
 
-from exhibits import ROOT
+from exhibits import ROOT, TRACKS, norm_tracks  # noqa: F401  (TRACKS: same tag list as exhibits)
 
 OPP_DIR = ROOT / "data" / "opportunities"
 KINDS = ["External", "TAISP Event"]
@@ -44,6 +45,11 @@ def difficulty_badge(o):
     src = "data:image/svg+xml;utf8," + quote(_bars_svg(filled, colour))
     return (f'<span class="diff" style="background:{tint};border-color:{colour}">'
             f'<img src="{src}" alt="" width="16" height="14">{d}</span>')
+
+
+def tracks(o):
+    """The opportunity's track tags (optional; same list as exhibits)."""
+    return norm_tracks(o.get("tracks"))
 
 
 def _closes(o):

@@ -20,7 +20,7 @@ from datetime import datetime
 
 from dotenv import load_dotenv
 
-from exhibits import ROOT, TRACKS
+from exhibits import ROOT, TRACKS, norm_tracks
 from github_repo import GitHubRepo, RepoError, parse_repo_url
 
 load_dotenv(ROOT / ".env")
@@ -102,7 +102,7 @@ Then return the exhibit as JSON:
 - how: 2-3 sentences, plain English, how it works from a user's point of view.
 - stack: languages, frameworks and APIs actually used.
 - unfinished: 1-3 honest gaps or TODOs you noticed (from the README, TODO comments, or missing pieces).
-- tracks: 1-3 that fit, chosen only from: AI/ML, Cybersecurity, Hardware, Web/App, Data, Education.
+- tracks: 1-3 that fit, chosen only from: AI/ML, Data, Cybersecurity, Hardware/IoT, Web/App, Education, Sustainability, Health.
 - hotspots: 3 or 4 key parts of the app, in the order a user meets them. For each:
   - label: 2-4 words naming the part as a user sees it on screen.
   - user_text: 1-2 sentences for a non-programmer: what this part does for the user.
@@ -370,7 +370,7 @@ def _finish_draft(raw, repo):
     source = (raw.get("key_results_source") or "").strip() or None
     return {"title": raw["title"], "problem": raw["problem"], "how": raw["how"], "stack": raw["stack"],
             "unfinished": raw["unfinished"], "hotspots": hotspots,
-            "tracks": [t for t in raw.get("tracks", []) if t in TRACKS][:3],
+            "tracks": norm_tracks(raw.get("tracks", []))[:3],
             "key_results": key_results, "key_results_source": source if key_results else None, "commit": repo.commit, "repo": f"https://github.com/{repo.slug}"}
 
 
@@ -536,7 +536,7 @@ def _finish_hw_draft(parts, raw=None, repo=None):
     return {
         "title": raw.get("title", ""), "problem": raw.get("problem", ""), "how": raw.get("how", ""),
         "stack": raw.get("stack", []), "unfinished": raw.get("unfinished", []),
-        "tracks": ["Hardware"] + [t for t in raw.get("tracks", []) if t in TRACKS and t != "Hardware"][:2],
+        "tracks": ["Hardware/IoT"] + [t for t in norm_tracks(raw.get("tracks", [])) if t != "Hardware/IoT"][:2],
         "parts": raw.get("parts_list") or [{"part": pt["name"] or pt["label"], "model": pt.get("model", ""), "qty": 1} for pt in parts],
         "key_results": key_results, "key_results_source": ((raw.get("key_results_source") or "").strip() or None) if key_results else None,
         "hotspots": pins, "commit": repo.commit if repo else "", "repo": f"https://github.com/{repo.slug}" if repo else "",
@@ -632,7 +632,7 @@ def _finish_backend(draft, raw):
 README_SYSTEM = """You are the Hall of Builds agent. The project's repo can't be read, so all you have is its README.
 Draft an exhibit for younger students using ONLY what the README says (never invent features or numbers):
 - title, problem (1-2 sentences), how (2-3 sentences, user's point of view), stack, unfinished (1-3 gaps, from the
-  README if it lists any, else empty), tracks (1-3 from: AI/ML, Cybersecurity, Hardware, Web/App, Data, Education).
+  README if it lists any, else empty), tracks (1-3 from: AI/ML, Data, Cybersecurity, Hardware/IoT, Web/App, Education, Sustainability, Health).
 - key_results: only results the README explicitly states, with the metric and what it was measured on; "" if none.
   key_results_source: "README.md" if key_results is set, else "".
 - hotspots: 3 or 4 parts of the project a user meets, in order: label (2-4 words) and user_text (1-2 sentences).
@@ -679,7 +679,7 @@ def _readme_draft(readme, image_bytes, kind, run_id, usage):
     raw = _final_json(response)
     key_results = (raw.get("key_results") or "").strip() or None
     draft = {"title": raw["title"], "problem": raw["problem"], "how": raw["how"], "stack": raw["stack"],
-             "unfinished": raw["unfinished"], "tracks": [t for t in raw.get("tracks", []) if t in TRACKS][:3],
+             "unfinished": raw["unfinished"], "tracks": norm_tracks(raw.get("tracks", []))[:3],
              "key_results": key_results, "key_results_source": "README.md" if key_results else None,
              "commit": "", "repo": "", "hotspots": []}
     for i, h in enumerate(raw.get("hotspots", [])[:4], 1):
@@ -694,7 +694,7 @@ def _readme_draft(readme, image_bytes, kind, run_id, usage):
         parts = identify_parts(image_bytes, run_id=run_id)
         draft["hotspots"] = _finish_hw_draft(parts)["hotspots"]
         draft["parts"] = [{"part": pt["name"] or pt["label"], "model": pt.get("model", ""), "qty": 1} for pt in parts]
-        draft["tracks"] = ["Hardware"] + [t for t in draft["tracks"] if t != "Hardware"][:2]
+        draft["tracks"] = ["Hardware/IoT"] + [t for t in norm_tracks(draft["tracks"]) if t != "Hardware/IoT"][:2]
     elif image_bytes and draft["hotspots"] and kind != "backend":
         yield {"type": "step", "text": "Looking at your screenshot to place the pins..."}
         try:

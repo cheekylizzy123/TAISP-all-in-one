@@ -2,6 +2,10 @@
   "slug": "sustainable-cities-datathon",
   "kind": "External",
   "difficulty": "Advanced",
+  "tracks": [
+    "Data",
+    "Sustainability"
+  ],
   "title": "Sustainable Cities Datathon",
   "details": "Forecast energy and transport demand for a mid-sized city from open datasets. Judged on model quality and a 5-minute data story.",
   "closes": "2027-01-09",

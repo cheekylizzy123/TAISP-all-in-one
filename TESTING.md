@@ -13,7 +13,8 @@ Run the app (`.venv/bin/streamlit run app.py`; restart it after pulling new code
 - [ ] Cards are sorted by closing date; closed ones are hidden.
 - [ ] Each card: date block (CLOSES / day / MON), type (External or TAISP Event), difficulty badge (1/2/3 bars: Beginner-friendly green, Experienced orange, Advanced maroon), posted time, title, details, "<n> open invites", "Find teammates →" (filtered to that opportunity).
 - [ ] "Open in Telegram ↗" appears only when the opportunity has a post link.
-- [ ] **Admin:** with `ADMIN_KEY` set in `.env`, `?page=admin` asks for the key, then "Add to feed" needs type, difficulty, title, details and closing date; the new card appears on Home. Without `ADMIN_KEY` the page says it's off.
+- [ ] Track chips (e.g. AI/ML, Education) sit right beside each title and wrap under it on a narrow window; an opportunity with no tracks shows none.
+- [ ] **Admin:** with `ADMIN_KEY` set in `.env`, `?page=admin` asks for the key, then "Add to feed" needs type, difficulty, title, details and closing date (tracks optional); the new card appears on Home. Without `ADMIN_KEY` the page says it's off.
 
 ## 3. Hackathon Wins (gallery)
 - [ ] `?page=hall` shows one card grid (no room tabs); each card shows the hackathon name + year.

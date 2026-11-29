@@ -14,15 +14,22 @@ EXHIBITS_DIR = ROOT / "data" / "exhibits"
 TEMPLATE = ROOT / "templates" / "exhibit.html"
 
 
+def _read(path):
+    ex = json.loads(path.read_text(encoding="utf-8"))
+    if "tracks" in ex:
+        ex["tracks"] = norm_tracks(ex["tracks"])
+    return ex
+
+
 def list_exhibits():
-    return [json.loads(p.read_text(encoding="utf-8")) for p in sorted(EXHIBITS_DIR.glob("*.json"))]
+    return [_read(p) for p in sorted(EXHIBITS_DIR.glob("*.json"))]
 
 
 def load_exhibit(slug):
     path = EXHIBITS_DIR / f"{slug}.json"
     if not path.exists():
         return None
-    return json.loads(path.read_text(encoding="utf-8"))
+    return _read(path)
 
 
 def save_exhibit(ex):
@@ -40,7 +47,19 @@ OLD_TAGS = {"Pro": "Feedback", "Con": "Feedback", "Idea": "Feedback"}  # migrate
 def comment_tag(tag):
     """Feedback or Question (older comments may still say Pro / Con / Idea)."""
     return tag if tag in TAGS else OLD_TAGS.get(tag, "Feedback")
-TRACKS = ["AI/ML", "Cybersecurity", "Hardware", "Web/App", "Data", "Education"]
+# One tag list for exhibits AND opportunities (gallery filter, editor, agent, feed chips).
+TRACKS = ["AI/ML", "Data", "Cybersecurity", "Hardware/IoT", "Web/App", "Education", "Sustainability", "Health"]
+TRACK_ALIASES = {"Hardware": "Hardware/IoT"}  # older files
+
+
+def norm_tracks(tracks):
+    """Known tags only, old names mapped, no duplicates, in the order given."""
+    out = []
+    for t in tracks or []:
+        t = TRACK_ALIASES.get(t, t)
+        if t in TRACKS and t not in out:
+            out.append(t)
+    return out
 
 
 def exhibit_year(ex):

@@ -83,7 +83,7 @@ def _feed_html(opps):
             <div class="opp-top"><span class="kind">{esc(opportunities.kind(o))}</span>
               {opportunities.difficulty_badge(o)}
               <span class="muted when">posted {esc(opportunities.ago(o.get("posted")))}</span></div>
-            <h3>{esc(o.get("title"))}</h3>
+            <div class="trow"><h3>{esc(o.get("title"))}</h3>{"".join(f'<span class="trk">{esc(x)}</span>' for x in opportunities.tracks(o))}</div>
             <p class="details">{esc(o.get("details"))}</p>
             <div class="opp-foot">
               <span class="invites">{icon("people")} {n} open invite{"s" if n != 1 else ""}</span>
@@ -125,7 +125,11 @@ CSS = f"""<style>
   .hb .body {{ flex: 1; min-width: 0; }}
   .hb .opp-top {{ display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-size: 12px; }}
   .hb .kind {{ font-family: "JetBrains Mono", monospace; font-weight: 600; letter-spacing: .06em; color: {ui.MAROON}; text-transform: uppercase; }}
-  .hb .opp h3 {{ font-size: 18px; margin: 6px 0 2px; }}
+  .hb .opp h3 {{ font-size: 18px; margin: 0; }}
+  .hb .trow {{ display: flex; align-items: center; gap: 4px 6px; flex-wrap: wrap; margin: 6px 0 2px; }}
+  .hb .trow h3 {{ margin-right: 4px; }}
+  .hb .trk {{ font-family: "JetBrains Mono", monospace; font-size: 11px; font-weight: 600; color: {ui.INK}; background: {ui.LAVENDER};
+              border: 1px solid {ui.INK}; border-radius: 99px; padding: 1px 8px; white-space: nowrap; }}
   .hb .details {{ margin: 0 0 10px; color: {ui.MUTED}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }}
   .hb .opp-foot {{ display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }}
   .hb .invites {{ color: {ui.PEACH_TEXT}; font-size: 13px; font-weight: 700; display: inline-flex; gap: 6px; align-items: center; }}
