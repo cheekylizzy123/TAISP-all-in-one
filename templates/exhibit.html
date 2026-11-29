@@ -462,7 +462,9 @@ function renderPlacard() {
     <div><span class="label">Tech stack</span><div class="tags">${(p.stack || []).map((s) => `<span>${esc(s)}</span>`).join("")}</div></div>
     <div class="pointer"><span class="label">Learning pointer · ${esc(v.label || v.id || "")}</span><p>${esc(v.lesson) || "<span class='empty-note'>Not written yet.</span>"}</p></div>
     <div><span class="label">Unfinished business</span><ul>${unfinished || "<li class='empty-note'>None listed</li>"}</ul></div>
-    <div><span class="label">Demo video</span><p>${video ? `<a href="${esc(video)}" target="_blank" rel="noopener">Watch the demo ↗</a>` : "<span class='empty-note'>No video for this version yet.</span>"}</p></div>`;
+    ${video ? `<div><span class="label">Demo video</span><p><a href="${esc(video)}" target="_blank" rel="noopener">Watch the demo ↗</a></p></div>`
+      : INIT.owner ? `<div><span class="label">Demo video</span><p><a data-nav href="?e=${encodeURIComponent(EX.slug)}&edit=1">＋ Add a demo video</a>
+          <br><span class="empty-note">Only you see this. It opens the editor; paste the link under "Demo video link".</span></p></div>` : ""}`;
 }
 
 function renderBuiltOnBy() {

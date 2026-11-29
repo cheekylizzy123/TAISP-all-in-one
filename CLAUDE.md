@@ -17,7 +17,7 @@ Deadline: product done by **Mon 30 Nov 12:30**, then a 5-min live demo.
 **Exhibit page in detail**
 - **User mode = "what it does":** screenshot with the current pin spotlighted, next to a walkthrough step card ("Step 2 of 4", title, plain-English text, Back/Next, arrow keys). Below: builders (contact only if they opted in), **Build on this**, slides link if any.
 - **Builder mode = "how it's built":** screenshot with numbered pins + comment counts, pin list, and a code panel for the selected pin: file, **View on GitHub ↗** (the file at that version's commit, scrolled to the lines), "AI EXPLANATION", code with real line numbers, highlighted lines, and **senior notes** between lines ("SENIOR NOTE · name · title"). Owners also see **＋ Add a senior note** under the code. Below: the discussion thread for that pin, plus a General tab.
-- **Placard** (top of the page, both modes): problem, how it works (followed by the version's **key results** in brackets, e.g. "(Key results: 91% accuracy on 200 questions. source)", only if set), tech stack, the version's **learning pointer**, unfinished business, and the **demo video as a link**.
+- **Placard** (top of the page, both modes): problem, how it works (followed by the version's **key results** in brackets, e.g. "(Key results: 91% accuracy on 200 questions. source)", only if set), tech stack, the version's **learning pointer**, unfinished business, and the **demo video as a link**. The video is optional everywhere: with no video, visitors see no video cell at all, and owners see an **＋ Add a demo video** hint that opens the editor (`?e=<slug>&edit=1`, owners only).
 - **Version chain** (bottom of the page): versions drawn as a linked list, `[v1 · Mini Hack] → [v2 · Sem 2] → [v3 · …]`, current one highlighted. Clicking a node swaps screenshot, pins, code, learning pointer and video link, and scrolls back up to the screenshot. One-version exhibits show no chain. (`what_changed` is still stored per version but no longer shown or edited.)
 - **Discussion:** a thread per pin + one general thread. Comments have author, tag (Pro / Con / Question / Idea), text, time. Posting reopens the exhibit in Builder mode on that thread. Seeds carry placeholder mock discussion.
 - **Built on by:** links to exhibits that were submitted via this one's **Build on this**; the child shows a "Built on X" chip.
@@ -95,6 +95,7 @@ Rules for the demo:
 - Streamlit's iframe sandbox blocks `target="_top"` links. Internal links in the template use `data-nav` and navigate through a function created in the parent page (`navTop`). The same trick writes the owner-keys cookie (`ownership.sync()`).
 - **Naming:** the UI says **pins** everywhere. The JSON key is still `hotspots`.
 - Pin `x`/`y` are **percentages** of the screenshot's size.
+- **Media rules:** a screenshot (app) or photo (hardware) is required; the demo video and the wiring diagram are optional, and nothing breaks without them.
 - **Forms have no default inputs:** no placeholders, no preselected options. Fields only start filled with the agent's draft or the exhibit's saved content.
 - **Never execute code from submitted repos.** Only read text via the GitHub API.
 - Keep it simple and demo-safe. Prefer working over clever. Commit after each working block.

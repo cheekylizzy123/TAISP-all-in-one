@@ -26,6 +26,10 @@ def show(slug):
     if ex is None:
         st.error(f"No exhibit called '{slug}'.")
         return
+    if st.query_params.get("edit") == "1":  # e.g. the owner-only "Add a demo video" hint
+        st.query_params.pop("edit", None)
+        if owner_key:
+            _start_edit(slug)
     editing = owner_key and st.session_state.get("editing") == slug
     if owner_key and not editing:
         b.button("✏️ Edit this exhibit", on_click=_start_edit, args=(slug,), width="stretch")
