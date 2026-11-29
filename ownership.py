@@ -35,9 +35,17 @@ def keys():
     return st.session_state.owner_keys
 
 
+def base_url():
+    return str(getattr(st.context, "url", "") or "").split("?")[0] or "http://localhost:8501/"
+
+
 def edit_link(slug, key):
-    base = str(getattr(st.context, "url", "") or "").split("?")[0] or "http://localhost:8501/"
-    return f"{base}?e={quote(slug)}&key={quote(key)}"
+    return f"{base_url()}?e={quote(slug)}&key={quote(key)}"
+
+
+def invite_link(inv_id, key):
+    """Private link that opens (and claims) the inbox for one invite on any device."""
+    return f"{base_url()}?page=invite-inbox&inv={quote(inv_id)}&key={quote(key)}"
 
 
 def who_am_i(ex):

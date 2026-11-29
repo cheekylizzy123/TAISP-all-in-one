@@ -2,6 +2,8 @@
 import streamlit as st
 
 import editor
+import invites
+import opportunities
 import ownership
 from exhibits import ROOT, latest_version
 
@@ -34,6 +36,18 @@ def show():
         for i, ex in enumerate(mine):
             with cols[i % 3]:
                 _card(ex)
+
+    my_invites = [inv for iid, key in ownership.poster_keys().items() if (inv := invites.for_poster(iid, key))]
+    if my_invites:
+        st.subheader("Your invites", anchor=False)
+        names = {o["slug"]: o["title"] for o in opportunities.list_all()} | {"other": "Other"}
+        for inv in my_invites:
+            new = sum(1 for p in inv.get("interested", []) if not p.get("seen"))
+            c1, c2 = st.columns([4, 1], vertical_alignment="center")
+            c1.markdown(f"**{names.get(inv['hack_slug'], inv['hack_slug'])}** · looking for {inv['need']}"
+                        + (" · Team full" if inv.get("full") else "") + f" · {len(inv.get('interested', []))} interested"
+                        + (f" (**{new} new**)" if new else ""))
+            c2.button("Open inbox", key=f"mi-{inv['id']}", on_click=_go, kwargs={"page": "invite-inbox"}, width="stretch")
 
     with st.expander("Got an edit link from a teammate, or submitted on another device? Paste it here", expanded=not mine):
         link = st.text_input("Edit link", key="claim_link")

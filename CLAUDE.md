@@ -12,6 +12,8 @@ Deadline: product done by **Mon 30 Nov 12:30**, then a 5-min live demo.
 | **Gallery** (Hackathon Submissions, "the Hall") | `?page=hall` | Browse exhibits in **rooms** (tabs per hackathon, newest first). Cards show screenshot, title, award, version count, stack. Top right: **Submit your build**, with **Your submissions** (with count) under it. |
 | **Exhibit** | `?e=<slug>` | Placard on top, then **User mode** / **Builder mode**, then the **version chain** (v1 → v2 → …, only when >1 version), "Built on by", discussion form. Owners also see **Edit this exhibit**. |
 | **Submit** | `?page=submit` | Project type (App / Hardware / Backend) → repo URL (optional for hardware) + video link + screenshot or photo (+ optional wiring diagram for hardware) + ownership tick → **repo agent** drafts the exhibit (log streams live) → **review** (pins, placard, builders) → **publish** → one **edit link per builder**. |
+| **Find teammates** | `?page=teammates[&hack=<slug>]` | Top bar with "← Home". Privacy notice, skill filter chips, **＋ Post an open invite**, invite cards (amber band: who + year, hackathon chip, Brings, Looking for, spots open / Team full, posted time, **I'm interested**). With `&hack=` (from a feed card): "Showing invites for <name> · Show all". No hackathon chip bar. |
+| **Invite inbox** | `?page=invite-inbox` | Poster only: per invite, interested people with name, **@telegram → t.me link**, message, time, NEW badges; Mark full / Reopen, Delete (two-step), private link. Opening it marks everything seen. `&inv=<id>&key=<secret>` (the private link) claims the invite in this browser. |
 | **Open Projects** | `?page=open` | "Coming soon" placeholder (HOME_SPEC step 4, only if time). |
 | **Your submissions** | `?page=mine` | Every exhibit this browser can edit: **View**, **Edit**, **🔗 Link** (your edit link). Paste an edit link from a teammate or another device to add one. |
 | **Edit** (owner only) | exhibit page → Edit | Same editor as the submit review, plus replace screenshot, pick which version to edit, and **Team edit links**. |
@@ -44,6 +46,12 @@ Exhibit → **Builder mode** → click a pin (on the screenshot or in the list) 
 
 **2b. Ask about a decision (anyone)**
 Exhibit → **Builder mode** → an unanswered WHY → **Ask in the discussion →** → the page reloads with an "Ask the builders" form at the top, already set to that pin's thread with the question prefilled (a deliberate exception to "no default inputs") → your name → **Post question** → back in Builder mode on that pin's thread (tag: Question).
+
+**2c. Find teammates**
+Home → **Find teammates →** on a feed card (filtered to that hackathon) or the **Open Invites** door (all) → filter by skill → **I'm interested** on a card → your name, Telegram username (a leading @ is fine; 5–32 letters/numbers/underscores), optional one-line message, tick "Your Telegram username will be shared only with the person who posted this invite." → **Send** → "Sent! <poster> will see your Telegram username and can message you." The button becomes "Sent ✓" (no second send from this browser; the same username can't be sent twice either).
+
+**2d. Post an invite and see who's interested**
+Find teammates → **＋ Post an open invite** → hackathon (or Other), name, year/course, I bring, Looking for, spots open 1–4 (all required, nothing preselected) → **Post invite** → the private inbox link is shown once (keep it for other devices). When someone is interested, the **bell** in the top bar shows a count and **Your activity** shows it on home → bell → **Your invites** inbox: their @telegram links to t.me; message them there. **Mark full** hides the I'm interested button; **Delete** removes the invite and every username shared with you. Your invites are also listed on Your submissions.
 
 **3. Discuss**
 Exhibit → scroll to **Join the discussion** → pick a thread (General, or a version's pin), your name, a tag, a comment (all required) → **Post comment** → page reopens in Builder mode on that thread with the comment shown.
@@ -92,6 +100,7 @@ Rules for the demo:
 - "Your submissions" is **per browser**, not per person (no login). Cross-device = paste the edit link. Real login would be Streamlit `st.login` with Microsoft/Google (NTU accounts), storing the owner email in the JSON; ~30–60 min plus app registration.
 - No deleting a whole exhibit, no comment moderation/deleting, no builders' profiles.
 - Mock-made exhibits (`aigc-detector`, `module-mentor`) have sample content and "View on GitHub" links that 404.
+- **Home/teammates gaps:** the opportunity feed is 4 hand-written samples (HOME_SPEC step 3 Telegram sync not built); Open Projects is a "Coming soon" page (step 4); no Telegram bot notifications (the website bell is the only ping); the Account avatar is a placeholder ("TS"), no login; invites and the bell are per browser (posters use the private link on other devices); TESTING.md section (HOME_SPEC step 8) not written.
 - Study Wing / profile not started (only after everything above).
 
 ## Stack and rules
@@ -111,7 +120,13 @@ Rules for the demo:
 - **Never execute code from submitted repos.** Only read text via the GitHub API.
 - Keep it simple and demo-safe. Prefer working over clever. Commit after each working block.
 
+## Privacy (invites)
+- Telegram usernames live only in the invite's `interested` list and are shown only in the poster's inbox, after the poster key checks out (`invites.for_poster`). Every other page reads `invites.public()` (no usernames, no key hash). Deleting an invite deletes them.
+- Find teammates shows "We only share your Telegram username with the poster you choose."; sending needs an explicit consent tick.
+- All user text is escaped (`ui.esc` in `st.html`; Streamlit widgets escape on their own).
+
 ## Ownership
+- Invite posters get a poster key the same way (`invites.post` → only the SHA-256 is stored; the browser keeps it in the `hall_keys` cookie as `inv:<id>`; "I'm interested" sends are remembered as `sent:<id>`).
 - Each builder has their own secret edit key; the link is `?e=<slug>&key=<secret>`. Only SHA-256 hashes are stored: `owner_keys: [{who, sha256}]` (older exhibits may have one `owner_key_sha256`; still honoured).
 - A browser's keys live in the session and a `hall_keys` cookie (1 year). Every key is verified against the exhibit before use.
 - Links are shown once on publish, on demand via **🔗 Link** (your own), and via **Team edit links** (new link for anyone, replacing theirs).

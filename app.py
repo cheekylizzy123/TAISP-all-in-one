@@ -8,10 +8,12 @@ import streamlit as st
 import exhibit_page
 import gallery
 import home_page
+import inbox_page
 import mine_page
 import open_page
 import ownership
 import submit_page
+import teammates_page
 
 st.set_page_config(page_title="TAISP All in One", page_icon="🏛️", layout="wide")
 
@@ -28,6 +30,10 @@ elif page == "hall":
     gallery.show()
 elif page == "open":
     open_page.show()
+elif page == "teammates":
+    teammates_page.show()
+elif page == "invite-inbox":
+    inbox_page.show()
 else:
     home_page.show()
 
