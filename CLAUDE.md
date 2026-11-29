@@ -78,10 +78,11 @@ Exhibit (User mode) → bottom card **Build on this · open the GitHub repo ↗*
 
 ## Demo plan (5 min)
 Suggested order, each step maps to a workflow above:
-1. **Gallery** (10s): rooms, cards. (Workflow 1)
+0. **Home** (15s): hero, click the robot once, step pills, feed date blocks. (0)
+1. **Gallery** (10s): search, Year/Track chips, cards. (Workflow 1)
 2. **Senior Memory, User mode** (60s): placard, step through pins; click v1 → v2 in the Project map to show evolution and the new learning pointer. (1)
 3. **Builder mode** (60s): pin 2, answered WHY cards between lines, a Con comment and how v2 fixed it. (2, 3)
-4. **Submit** (90s): prepared repo + screenshot → agent log streams → **drag-fix one pin** → add builders → publish → show per-builder links. (4)
+4. **Submit** (90s): prepared repo + screenshot → agent log streams → **drag-fix one pin** → click **Answer 3 more WHYs to publish** to show it jumping to the first open WHY → answer them (Use this) → add builders, room, year → **Approve and publish** → "Published!". (4)
 5. **Your submissions** (20s): the new exhibit is there with View / Edit. (5)
 6. **Project map** (20s): Lecture Lens → branch Deadline Radar → "← Back to Lecture Lens". (6)
 

@@ -114,3 +114,11 @@ Needs internet (the check is one unauthenticated GitHub call). Works in mock mod
 ## 21. Checkboxes
 - [ ] Every checkbox (submit "I own or wrote this", builders' "Show contact") is a 22px box with a 2px dark border, white when empty, purple with a white tick when checked.
 - [ ] Clicking the label text toggles it; Tab shows an orange focus ring; Space toggles it.
+
+## 22. Full demo run (before presenting)
+Fresh browser window, mock mode.
+- [ ] Home → robot click → step 03 → Hackathon Wins → Senior Memory → User mode steps → Project map v1 → v2.
+- [ ] Builder mode → pin 2 → WHY cards → a comment → Reply.
+- [ ] Submit (public repo + `data/mock/screenshot.png`) → agent log → drag a pin → "Answer 3 more WHYs to publish" jumps to the first WHY → answer all → room, year, builder → publish → "Published!" → Your submissions shows it with View / Edit.
+- [ ] Lecture Lens → Project map → Deadline Radar → "← Back to Lecture Lens".
+- [ ] Delete the test exhibit afterwards (`data/exhibits/<slug>.json` + its screenshot) if it shouldn't stay.
