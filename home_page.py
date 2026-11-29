@@ -3,10 +3,12 @@ from datetime import datetime, timedelta
 
 import streamlit as st
 
+import admin
 import invites
 import opportunities
 import ownership
 import robot
+import trash
 import ui
 from exhibits import all_comment_times
 from ui import esc, icon
@@ -69,7 +71,11 @@ def _activity_html(a):
 
 # ---------------------------------------------------------------- feed + doors
 
-def _feed_html(opps):
+def _card_html(o):
+    return _feed_cards([o])[0]
+
+
+def _feed_cards(opps):
     cards = []
     for o in opps:
         n = invites.open_count(o["slug"])
@@ -92,6 +98,11 @@ def _feed_html(opps):
             </div>
           </div>
         </article>""")
+    return cards
+
+
+def _feed_html(opps):
+    cards = _feed_cards(opps)
     empty = '<p class="muted" style="padding:16px 18px">No open opportunities right now.</p>'
     return f"""<div class="hb"><section class="hb-card band-rust feed" id="feed">
       <h2 class="sec">{icon("flag")} Opportunity feed</h2>
@@ -159,7 +170,14 @@ def show():
     st.html(CSS)
     left, right = st.columns([2.2, 1], gap="medium")
     with left:
-        st.html(_feed_html(opportunities.list_open()))
+        opps = opportunities.list_open()
+        if admin.is_on():  # one block per card, so each gets its own Delete control
+            st.html(f'<div class="hb"><section class="hb-card band-rust feed" id="feed"><h2 class="sec">{icon("flag")} Opportunity feed</h2></section></div>')
+            for o in opps:
+                st.html(f'<div class="hb"><div class="hb-card" style="padding:0">{_card_html(o)}</div></div>')
+                admin.delete_control(f"opp-{o['slug']}", f"“{o.get('title', o['slug'])}”", lambda s=o["slug"]: trash.trash_opportunity(s))
+        else:
+            st.html(_feed_html(opps))
     with right:
         st.iframe(_activity_html(activity()), height="content")
         st.html(_doors_html())

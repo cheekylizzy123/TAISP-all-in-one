@@ -134,6 +134,14 @@ Needs internet (the check is one unauthenticated GitHub call). Works in mock mod
 - [ ] Every checkbox (submit "I own or wrote this", builders' "Show contact") is a 22px box with a 2px dark border, white when empty, purple with a white tick when checked.
 - [ ] Clicking the label text toggles it; Tab shows an orange focus ring; Space toggles it.
 
+## 21c. Admin mode
+- [ ] Without `ADMIN_KEY` in `.env`: no Admin toggle, no banner, no Delete buttons anywhere; `?admin=on` does nothing.
+- [ ] With `ADMIN_KEY`: "Admin" at the far right of the top bar → key prompt under the top bar; a wrong key says so; the right key shows "Admin: on" and the Admin mode banner (Add to feed · Trash · Turn off).
+- [ ] Admin mode survives clicking nav links (full reloads) for the browser session; "Turn off" hides everything again, also after a reload.
+- [ ] Delete on a gallery card, the exhibit page, an invite card, a feed opportunity, a comment and a reply: each asks inline ("Delete …? Yes / Cancel"), Cancel changes nothing, Yes removes it from the page.
+- [ ] Deleting an exhibit that others are built on: their "Built on" line shows "(deleted project)" without a link; its parent's map no longer lists it.
+- [ ] `?page=trash` lists everything deleted; Restore puts each one back exactly (incl. screenshots and project links). Restoring a reply whose comment is gone says so.
+
 ## 21b. No placeholders
 - [ ] Nowhere in the app (home, Find teammates, gallery, every exhibit in both modes, submit mock drafts) shows "placeholder", "Sample", "[Scholar A]", "Builder 1", "TODO" or "lorem"; the drawn screenshots have no "PLACEHOLDER" stamp.
 - [ ] Senior Memory has only v1 and v2.

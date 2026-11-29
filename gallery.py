@@ -3,9 +3,11 @@ import re
 
 import streamlit as st
 
+import admin
 import editor
 
 import ownership
+import trash
 
 from exhibits import ROOT, TRACKS, exhibit_year, latest_version, list_exhibits
 
@@ -121,3 +123,4 @@ def _card(ex):
         if stack:
             st.caption(" · ".join(stack))
         st.button("Open exhibit →", key=f"open-{ex['slug']}", on_click=_open, args=(ex["slug"],), width="stretch")
+        admin.delete_control(f"ex-{ex['slug']}", f"“{ex['title']}”", lambda s=ex["slug"]: trash.trash_exhibit(s))

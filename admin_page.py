@@ -1,16 +1,14 @@
 """Admin only, not linked anywhere (?page=admin): "Add to feed", a form that writes data/opportunities/<slug>.json.
 
-Turned on by ADMIN_KEY in .env; the admin types that key once per session. Without ADMIN_KEY the page is off.
+Needs admin mode (admin.py: the Admin toggle in the top bar, ADMIN_KEY in .env). Without ADMIN_KEY the page is off.
 """
-import hmac
 import json
-import os
 import re
 from datetime import datetime
 
 import streamlit as st
 
-import agent  # noqa: F401  (loads .env)
+import admin
 import opportunities
 
 
@@ -24,18 +22,11 @@ def _slug(title):
 
 def show():
     st.title("Add to feed")
-    secret = os.getenv("ADMIN_KEY", "")
-    if not secret:
+    if not admin.enabled():
         st.info("The admin page is off. Set ADMIN_KEY in .env to turn it on.")
         return
-    if not st.session_state.get("admin_ok"):
-        with st.form("admin-key"):
-            key = st.text_input("Admin key", type="password")
-            if st.form_submit_button("Unlock", type="primary"):
-                if hmac.compare_digest(key.encode(), secret.encode()):
-                    st.session_state.admin_ok = True
-                    st.rerun()
-                st.error("That key is wrong.")
+    if not admin.is_on():
+        st.info("Turn on admin mode first: click **Admin** at the top right of the top bar.")
         return
 
     done = st.session_state.pop("admin_added", None)

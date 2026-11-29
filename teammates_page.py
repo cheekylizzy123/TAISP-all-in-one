@@ -4,9 +4,11 @@ Privacy: this page only ever reads invites.list_public(), so Telegram usernames 
 """
 import streamlit as st
 
+import admin
 import invites
 import opportunities
 import ownership
+import trash
 import ui
 from ui import esc, icon
 
@@ -95,6 +97,7 @@ def card(inv, names, mine, opps):
           <div class="inv-meta"><span>{spots}</span><span>{icon("clock")} posted {esc(opportunities.ago(inv["posted"]))}</span></div>
         </div>""")
         iid = inv["id"]
+        admin.delete_control(f"inv-{iid}", f"{inv['who']}'s invite", lambda: trash.trash_invite(iid))
         if iid in mine and invites.is_poster(iid, mine[iid]):
             a, b, c = st.columns(3)
             a.button("Your inbox", key=f"inbox-{iid}", width="stretch", on_click=_go, kwargs={"page": "invite-inbox"})

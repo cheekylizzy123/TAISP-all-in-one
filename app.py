@@ -5,6 +5,7 @@ Find teammates · ?page=invite-inbox · ?e=<slug> exhibit · ?page=submit · ?pa
 """
 import streamlit as st
 
+import admin
 import admin_page
 import exhibit_page
 import gallery
@@ -16,6 +17,7 @@ import open_page
 import ownership
 import submit_page
 import teammates_page
+import trash_page
 import ui
 
 st.set_page_config(page_title=ui.APP_NAME, page_icon="🏛️", layout="wide")
@@ -24,8 +26,11 @@ ui.global_style()
 ui.page_style()  # shared classes (top bar, cards, icons) for every page
 _page = st.query_params.get("page")
 _current = "hall" if st.query_params.get("e") else ({"hall": "hall", "teammates": "teammates", "open": "open"}.get(_page) or (None if _page else "home"))
+admin.handle_toggle()  # ?admin=on / off (only when ADMIN_KEY is set)
 ui.top_bar(current=_current,
-           bell_count=0 if _page == "invite-inbox" else invites.unseen_count(ownership.poster_keys()))
+           bell_count=0 if _page == "invite-inbox" else invites.unseen_count(ownership.poster_keys()),
+           admin=admin.is_on() if admin.enabled() else None, admin_href=admin.toggle_href() if admin.enabled() else "")
+admin.banner()
 
 slug = st.query_params.get("e")
 page = st.query_params.get("page")
@@ -53,10 +58,13 @@ elif page == "invite-inbox":
     inbox_page.show()
 elif page == "admin":  # not linked anywhere; needs ADMIN_KEY in .env
     admin_page.show()
+elif page == "trash":  # admin mode only
+    trash_page.show()
 else:
     home_page.show()
 
 ownership.sync()  # keep the owner-keys cookie up to date
+admin.sync()  # admin-mode session cookie
 
 SCROLL_TOP_JS = """<script>
   const go = () => {

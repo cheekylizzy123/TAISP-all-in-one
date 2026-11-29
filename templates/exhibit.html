@@ -244,6 +244,9 @@
   .comment .time { margin-left: auto; font-family: var(--mono); font-size: 11px; color: var(--muted); }
   .comment p { margin: 0; line-height: 1.5; }
   .comment .reply { display: inline-block; margin-top: 4px; font-size: 12px; color: var(--primary); }
+  .adel { font-size: 12px; margin-left: 10px; }
+  .adel .linkbtn { color: var(--maroon); font-size: 12px; font-weight: 600; }
+  .adel-q { color: var(--maroon); font-weight: 600; }
   .replyc { margin: 10px 0 0 18px; padding: 8px 12px; border-left: 3px solid var(--soft); background: #f8f6fc; border-radius: 0 8px 8px 0; }
   .replyc p { margin: 2px 0 0; }
   .tag { font-family: var(--mono); font-size: 11px; padding: 2px 8px; border-radius: 99px; font-weight: 600; }
@@ -724,15 +727,23 @@ function renderDiscussion() {
     <div class="thread-tabs">${tabs}</div>
     <div class="comments">${list.length ? list.map((c) => {
       const reply = c.id ? `<a class="reply" data-nav href="?e=${encodeURIComponent(EX.slug)}&reply=${encodeURIComponent(isGen ? "general" : V().id)}${isGen ? "" : `&rp=${encodeURIComponent(h.n)}`}&rc=${encodeURIComponent(c.id)}">Reply</a>` : "";
+      // Admin mode only: delete a comment or a reply (inline Yes / Cancel; Python checks admin mode again).
+      const del = (rid, who) => INIT.admin && c.id
+        ? ` <span class="adel" data-href="?e=${encodeURIComponent(EX.slug)}&adel=${encodeURIComponent(isGen ? "general" : V().id)}${isGen ? "" : `&dp=${encodeURIComponent(h.n)}`}&dc=${encodeURIComponent(c.id)}${rid ? `&dr=${encodeURIComponent(rid)}` : ""}" data-what="${esc(rid ? "this reply" : "this comment")} by ${esc(who)}"><button class="linkbtn adel-go" type="button">Delete</button></span>` : "";
       const replies = (c.replies || []).map((r) => `
         <div class="replyc"><div class="top"><span class="who">${esc(r.who)}</span><span class="time">${fmtTime(r.time)}</span></div>
-          <p>${esc(r.text)}</p>${reply}</div>`).join("");
+          <p>${esc(r.text)}</p>${reply}${r.id ? del(r.id, r.who) : ""}</div>`).join("");
       return `<div class="comment"><div class="top"><span class="who">${esc(c.who)}</span>
         <span class="tag tag-${tagOf(c.tag)}">${tagOf(c.tag)}</span>
-        <span class="time">${fmtTime(c.time)}</span></div><p>${esc(c.text)}</p>${reply}${replies}</div>`;
+        <span class="time">${fmtTime(c.time)}</span></div><p>${esc(c.text)}</p>${reply}${del(null, c.who)}${replies}</div>`;
     }).join("")
       : `<p class="empty-note">No comments in this thread yet. Start it with the form below the exhibit.</p>`}</div>`;
   $("discussion").querySelectorAll("[data-t]").forEach((b) => b.onclick = () => { state.thread = b.dataset.t; renderDiscussion(); });
+  $("discussion").querySelectorAll(".adel").forEach((box) => box.querySelector(".adel-go").onclick = () => {
+    box.innerHTML = `<span class="adel-q">Delete ${box.dataset.what}?</span> <button class="linkbtn adel-yes" type="button">Yes</button> · <button class="linkbtn adel-no" type="button">Cancel</button>`;
+    box.querySelector(".adel-yes").onclick = () => navTop(box.dataset.href);
+    box.querySelector(".adel-no").onclick = () => renderDiscussion();
+  });
 }
 
 /* ---------- AI chat (explains the selected pin's code; answers come through the page's chat bridge) ---------- */

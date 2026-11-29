@@ -82,6 +82,15 @@ BASE_CSS = f"""
   .chip-deadline {{ background: {CHIP_BG}; color: {CHIP_TEXT}; }}
   .chip-sample {{ background: #ece6da; color: {MUTED}; }}
   .muted {{ color: {MUTED}; }}
+  .adm {{ font-family: "JetBrains Mono", monospace; font-size: 11px; font-weight: 600; color: #fff !important; border: 1px solid rgba(255,255,255,.6);
+          border-radius: 99px; padding: 3px 9px; text-decoration: none; margin-left: 4px; opacity: .85; }}
+  .adm:hover {{ opacity: 1; }}
+  .adm.on {{ background: {MAROON}; border-color: #fff; opacity: 1; }}
+  .admin-banner {{ display: flex; gap: 14px; align-items: center; flex-wrap: wrap; background: #f5dde5; border: 2px solid {MAROON};
+                   border-radius: 12px; padding: 8px 14px; font-size: 14px; color: {INK}; margin: 0 0 6px; }}
+  .admin-banner b {{ color: {MAROON}; font-family: "JetBrains Mono", monospace; text-transform: uppercase; letter-spacing: .05em; font-size: 12px; }}
+  .admin-banner span {{ flex: 1; min-width: 200px; }}
+  .admin-banner a {{ color: {MAROON} !important; font-weight: 700; }}
   .builton {{ display: flex; align-items: center; gap: 8px; font-family: "JetBrains Mono", monospace; font-size: 12px; font-weight: 600;
               letter-spacing: .04em; color: {PURPLE}; text-transform: uppercase; margin: 2px 0 6px; }}
   .builton .ico {{ width: 14px; height: 14px; transform: scaleX(-1); }}
@@ -189,9 +198,13 @@ def logo_html(cls="logo"):
     return f'<span class="{cls} logo-text" aria-label="TAISP">TAISP</span>'
 
 
-def top_bar(current=None, bell_count=0, show_logo=False):
+def top_bar(current=None, bell_count=0, show_logo=False, admin=None, admin_href=""):
     """Every page, identical (Home included): the name "TAISP Archives" (top left, no logo), nav, Submit a build
-    keycap, bell, Account + initials avatar."""
+    keycap, bell, account label + initials avatar, and (only when ADMIN_KEY is set: admin is True/False) a small
+    Admin toggle at the far right."""
+    toggle = "" if admin is None else (
+        f'<a class="adm{" on" if admin else ""}" href="{esc(admin_href)}" title="{"Turn admin mode off" if admin else "Admin mode (needs the admin key)"}">'
+        f'{"Admin: on" if admin else "Admin"}</a>')
     badge = f'<span class="n">{bell_count}</span>' if bell_count else ""
     nav = "".join(f'<a class="nav{" on" if key == current else ""}" href="{href}">{esc(label)}</a>' for label, href, key in NAV)
     st.html(f"""<div class="hb"><div class="hb-top">
@@ -202,6 +215,7 @@ def top_bar(current=None, bell_count=0, show_logo=False):
         <a class="bell" href="?page=invite-inbox" title="People interested in your invites">{icon("bell")}{badge}</a>
         <span class="acct">HZ</span>
         <span class="avatar" title="Your account">HZ</span>
+        {toggle}
       </div></div></div>""")
 
 

@@ -4,10 +4,12 @@ import io
 import streamlit as st
 from PIL import Image
 
+import admin
 import ai_chat
 import code_files
 import editor
 import ownership
+import trash
 import ui
 from exhibits import ROOT, TAGS, add_comment, add_reply, find_comment, list_exhibits, load_exhibit, render_exhibit_html, save_exhibit
 from gallery import _room_sort_key
@@ -60,6 +62,8 @@ def show(slug):
     editing = owner_key and st.session_state.get("editing") == slug
     if owner_key and not editing:
         b.button("✏️ Edit this exhibit", on_click=_start_edit, args=(slug,), width="stretch")
+    if not editing:
+        admin.delete_control(f"exp-{slug}", f"“{ex['title']}”", lambda: trash.trash_exhibit(slug), container=b, after=_back)
 
     note = st.empty()  # always drawn, so the exhibit frame below keeps its place (and isn't reloaded) on reruns
     if st.session_state.get("just_published") == slug:
@@ -70,6 +74,8 @@ def show(slug):
         edit_screen(ex)
         return
 
+    if st.query_params.get("adel"):
+        _admin_delete_comment(ex)
     if st.query_params.get("ask"):
         ask_form(ex)
     if st.query_params.get("reply"):
@@ -82,11 +88,35 @@ def show(slug):
     kept = st.session_state.get("exhibit_view")
     if fresh is not None or not kept or kept[0] != visit:
         st.session_state.exhibit_view = (visit, fresh or {})
-    init = dict(st.session_state.exhibit_view[1], owner=bool(owner_key))  # owners see owner-only hints
+    init = dict(st.session_state.exhibit_view[1], owner=bool(owner_key), admin=admin.is_on())  # owner hints; admin deletes
     ai_chat.bridge()
     # Our own template; exhibit content goes in as escaped JSON data, never as raw HTML.
     st.iframe(render_exhibit_html(ex, init, code_files.for_exhibit(ex)), height="content")
     discussion_form(ex)
+
+
+# ---------------------------------------------------------------- admin: delete a comment or reply
+
+def _admin_delete_comment(ex):
+    """?adel=<version id | general>&dp=<pin n>&dc=<comment id>[&dr=<reply id>] from the exhibit (admin mode only)."""
+    where, pin, cid, rid = (st.query_params.get(k) for k in ("adel", "dp", "dc", "dr"))
+    for k in ("adel", "dp", "dc", "dr"):
+        st.query_params.pop(k, None)
+    if not admin.is_on():
+        st.warning("Admin mode is off, so nothing was deleted.")
+        return
+    general = where == "general"
+    pin_n = None if general else (int(pin) if str(pin).isdigit() else -1)
+    try:
+        trash.trash_comment(ex["slug"], None if general else where, pin_n, cid, rid or None)
+    except trash.TrashError as e:
+        st.error(str(e))
+        return
+    st.session_state.admin_flash = "Deleted. It's in the Trash."
+    st.session_state.exhibit_init_slug = ex["slug"]
+    st.session_state.exhibit_init = {"mode": "builder", "version": None if general else where, "hotspot": pin_n,
+                                      "thread": "general" if general else "hotspot"}
+    st.rerun()
 
 
 # ---------------------------------------------------------------- "Ask in the discussion" (unanswered WHYs)

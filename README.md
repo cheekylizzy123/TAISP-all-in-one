@@ -22,7 +22,8 @@ Open http://localhost:8501. The terminal stays busy while the app runs; stop it 
 | `app.py` | Router + the top bar on every page: `/` home, `?page=hall` Hackathon Wins, `?page=teammates`, `?page=invite-inbox`, `?page=open`, `?e=<slug>` exhibit, `?page=submit`, `?page=mine` |
 | `home_page.py` + `robot.py` | Home: opportunity feed, Your activity (with the robot mascot), doors |
 | `teammates_page.py` + `invites.py` + `inbox_page.py` | Find teammates: invites, "I'm interested", the poster's inbox |
-| `opportunities.py` + `admin_page.py` | Opportunity feed data (types, difficulty); hidden admin "Add to feed" form (`?page=admin`, needs `ADMIN_KEY`) |
+| `opportunities.py` + `admin_page.py` | Opportunity feed data (types, difficulty, tracks); admin "Add to feed" form (`?page=admin`) |
+| `admin.py` + `trash.py` + `trash_page.py` | Admin mode (needs `ADMIN_KEY`): delete listings into `data/trash/`, Trash page with Restore |
 | `gallery.py` | Hackathon Wins: search, Year/Track filters, exhibit cards |
 | `exhibit_page.py` + `templates/exhibit.html` | The exhibit (User/Builder modes, code panel, project map; all in JS), discussion form, owner edit screen |
 | `ai_chat.py` | Builder mode AI chat: explains the selected pin's code (Claude Haiku), follow-up questions |
