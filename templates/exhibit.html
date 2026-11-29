@@ -141,6 +141,26 @@
   .codecard .part a { margin: 0 0 0 8px; font-size: 12px; display: inline; }
   .pnode { border: 2px dashed var(--ink) !important; background: var(--card) !important; }
   .pnode:hover { border-color: var(--primary) !important; }
+  /* Enlarge: the code panel + AI chat in a big overlay (the real elements move in and back out) */
+  .codecard { position: relative; }
+  .codecard .code-head { padding-right: 44px; }
+  .zoom-btn { position: absolute; top: 10px; right: 10px; width: 32px; height: 32px; border-radius: 9px; border: 2px solid var(--ink);
+              background: var(--peach); color: var(--ink); font-size: 17px; line-height: 1; cursor: pointer; display: grid; place-items: center;
+              box-shadow: 0 3px 0 var(--ink); z-index: 2; padding: 0; }
+  .zoom-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+  .zoom-btn:focus-visible, .zoom-x:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .zoom-bg { position: fixed; inset: 0; background: rgba(29, 21, 53, .55); z-index: 50; }
+  .zoom { position: absolute; left: 5%; width: 90%; background: var(--page); border: 2px solid var(--ink); border-radius: 18px;
+          box-shadow: 5px 5px 0 var(--ink); padding: 48px 14px 14px; box-sizing: border-box; }
+  .zoom-x { position: absolute; top: 8px; right: 10px; width: 34px; height: 34px; border-radius: 10px; border: 2px solid var(--ink);
+            background: var(--card); color: var(--ink); font-size: 18px; cursor: pointer; box-shadow: 2px 2px 0 var(--ink); padding: 0; }
+  .zoom-title { position: absolute; top: 14px; left: 18px; }
+  .zoom-body { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr); gap: 14px; height: 100%; min-height: 0; }
+  .zoom-body .codecard, .zoom-body .aibox { height: 100%; min-height: 0; flex: none; }
+  .zoom-body .codecard { display: flex; flex-direction: column; overflow: hidden; }
+  .zoom-body .aibox { display: flex; flex-direction: column; padding: 12px 14px; }
+  .zoom .zoom-btn { display: none; }
+  @media (max-width: 900px) { .zoom-body { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1.7fr) minmax(0, 1fr); } }
   /* AI chat */
   .ai-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex: none; }
   .ai-head .ai-pin { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -299,6 +319,14 @@
       </div>
     </div>
   </section>
+
+  <div class="zoom-bg" id="zoomBg" hidden>
+    <div class="zoom" id="zoom" role="dialog" aria-modal="true" aria-labelledby="zoomTitle">
+      <span class="label zoom-title" id="zoomTitle">Code · enlarged</span>
+      <button class="zoom-x" id="zoomX" type="button" aria-label="Close the enlarged code">✕</button>
+      <div class="zoom-body" id="zoomBody"></div>
+    </div>
+  </div>
 
   <section class="card mapcard" id="projectMap" aria-label="Project map"></section>
   <div class="card" style="margin-top:18px" id="discussion"></div>
@@ -618,10 +646,10 @@ function whyCard(h, w, wi) {
 function renderCode(scroll) {
   const v = V(), hs = HS(), h = hs[state.sel];
   if (!h) { $("codePanel").innerHTML = `<p>No pins yet.</p>`; return; }
-  const head = `<div class="code-head">
+  const head = `<button class="zoom-btn" type="button" data-zoom aria-label="Enlarge the code panel" title="Enlarge">⤢</button><div class="code-head">
       <div><span class="label">Pin ${esc(h.n ?? state.sel + 1)} of ${hs.length}</span><h2>${esc(h.label)}</h2></div>
       <div class="path">${esc(h.file)}${h.file ? sourceLink(h) : ""}</div></div>${partCard(h)}`;
-  if (!h.file || !h.code) { $("codePanel").innerHTML = head + `<p class="nocode">No code for this ${IS_HW ? "part" : "pin"}.</p>`; return; }
+  if (!h.file || !h.code) { $("codePanel").innerHTML = head + `<p class="nocode">No code for this ${IS_HW ? "part" : "pin"}.</p>`; bindZoomButton(); return; }
 
   const path = h.file, files = [...new Set(hs.filter((x) => x.file && x.code).map((x) => x.file))];
   const tabs = files.length > 1 ? `<div class="ftabs">${files.map((f) =>
@@ -662,6 +690,7 @@ function renderCode(scroll) {
   });
   $("codePanel").querySelectorAll("[data-pin]").forEach((b) => b.onclick = () => { state.sel = +b.dataset.pin; state.thread = "hotspot"; renderBuilder(true); });
   $("codePanel").querySelectorAll("[data-full]").forEach((b) => b.onclick = () => { state.fullFiles[b.dataset.full] = true; renderCode(true); });
+  bindZoomButton();
   const box = $("codebox"), row = box.querySelector(`#L${rs}`);
   if (row) box.scrollTo({ top: Math.max(0, row.offsetTop - 28), behavior: scroll ? "smooth" : "auto" });
 }
@@ -761,6 +790,70 @@ function syncHeights() {
 }
 if (window.ResizeObserver) new ResizeObserver(syncHeights).observe($("bLeft"));
 window.addEventListener("resize", syncHeights);
+
+/* ---------- Enlarge (overlay) ---------- */
+const zoom = { open: false, opener: null, main: null };
+
+function bindZoomButton() {
+  const b = $("codePanel").querySelector("[data-zoom]");
+  if (b) b.onclick = openZoom;
+}
+
+// The frame is as tall as its content, so "the window" is the part of the frame the reader can see right now.
+function placeZoom() {
+  const z = $("zoom");
+  let top = 0, vh = window.innerHeight;
+  try {
+    const fr = window.frameElement.getBoundingClientRect();
+    vh = parent.innerHeight;
+    top = Math.max(0, -fr.top);
+  } catch (e) {}
+  const h = Math.max(360, Math.round(vh * 0.9) - 30);
+  z.style.height = h + "px";
+  z.style.top = Math.min(Math.max(0, document.documentElement.scrollHeight - h), top + Math.round(vh * 0.05) + 20) + "px";
+}
+
+function openZoom() {
+  if (zoom.open) return;
+  zoom.open = true;
+  zoom.opener = document.activeElement;
+  $("zoomBody").append($("codePanel"), $("aiBox"));
+  $("zoomBg").hidden = false;
+  placeZoom();
+  renderCode(false); renderAI();            // same pin, scrolled to its lines again after the move
+  $("zoomX").focus({ preventScroll: true });
+  try {
+    zoom.main = parent.document.querySelector('[data-testid="stMain"]');
+    if (zoom.main) zoom.main.addEventListener("scroll", placeZoom, { passive: true });
+  } catch (e) {}
+}
+
+function closeZoom() {
+  if (!zoom.open) return;
+  zoom.open = false;
+  $("bRight").append($("codePanel"), $("aiBox"));
+  $("zoomBg").hidden = true;
+  if (zoom.main) zoom.main.removeEventListener("scroll", placeZoom);
+  renderCode(false); renderAI(); syncHeights();
+  const b = $("codePanel").querySelector("[data-zoom]");
+  if (b) b.focus({ preventScroll: true });
+}
+
+$("zoomX").onclick = closeZoom;
+$("zoomBg").addEventListener("mousedown", (e) => { if (e.target === $("zoomBg")) closeZoom(); });
+window.addEventListener("resize", () => { if (zoom.open) placeZoom(); });
+document.addEventListener("keydown", (e) => {
+  if (!zoom.open) return;
+  if (e.key === "Escape") { e.preventDefault(); closeZoom(); return; }
+  if (e.key === "Tab") {  // keep focus inside the overlay
+    const f = [...$("zoom").querySelectorAll('button:not([disabled]), a[href], input, [tabindex]:not([tabindex="-1"])')]
+      .filter((x) => x.offsetParent !== null);
+    if (!f.length) return;
+    const first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus({ preventScroll: true }); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus({ preventScroll: true }); }
+  }
+});
 
 function renderBuilder(scroll) { renderBuilderShot(); renderCode(scroll); renderAI(); renderDiscussion(); syncHeights(); }
 

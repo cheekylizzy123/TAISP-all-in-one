@@ -35,6 +35,9 @@ Run the app (`.venv/bin/streamlit run app.py`; restart it after pulling new code
 - [ ] Code text is 14px with line numbers; file tabs when the pins use several files; big files (> ~1500 lines) show 200 lines around each pin + "Load full file".
 - [ ] Hardware: Photo / Wiring switch, compact part card above the code. Backend: the diagram on the left; clicking a box selects its pin.
 
+- [ ] **Enlarge** (⤢, top-right of the code panel) opens a big overlay over the part of the page you're looking at: same file, line numbers, highlights, WHY cards and file tabs, still on the selected pin, with the AI chat beside it (below it on a narrow window). Clicking pins/tabs inside it works.
+- [ ] Close with ✕, Esc, or a click on the dark area outside; the page doesn't jump; focus goes to ✕ when it opens, Tab stays inside it, and focus returns to ⤢ when it closes.
+
 ## 5b. AI chat
 - [ ] Selecting a pin shows "AI explanation" with a plain-English explanation of that chunk (mock mode: a canned explanation from the seed data, marked "Mock mode").
 - [ ] Typing a follow-up + **Ask** adds your question and an answer (mock mode: a canned note). The exhibit doesn't reload, keeps Builder mode, the selected pin and the page position.
