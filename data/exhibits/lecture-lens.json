@@ -7,7 +7,13 @@
   "placard": {
     "problem": "Lecture slides are dense, and the question you have at 1am about slide 12 has nobody to answer it. Generic chatbots answer confidently but not from YOUR course.",
     "how": "Upload a module's lecture PDFs. Ask a question while looking at a slide, and Claude answers using only that lecture, citing the slide it came from. Each slide also gets a one-question quick check.",
-    "stack": ["Python", "Streamlit", "Claude API", "pypdf", "JSON files"],
+    "stack": [
+      "Python",
+      "Streamlit",
+      "Claude API",
+      "pypdf",
+      "JSON files"
+    ],
     "unfinished": [
       "Diagrams on slides are ignored (text only)",
       "Quiz questions are sometimes too easy",
@@ -15,12 +21,32 @@
     ]
   },
   "builders": [
-    {"name": "Placeholder Builder C", "contact": "", "show": false}
+    {
+      "name": "Placeholder Builder C",
+      "contact": "",
+      "show": false
+    }
   ],
   "built_on_by": [
-    {"title": "Deadline Radar", "slug": "deadline-radar"}
+    {
+      "title": "Deadline Radar",
+      "slug": "deadline-radar"
+    }
   ],
-  "comments": [],
+  "comments": [
+    {
+      "who": "Placeholder Junior A",
+      "tag": "Question",
+      "text": "How long did it take to process a full module's PDFs the first time?",
+      "time": "2026-10-03T10:00"
+    },
+    {
+      "who": "Placeholder Builder C",
+      "tag": "Idea",
+      "text": "About 40 seconds for 12 lectures. Cache the extracted text to a JSON file so you only pay that once.",
+      "time": "2026-10-03T12:31"
+    }
+  ],
   "versions": [
     {
       "id": "v1",
@@ -33,42 +59,106 @@
       "lesson": "Citations made students trust the answers. 'Source: Lecture 7, slide 12' was the most-praised feature, and it was 5 lines of code.",
       "hotspots": [
         {
-          "n": 1, "label": "Ask about this slide", "x": 80, "y": 31, "timestamp": 10,
+          "n": 1,
+          "label": "Ask about this slide",
+          "x": 80,
+          "y": 31,
+          "timestamp": 10,
           "user_text": "Type a question while looking at a slide. The app knows which slide you're on, so 'why does it need this?' just works.",
-          "file": "core/ask.py", "start_line": 1,
+          "file": "core/ask.py",
+          "start_line": 1,
           "code": "def build_context(slides, current, window=2):\n    lo, hi = max(0, current - window), current + window + 1\n    return \"\\n\\n\".join(\n        f\"[slide {s['n']}]\\n{s['text']}\" for s in slides[lo:hi]\n    )",
-          "highlight": [2],
+          "highlight": [
+            2
+          ],
           "ai_explanation": "Builds the context for Claude from the current slide plus the two slides before and after it, each tagged with its slide number.",
           "notes": [
-            {"line": 2, "who": "Placeholder Senior", "title": "Neighbours matter", "text": "Sending only the current slide failed a lot: the definition is usually one slide earlier. ±2 slides was the sweet spot between cost and accuracy."}
-          ],
-          "comments": []
-        },
-        {
-          "n": 2, "label": "Answer with a citation", "x": 80, "y": 54, "timestamp": 34,
-          "user_text": "The answer only uses your lecture, and tells you exactly which slide it came from so you can check.",
-          "file": "core/answer.py", "start_line": 5,
-          "code": "SYSTEM = \"\"\"Answer ONLY from the lecture slides given.\nEnd with 'Source: Lecture <n>, slide <n>'.\nIf the slides don't cover it, say so. Don't guess.\"\"\"\n\ndef answer(client, question, context):\n    msg = client.messages.create(\n        model=MODEL, max_tokens=400, system=SYSTEM,\n        messages=[{\"role\": \"user\", \"content\": f\"{context}\\n\\nQ: {question}\"}],\n    )\n    return msg.content[0].text",
-          "highlight": [6, 7],
-          "ai_explanation": "The system prompt restricts Claude to the slides, requires a citation line, and tells it to admit when the slides don't cover the question.",
-          "notes": [
-            {"line": 7, "who": "Placeholder Senior", "title": "Permission to say 'I don't know'", "text": "Without this line it made up plausible answers for topics not in the lecture. Explicitly allowing 'not covered' cut hallucinations a lot."}
+            {
+              "line": 2,
+              "who": "Placeholder Senior",
+              "title": "Neighbours matter",
+              "text": "Sending only the current slide failed a lot: the definition is usually one slide earlier. ±2 slides was the sweet spot between cost and accuracy."
+            }
           ],
           "comments": [
-            {"who": "Placeholder Junior", "tag": "Question", "text": "Did you check that the cited slide number is actually right?", "time": "2026-10-02T21:10"}
+            {
+              "who": "Placeholder Junior B",
+              "tag": "Pro",
+              "text": "The ±2 slides trick is so simple. Stealing this for my notes bot.",
+              "time": "2026-10-04T16:20"
+            }
           ]
         },
         {
-          "n": 3, "label": "Quick check", "x": 50, "y": 88, "timestamp": 58,
+          "n": 2,
+          "label": "Answer with a citation",
+          "x": 80,
+          "y": 54,
+          "timestamp": 34,
+          "user_text": "The answer only uses your lecture, and tells you exactly which slide it came from so you can check.",
+          "file": "core/answer.py",
+          "start_line": 5,
+          "code": "SYSTEM = \"\"\"Answer ONLY from the lecture slides given.\nEnd with 'Source: Lecture <n>, slide <n>'.\nIf the slides don't cover it, say so. Don't guess.\"\"\"\n\ndef answer(client, question, context):\n    msg = client.messages.create(\n        model=MODEL, max_tokens=400, system=SYSTEM,\n        messages=[{\"role\": \"user\", \"content\": f\"{context}\\n\\nQ: {question}\"}],\n    )\n    return msg.content[0].text",
+          "highlight": [
+            6,
+            7
+          ],
+          "ai_explanation": "The system prompt restricts Claude to the slides, requires a citation line, and tells it to admit when the slides don't cover the question.",
+          "notes": [
+            {
+              "line": 7,
+              "who": "Placeholder Senior",
+              "title": "Permission to say 'I don't know'",
+              "text": "Without this line it made up plausible answers for topics not in the lecture. Explicitly allowing 'not covered' cut hallucinations a lot."
+            }
+          ],
+          "comments": [
+            {
+              "who": "Placeholder Junior",
+              "tag": "Question",
+              "text": "Did you check that the cited slide number is actually right?",
+              "time": "2026-10-02T21:10"
+            },
+            {
+              "who": "Placeholder Builder C",
+              "tag": "Con",
+              "text": "Honest answer: no, we didn't check the slide numbers. It's right most of the time but not always.",
+              "time": "2026-10-03T08:15"
+            }
+          ]
+        },
+        {
+          "n": 3,
+          "label": "Quick check",
+          "x": 50,
+          "y": 88,
+          "timestamp": 58,
           "user_text": "Each slide gets one multiple-choice question so you can check you actually understood it.",
-          "file": "core/quiz.py", "start_line": 1,
+          "file": "core/quiz.py",
+          "start_line": 1,
           "code": "def quick_check(client, slide):\n    msg = client.messages.create(\n        model=MODEL, max_tokens=300,\n        system=\"Write ONE multiple-choice question. Return JSON: \"\n               '{\"q\": str, \"options\": [str, str, str], \"answer\": 0}',\n        messages=[{\"role\": \"user\", \"content\": slide[\"text\"]}],\n    )\n    return json.loads(msg.content[0].text)",
-          "highlight": [4, 5, 8],
+          "highlight": [
+            4,
+            5,
+            8
+          ],
           "ai_explanation": "Asks Claude for one multiple-choice question about the slide, in a fixed JSON format, and parses it.",
           "notes": [
-            {"line": 8, "who": "Placeholder Senior", "title": "json.loads will betray you", "text": "Roughly 1 in 30 replies had extra text around the JSON and crashed the page. Wrap this in try/except and skip the quiz instead of failing the slide."}
+            {
+              "line": 8,
+              "who": "Placeholder Senior",
+              "title": "json.loads will betray you",
+              "text": "Roughly 1 in 30 replies had extra text around the JSON and crashed the page. Wrap this in try/except and skip the quiz instead of failing the slide."
+            }
           ],
-          "comments": []
+          "comments": [
+            {
+              "who": "Placeholder Junior C",
+              "tag": "Idea",
+              "text": "Structured outputs would remove the json.loads failure completely instead of try/except.",
+              "time": "2026-10-05T14:02"
+            }
+          ]
         }
       ]
     }

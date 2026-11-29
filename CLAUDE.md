@@ -4,12 +4,16 @@
 A web app for NTU Turing AI Scholars (TAISP). Every student project is shown as an interactive "exhibit" so juniors can learn from past builds.
 - **Gallery:** rooms (tabs) by hackathon theme. Each exhibit is a card: screenshot, title, award, stack. Click to open (`?e=<slug>`).
 - **Exhibit page (the core demo):**
-  - **Version tabs** at the top (e.g. "v1 · Mini Hack", "v2 · Sem 2", "Fork: Deadline Radar"). Each version has its own video, slides, screenshot, hotspots, commit SHA, "what changed" and learning pointer. Switching tabs swaps all of it. A banner under the tabs shows what changed + the learning pointer.
+  - **Version tabs** at the top (e.g. "v1 · Mini Hack", "v2 · Sem 2", "Fork: Deadline Radar"). Each version has its own video link, slides, screenshot, pins, commit SHA, "what changed" and learning pointer. Switching tabs swaps all of it. A banner under the tabs shows what changed + the commit.
   - **Two modes, two layouts:**
-    - **User mode = "what it does".** Main: the version's YouTube video with chapters, plus the screenshot with the current step's part highlighted. Side: a step card ("Step 2 of 4", title, plain-English `user_text`, Next/Back). One step = one hotspot; if the hotspot has a `timestamp`, the step jumps the video there. Bottom: builders (contact only if opted in), "Build on this", optional slides link.
-    - **Builder mode = "how it's built".** Main: screenshot with numbered hotspots + comment counts. Side: code panel for the selected hotspot (file path, line numbers from `start_line`, highlighted lines, senior notes between lines labelled "SENIOR NOTE · name · title", and the hotspot's "AI EXPLANATION"). Bottom: discussion thread for the selected hotspot.
-  - **Discussion:** one thread per hotspot plus one general thread. Each comment: author, tag (Pro / Con / Question / Idea), text, time. Posted from a Streamlit form under the exhibit, saved in the exhibit JSON. (Replaces the old sticky notes.)
+    - **User mode = "what it does".** Main: the screenshot with the current step's pin spotlighted, right next to the walkthrough step card ("Step 2 of 4", title, plain-English `user_text`, Next/Back). One step = one pin. No embedded video. Bottom: builders (contact only if opted in), "Build on this", optional slides link.
+    - **Builder mode = "how it's built".** Main: screenshot with numbered pins + comment counts. Side: code panel for the selected pin (file path, line numbers from `start_line`, highlighted lines, senior notes between lines labelled "SENIOR NOTE · name · title", and the pin's "AI EXPLANATION"). Bottom: discussion thread for the selected pin.
+  - **Placard** (both modes): problem, how it works, stack, the current version's **learning pointer**, unfinished business, and the demo **video as a link** next to unfinished business.
+  - **Discussion:** one thread per pin plus one general thread. Each comment: author, tag (Pro / Con / Question / Idea), text, time. Posted from a Streamlit form under the exhibit, saved in the exhibit JSON. Nothing in the form is preselected; thread, name, tag and text are all required. Seeds carry placeholder mock discussion.
   - Bottom of the page: a small **"Built on by"** row of links. (The old version roadmap is gone; versions are tabs now.)
+- **Naming:** the UI says **pins** everywhere. The JSON key is still `hotspots` (renaming it would touch every file for no user-visible gain).
+- **Ownership:** on publish, the owner gets a private edit link (`?e=<slug>&key=<secret>`); only the secret's SHA-256 is stored (`owner_key_sha256`) and it's never sent to the page. With a valid key the exhibit shows "Edit this exhibit" (`exhibit_page.edit_screen`, sharing `editor.py` with the submit review): edit placard, learning pointer, video link, pins (move, add, label, delete), screenshot. `scripts/owner_link.py <slug>` makes/replaces the link for existing exhibits.
+- **Forms have no default inputs:** no placeholders, no preselected options. Fields only start filled when they hold the agent's draft or the exhibit's saved content.
 - **Submit flow = repo agent:** see below.
 - **Last, only after everything else works:** Study Wing (module page + question thread + "this helped" button) and a profile with a "helped" count.
 
@@ -33,9 +37,9 @@ Deadline: product done by **Mon 30 Nov 12:30**, then a 5-min live demo.
 - Server-side refusal fallback is on (`fallbacks: "default"`).
 - **Pin placement:** send the screenshot + hotspot labels to Claude (vision) to suggest `x`/`y` percentages. The builder fixes pins by dragging them (or pick a pin + click) on the screenshot (`streamlit-image-coordinates`, `click_and_drag=True`).
 - The agent's steps stream live in the UI ("Reading README...", "Reading core/answer.py...").
-- **Mock mode** (default while there's no key): replays `data/mock/agent_log.json` with realistic delays and loads `data/mock/result.json` (sample screenshot: `data/mock/screenshot.png`; "Fill in the demo sample" button). `USE_MOCK` in `.env`; the real agent runs only when `ANTHROPIC_API_KEY` is set and `USE_MOCK=false`.
+- **Mock mode** (default while there's no key): replays `data/mock/agent_log.json` with realistic delays and loads `data/mock/result.json` (sample screenshot to upload when rehearsing: `data/mock/screenshot.png`). `USE_MOCK` in `.env`; the real agent runs only when `ANTHROPIC_API_KEY` is set and `USE_MOCK=false`.
 - The key comes from `.env` only. Results are cached (per repo, and in the exhibit JSON). Token usage is logged to `data/usage.jsonl` for the cost counter.
-- **Review screen** (edit placard, hotspots, pins) → **Approve** saves the JSON and opens the new exhibit.
+- **Review screen** (edit placard + learning pointer, pins: move, add your own, label, delete) → **Approve** saves the JSON, shows the owner's edit link, and opens the new exhibit.
 
 ## Exhibit JSON shape
 ```json
@@ -60,7 +64,7 @@ Deadline: product done by **Mon 30 Nov 12:30**, then a 5-min live demo.
   }]
 }
 ```
-- `comments` at the top level is the general thread; each hotspot has its own.
+- `comments` at the top level is the general thread; each pin (`hotspots[]` entry) has its own.
 - `highlight` and note `line` are real file line numbers (the code excerpt starts at `start_line`).
 - `timestamp` is seconds into the version's video (optional). `built_on` is optional.
 
@@ -68,11 +72,11 @@ Deadline: product done by **Mon 30 Nov 12:30**, then a 5-min live demo.
 - Page `#f2f2f2`, cards `#ffffff`
 - Primary `#2b6777` (white text is fine on it)
 - Soft `#c8d8e4` for tags, borders and selected tabs
-- Accent `#52ab98` for the selected hotspot and success states. Always dark text `#0f2f36` on it, never white.
+- Accent `#52ab98` for the selected pin and success states. Always dark text `#0f2f36` on it, never white.
 - Code panel `#1e3f47`
 - Fonts: Bricolage Grotesque (headings), Inter (body), JetBrains Mono (labels and code)
 - Senior notes are cards between code lines with a mono label "SENIOR NOTE · [name] · [fun title]"; AI explanations are labelled "AI EXPLANATION"
-- Hotspots are numbered circles; the selected one is accent green
+- Pins are numbered circles; the selected one is accent green
 
 ## Build order
 1. ✅ Seed exhibit + exhibit page (first version)

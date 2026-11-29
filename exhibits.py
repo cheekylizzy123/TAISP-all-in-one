@@ -1,7 +1,10 @@
 """Load, save and render exhibits. One JSON file per exhibit, no database."""
 import base64
+import hashlib
+import hmac
 import json
 import mimetypes
+import secrets
 from datetime import datetime
 from pathlib import Path
 
@@ -30,6 +33,25 @@ def save_exhibit(ex):
 
 
 TAGS = ["Pro", "Con", "Question", "Idea"]
+
+
+# ---- ownership: the owner holds a secret key; only its SHA-256 hash is stored in the JSON.
+
+def _hash(key):
+    return hashlib.sha256(key.encode()).hexdigest()
+
+
+def set_owner_key(ex):
+    """Give the exhibit a new owner key (replacing any old one). Returns the key; save the exhibit after."""
+    key = secrets.token_urlsafe(16)
+    ex["owner_key_sha256"] = _hash(key)
+    return key
+
+
+def is_owner(ex, key):
+    stored = (ex or {}).get("owner_key_sha256")
+    return bool(key and stored) and hmac.compare_digest(_hash(key), stored)
+
 
 
 def add_comment(slug, version_id, hotspot_n, who, tag, text):
@@ -68,6 +90,7 @@ def _to_script_json(obj):
 def render_exhibit_html(ex, init=None):
     """init: optional {"version": id, "mode": "user"|"builder", "hotspot": n, "thread": "hotspot"|"general"}."""
     data = dict(ex)
+    data.pop("owner_key_sha256", None)  # never send the key hash to the page
     data["versions"] = [dict(v, screenshot_src=screenshot_data_uri(v.get("screenshot", "")))
                         for v in ex.get("versions", [])]
     html = TEMPLATE.read_text(encoding="utf-8")

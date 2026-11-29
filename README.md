@@ -21,19 +21,21 @@ Open http://localhost:8501. The terminal stays busy while the app runs; stop it 
 |---|---|
 | `app.py` | Router: `?e=<slug>` exhibit, `?page=submit` submit flow, else gallery |
 | `gallery.py` | Rooms as tabs, exhibit cards |
-| `exhibit_page.py` + `templates/exhibit.html` | The exhibit (version tabs, User/Builder modes, all in JS) + discussion form |
+| `exhibit_page.py` + `templates/exhibit.html` | The exhibit (version tabs, User/Builder modes, all in JS), discussion form, owner edit screen |
+| `editor.py` | Shared editor (placard, pins: move/add/label/delete) for submit review and owner edits |
 | `exhibits.py` | Load/save exhibit JSON, comments, render the template |
 | `submit_page.py` | Submit form → agent log → review (drag pins, edit) → approve |
 | `agent.py` | Repo agent (Claude + GitHub read-only tools), mock mode, cache, cost log |
 | `github_repo.py` | Read-only GitHub API client (nothing from a repo is ever executed) |
 | `data/exhibits/*.json` | One file per exhibit (shape in CLAUDE.md) |
 | `data/mock/` | Recorded agent run + result + sample screenshot for mock mode / demo fallback |
+| `scripts/owner_link.py` | Make the private edit link for an exhibit: `.venv/bin/python scripts/owner_link.py <slug>` |
 | `scripts/check_exhibits.py` | Sanity check: line refs, pin ranges, screenshots |
 | `scripts/make_placeholder.py` | Redraws the placeholder screenshots |
 
 ## Mock mode vs live agent
 
-With no `ANTHROPIC_API_KEY` (or `USE_MOCK=true`), the submit flow replays a recorded run; use **"Fill in the demo sample"** on the submit page to rehearse. To use the real agent, set `ANTHROPIC_API_KEY` and `USE_MOCK=false` in `.env`. Each live run costs a few Opus calls; the submit page shows total spend.
+With no `ANTHROPIC_API_KEY` (or `USE_MOCK=true`), the submit flow replays a recorded run. To rehearse, upload `data/mock/screenshot.png` as the screenshot. To use the real agent, set `ANTHROPIC_API_KEY` and `USE_MOCK=false` in `.env`. Each live run costs a few Opus calls; the submit page shows total spend.
 
 ## State of play
 

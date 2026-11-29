@@ -1,0 +1,218 @@
+"""Exhibit editor shared by the submit review screen and the owner's edit screen.
+
+Works on an "edit state" dict (es) kept in st.session_state:
+  {title, room, award, problem, how, stack, unfinished, lesson, what_changed, video,
+   image (bytes), pins: [ {pid, label, x, y, file, ...} ], sel (pid), round}
+Pins carry a stable `pid` so deleting/adding one never shifts another pin's widgets.
+Every widget key starts with a prefix so several editors can't collide.
+"""
+import io
+import re
+import secrets
+
+import streamlit as st
+from PIL import Image, ImageDraw, ImageFont
+from streamlit_image_coordinates import streamlit_image_coordinates
+
+from exhibits import ROOT
+
+NEW_ROOM = "New room..."
+
+
+def new_pid():
+    return secrets.token_hex(4)
+
+
+def _pin(h):
+    pin = dict(h)
+    pin["pid"] = new_pid()
+    return pin
+
+
+def state_from_draft(draft, image, video):
+    pins = [_pin(h) for h in draft.get("hotspots", [])]
+    return {"title": draft.get("title", ""), "room": None, "award": "", "problem": draft.get("problem", ""),
+            "how": draft.get("how", ""), "stack": draft.get("stack", []), "unfinished": draft.get("unfinished", []),
+            "lesson": "", "what_changed": "", "video": video, "image": image, "pins": pins,
+            "sel": pins[0]["pid"] if pins else None, "round": 0}
+
+
+def state_from_exhibit(ex, version_id):
+    v = next(v for v in ex["versions"] if v["id"] == version_id)
+    shot = ROOT / v.get("screenshot", "")
+    pins = [_pin(h) for h in v.get("hotspots", [])]
+    p = ex.get("placard", {})
+    return {"title": ex.get("title", ""), "room": ex.get("room"), "award": ex.get("award", ""),
+            "problem": p.get("problem", ""), "how": p.get("how", ""), "stack": p.get("stack", []),
+            "unfinished": p.get("unfinished", []), "lesson": v.get("lesson", ""), "what_changed": v.get("what_changed", ""),
+            "video": v.get("video", ""), "image": shot.read_bytes() if v.get("screenshot") and shot.is_file() else None,
+            "pins": pins, "sel": pins[0]["pid"] if pins else None, "round": 0, "version_id": version_id}
+
+
+# ---------------------------------------------------------------- pins on the screenshot
+
+def _pinned_image(image_bytes, pins, selected):
+    img = Image.open(io.BytesIO(image_bytes)).convert("RGB")
+    d = ImageDraw.Draw(img)
+    r = max(14, img.width // 55)
+    f = ImageFont.load_default(size=int(r * 1.2))
+    for i, pin in enumerate(pins, 1):
+        x, y = pin["x"] / 100 * img.width, pin["y"] / 100 * img.height
+        on = pin["pid"] == selected
+        d.ellipse([x - r - 3, y - r - 3, x + r + 3, y + r + 3], fill="white")
+        d.ellipse([x - r, y - r, x + r, y + r], fill="#52ab98" if on else "#2b6777")
+        w = d.textlength(str(i), font=f)
+        d.text((x - w / 2, y - r * 0.7), str(i), font=f, fill="#0f2f36" if on else "white")
+    return img
+
+
+def apply_pin_event(es, ev):
+    """Click: move the selected pin there. Drag: move the pin nearest the drag start to the drop point."""
+    pins = es["pins"]
+    if not pins:
+        return
+    w, h = ev.get("width") or 1, ev.get("height") or 1
+    if "x1" in ev:
+        x1, y1, x2, y2 = ev["x1"] / w * 100, ev["y1"] / h * 100, ev["x2"] / w * 100, ev["y2"] / h * 100
+    else:
+        x1 = x2 = ev["x"] / w * 100
+        y1 = y2 = ev["y"] / h * 100
+    target = next((p for p in pins if p["pid"] == es.get("sel")), pins[0])
+    if abs(x2 - x1) > 1.5 or abs(y2 - y1) > 1.5:  # a drag: grab whichever pin is under the start point
+        nearest = min(pins, key=lambda p: (p["x"] - x1) ** 2 + (p["y"] - y1) ** 2)
+        if (nearest["x"] - x1) ** 2 + (nearest["y"] - y1) ** 2 < 6 ** 2:
+            target = nearest
+    target["x"] = round(max(1, min(99, x2)), 1)
+    target["y"] = round(max(1, min(99, y2)), 1)
+    es["sel"] = target["pid"]
+
+
+def _add_pin(es):
+    pin = {"pid": new_pid(), "label": "", "x": 50, "y": 50, "user_text": "", "file": "", "code": "",
+           "start_line": 1, "highlight": [], "ai_explanation": "", "notes": [], "comments": []}
+    es["pins"].append(pin)
+    es["sel"] = pin["pid"]
+    es["round"] += 1
+
+
+def _delete_pin(es, pid):
+    es["pins"] = [p for p in es["pins"] if p["pid"] != pid]
+    es["sel"] = es["pins"][0]["pid"] if es["pins"] else None
+    es["round"] += 1
+
+
+def _pin_label(p, pin):
+    return st.session_state.get(f"{p}_label_{pin['pid']}", pin["label"]) or "(no label yet)"
+
+
+# ---------------------------------------------------------------- the editor
+
+def render(es, p, rooms):
+    """Render all editor widgets. Read the results back with collect(es, p)."""
+    st.subheader("1 · Pins")
+    st.caption("Drag a pin to move it, or select a pin and click where it should go. Add your own pins, or delete ones that are wrong.")
+    pins = es["pins"]
+    a, b, _ = st.columns([1, 1, 3])
+    a.button("＋ Add a pin", key=f"{p}_add", on_click=_add_pin, args=(es,), width="stretch")
+    if pins:
+        pids = [x["pid"] for x in pins]
+        if es.get("sel") not in pids:
+            es["sel"] = pids[0]
+        es["sel"] = st.radio("Selected pin", pids, horizontal=True, index=pids.index(es["sel"]), key=f"{p}_sel_{es['round']}",
+                             format_func=lambda pid: f"{pids.index(pid) + 1}. {_pin_label(p, pins[pids.index(pid)])}")
+        sel = pins[pids.index(es["sel"])]
+        b.button(f"🗑 Delete pin {pids.index(es['sel']) + 1}", key=f"{p}_del", on_click=_delete_pin, args=(es, sel["pid"]), width="stretch")
+        if sel.get("comments"):
+            st.caption(f"Deleting this pin also deletes its {len(sel['comments'])} comment(s).")
+    else:
+        st.info("No pins yet. Add one to point at a part of your app.")
+    if es.get("image"):
+        ev = streamlit_image_coordinates(_pinned_image(es["image"], pins, es.get("sel")), width="stretch",
+                                         click_and_drag=True, key=f"{p}_img_{es['round']}")
+        if ev and pins:
+            apply_pin_event(es, ev)
+            es["round"] += 1  # fresh widget so the same event isn't applied twice
+            st.rerun()
+
+    st.subheader("2 · Placard")
+    c1, c2, c3 = st.columns([2, 2, 1])
+    c1.text_input("Title", es["title"], key=f"{p}_title")
+    options = rooms + [NEW_ROOM]
+    c2.selectbox("Room (hackathon)", options, index=options.index(es["room"]) if es.get("room") in options else None,
+                 key=f"{p}_room")
+    if st.session_state.get(f"{p}_room") == NEW_ROOM:
+        c2.text_input("New room name", key=f"{p}_room_new")
+    c3.text_input("Award (optional)", es["award"], key=f"{p}_award")
+    st.text_area("The problem", es["problem"], key=f"{p}_problem", height=90)
+    st.text_area("How it works", es["how"], key=f"{p}_how", height=90)
+    c1, c2 = st.columns(2)
+    c1.text_input("Tech stack (comma-separated)", ", ".join(es["stack"]), key=f"{p}_stack")
+    c2.text_area("Unfinished business (one per line)", "\n".join(es["unfinished"]), key=f"{p}_unfinished", height=90)
+    c1, c2 = st.columns(2)
+    c1.text_area("Learning pointer: what should juniors take away?", es["lesson"], key=f"{p}_lesson", height=90)
+    c2.text_area("What changed in this version (optional)", es["what_changed"], key=f"{p}_what_changed", height=90)
+    st.text_input("Demo video link (optional)", es["video"], key=f"{p}_video")
+
+    st.subheader("3 · Pin details")
+    if not pins:
+        st.caption("Add a pin above to fill in its details.")
+    for i, pin in enumerate(pins, 1):
+        k = lambda field: f"{p}_{field}_{pin['pid']}"
+        with st.expander(f"Pin {i}: {_pin_label(p, pin)}" + (f"  ·  {pin['file']}" if pin.get("file") else ""), expanded=pin["pid"] == es.get("sel")):
+            a, b = st.columns(2)
+            a.text_input("Label (what users see on screen)", pin["label"], key=k("label"))
+            b.text_input("File", pin.get("file", ""), key=k("file"))
+            st.text_area("What it does (for users)", pin.get("user_text", ""), key=k("user"), height=70)
+            st.text_area("AI explanation (for builders)", pin.get("ai_explanation", ""), key=k("ai"), height=90)
+            a, b = st.columns([1, 3])
+            a.number_input("First line number", min_value=1, value=int(pin.get("start_line") or 1), key=k("start"))
+            b.text_input("Highlighted lines (comma-separated)", ", ".join(map(str, pin.get("highlight", []))), key=k("hl"))
+            st.text_area("Code excerpt", pin.get("code", ""), key=k("code"), height=200)
+
+
+def collect(es, p):
+    """Read the editor's widgets. Returns (values, errors)."""
+    ss = st.session_state
+    room = ss.get(f"{p}_room")
+    if room == NEW_ROOM:
+        room = (ss.get(f"{p}_room_new") or "").strip()
+    video = (ss.get(f"{p}_video") or "").strip()
+    errors = []
+    title = (ss.get(f"{p}_title") or "").strip()
+    if not title:
+        errors.append("Add a title.")
+    if not room:
+        errors.append("Pick a room.")
+    if video and not re.match(r"^https?://", video):
+        errors.append("The video link should start with http(s)://")
+
+    pins = []
+    for i, pin in enumerate(es["pins"], 1):
+        g = lambda field: ss.get(f"{p}_{field}_{pin['pid']}")
+        label = (g("label") or "").strip()
+        if not label:
+            errors.append(f"Pin {i} needs a label.")
+        kept = {k: v for k, v in pin.items() if k != "pid"}
+        kept.update({
+            "n": i, "label": label, "file": (g("file") or "").strip(), "user_text": (g("user") or "").strip(),
+            "ai_explanation": (g("ai") or "").strip(), "start_line": int(g("start") or 1),
+            "highlight": [int(x) for x in re.findall(r"\d+", g("hl") or "")], "code": g("code") or "",
+        })
+        kept.setdefault("notes", [])
+        kept.setdefault("comments", [])
+        pins.append(kept)
+
+    values = {
+        "title": title, "room": room, "award": (ss.get(f"{p}_award") or "").strip(), "video": video,
+        "placard": {"problem": (ss.get(f"{p}_problem") or "").strip(), "how": (ss.get(f"{p}_how") or "").strip(),
+                    "stack": [x.strip() for x in (ss.get(f"{p}_stack") or "").split(",") if x.strip()],
+                    "unfinished": [x.strip() for x in (ss.get(f"{p}_unfinished") or "").splitlines() if x.strip()]},
+        "lesson": (ss.get(f"{p}_lesson") or "").strip(), "what_changed": (ss.get(f"{p}_what_changed") or "").strip(),
+        "pins": pins,
+    }
+    return values, errors
+
+
+def clear_widgets(p):
+    for k in [k for k in st.session_state if str(k).startswith(p + "_")]:
+        del st.session_state[k]
