@@ -64,6 +64,29 @@ def key_for(ex):
     return key if is_owner(ex, key) else None
 
 
+# ---- invites: poster keys live in the same cookie as "inv:<id>"; "sent:<id>" remembers "I'm interested" sends
+
+def poster_keys():
+    """{invite_id: key} for the invites this browser posted."""
+    return {k[4:]: v for k, v in keys().items() if k.startswith("inv:")}
+
+
+def remember_invite(inv_id, key):
+    keys()[f"inv:{inv_id}"] = key
+
+
+def forget_invite(inv_id):
+    keys().pop(f"inv:{inv_id}", None)
+
+
+def mark_sent(inv_id):
+    keys()[f"sent:{inv_id}"] = "1"
+
+
+def has_sent(inv_id):
+    return keys().get(f"sent:{inv_id}") == "1"
+
+
 def my_exhibits():
     k = keys()
     return [ex for ex in list_exhibits() if is_owner(ex, k.get(ex["slug"]))]

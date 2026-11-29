@@ -8,7 +8,7 @@ Deadline: product done by **Mon 30 Nov 12:30**, then a 5-min live demo.
 
 | Page | URL | What you can do |
 |---|---|---|
-| **Home** | `/` | New home page (see "Home and teammates" below). |
+| **Home** | `/` | Top bar (app name; invite bell, "Account" + placeholder avatar). Left: **Opportunity feed** (rust): cards with type, posted time, title, one-line details, "Closes <date>", "<n> open invites", optional "Open in Telegram ↗", amber **Find teammates →**; sorted by closing date, closed ones hidden. Right: **Your activity** (unseen interest in your invites → inbox; comments on your exhibits in the last 7 days → Your submissions; unanswered WHYs → that exhibit; 0 = greyed out), then the doors **Open Invites** (amber) → Find teammates, **Hackathon Submissions** (teal) → `?page=hall`, **Open Projects** (teal) → `?page=open`. Columns stack on narrow screens. |
 | **Gallery** (Hackathon Submissions, "the Hall") | `?page=hall` | Browse exhibits in **rooms** (tabs per hackathon, newest first). Cards show screenshot, title, award, version count, stack. Top right: **Submit your build**, with **Your submissions** (with count) under it. |
 | **Exhibit** | `?e=<slug>` | Placard on top, then **User mode** / **Builder mode**, then the **version chain** (v1 → v2 → …, only when >1 version), "Built on by", discussion form. Owners also see **Edit this exhibit**. |
 | **Submit** | `?page=submit` | Project type (App / Hardware / Backend) → repo URL (optional for hardware) + video link + screenshot or photo (+ optional wiring diagram for hardware) + ownership tick → **repo agent** drafts the exhibit (log streams live) → **review** (pins, placard, builders) → **publish** → one **edit link per builder**. |
@@ -26,9 +26,15 @@ Deadline: product done by **Mon 30 Nov 12:30**, then a 5-min live demo.
 - **Hardware exhibits** (`type: "hardware"`): the image is a **Photo**; if there's a wiring diagram, a **Photo / Wiring** switch sits above it (pins only on the photo). Each pin can carry a **part card** (name, model, role, datasheet link) shown above the code panel and under the step title; code is optional ("No code for this part"). The placard shows a **Parts** list. Gallery cards get a 🔧 Hardware badge.
 - **Backend exhibits** (`type: "backend"`, no screen): no image. The version's **diagram** (4–7 boxes, arrows for data flow) is drawn where the screenshot normally is: boxes laid out in columns by flow order, max 3 per row, wrapping onto new rows. Pins attach to boxes (`hotspot.node`) instead of x/y; clicking a box selects its pin (Builder) or step (User). User mode adds an **Example: input → output** box when the version has one. Gallery cards show a diagram preview and a 🧩 Backend badge.
 
+**Opportunities and invites (samples):** `data/opportunities/*.json` holds 4 sample opportunities ("Sample" chip, no Telegram links yet; HOME_SPEC step 3 Telegram sync is not built). `data/invites/*.json` holds 6 placeholder invites across them (one full); their poster keys are random, so nobody can manage them.
+
 **Seed content** (all placeholder names/text, drawn placeholder screenshots, no videos): **Lecture Search API** (backend, AI for Education Hack Sep 2026: 6-box diagram, 4 pins, example request/response); **Plant Pal** (hardware, Hardware Hack Oct 2026: photo + wiring, 5 pins with part cards, one with no code, parts list); Senior Memory (v1, v2, and a **v3 · Placeholder** that reuses v2's screenshot/pins to show a longer version chain; delete it when real versions exist; Mini Hack Nov 2026), Lecture Lens (AI for Education Hack Sep 2026), Deadline Radar (built on Lecture Lens). `aigc-detector` and `module-mentor` are local test submissions made in **mock mode**, so they hold the sample draft, not their real repo (not committed).
 
 ## Standard workflows
+
+**0. Start at home**
+`/` → scan the opportunity feed (soonest deadline first) → **Find teammates →** on a card, or a door on the right (Open Invites / Hackathon Submissions / Open Projects) → **Your activity** rows jump to what needs you.
+
 
 **1. Browse and learn (any visitor)**
 Gallery → pick a room tab → **Open exhibit** → read the placard at the top (learning pointer, unfinished business, **Demo video** link) → User mode: Next through the steps → at the bottom, click the next node in the **version chain** to see how it evolved.
@@ -123,6 +129,19 @@ Rules for the demo:
 - **Backend agent:** the normal repo loop with `BE_SYSTEM`/`BE_SCHEMA`: also returns `diagram` (4–7 nodes, edges as `{from, to}`), a `node` per hotspot, and `example` (copied from the README, never invented; `""` → `null`). `clean_diagram` normalises ids and drops edges to unknown boxes. No pin-placement call. Cache files are per repo **and** type (`owner__repo__backend.json`).
 - **Mock mode** (default while there's no key): replays `data/mock/agent_log.json` with realistic delays and loads `data/mock/result.json`. Hardware: `agent_log_hardware.json` + `result_hardware.json` ("Desk Buddy", matches `data/mock/photo.png` / `wiring.png`). Backend: `agent_log_backend.json` + `result_backend.json` ("Quiz Maker API"). `USE_MOCK` in `.env`; the real agent runs only when `ANTHROPIC_API_KEY` is set and `USE_MOCK=false`.
 - The key comes from `.env` only (`.env.example` lists the variables). Results are cached per repo (`data/cache/`) and in the exhibit JSON. Token usage goes to `data/usage.jsonl` (one row per API call, with `model` and a `run_id` per submission). The submit page shows total spend; the review screen shows **"Cost of this submission: $X"** (`agent.run_cost(run_id)`; $0 in mock mode or when a cached draft is reused).
+
+## Opportunity and invite JSON
+```json
+// data/opportunities/<slug>.json
+{"slug": "climate-data-hack", "kind": "HACKATHON | COMPETITION | TAISP EVENT", "title": "", "details": "",
+ "closes": "2026-12-12", "url": "", "posted": "2026-11-25T14:30", "source": "manual | telegram",
+ "telegram_post_url": "", "sample": true}
+// data/invites/<id>.json
+{"id": "a1b2c3d4e5f6", "hack_slug": "climate-data-hack | other", "who": "", "year": "", "have": "Python, GIS",
+ "need": "Frontend, ML", "spots": 2, "full": false, "posted": "2026-11-28T10:40",
+ "poster_key_sha256": "...", "interested": [{"name": "", "telegram": "username", "message": "", "time": "", "seen": false}]}
+```
+- `opportunities.list_open()` hides closed ones and sorts by closing date. `invites.public()` strips `interested` and the key hash; only `invites.for_poster(id, key)` returns Telegram usernames.
 
 ## Exhibit JSON shape
 ```json
