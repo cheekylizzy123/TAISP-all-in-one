@@ -4,8 +4,8 @@
   Code is never executed.
 - The first explanation per pin is cached in the exhibit JSON as hotspot["ai_explanation"] =
   {"text", "code_sha1", "model"}; it's reused while the pin's code is unchanged. Follow-ups are never cached.
-- Mock mode (no key / USE_MOCK): canned explanations from the seed data (the cached text), follow-ups get a
-  canned note. If the API fails, the reader sees a friendly message.
+- Mock mode (no key / USE_MOCK): canned explanations from the seed data (hand-written, cached with
+  model "seed"; live mode ignores those and asks the AI), follow-ups get a canned note. If the API fails, the reader sees a friendly message.
 
 How the exhibit iframe reaches Python: a tiny hidden bidirectional component (the "bridge") on the exhibit page
 puts window.__taispAI(request) on the parent page. The iframe calls it, the component sends the request to Python
@@ -96,6 +96,8 @@ def answer(req):
     question = str(req.get("question") or "").strip()[:MAX_Q]
     cached = h.get("ai_explanation") or {}
     cached_ok = bool(cached.get("text")) and cached.get("code_sha1") in (None, _sha(h.get("code")))
+    if cached.get("model") == "seed" and not agent.use_mock():
+        cached_ok = False  # hand-written demo text (model "seed") is for mock mode; live mode asks the AI
 
     if not question:  # the first explanation for this pin
         if cached_ok:

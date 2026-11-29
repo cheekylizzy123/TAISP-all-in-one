@@ -22,7 +22,7 @@
   },
   "builders": [
     {
-      "name": "Placeholder Builder C",
+      "name": "Lim Shu Hui",
       "contact": "",
       "show": false
     }
@@ -35,7 +35,7 @@
   ],
   "comments": [
     {
-      "who": "Placeholder Junior A",
+      "who": "Goh Wei Ling",
       "tag": "Question",
       "text": "How long did it take to process a full module's PDFs the first time?",
       "time": "2026-10-03T10:00",
@@ -43,7 +43,7 @@
       "replies": []
     },
     {
-      "who": "Placeholder Builder C",
+      "who": "Lim Shu Hui",
       "tag": "Feedback",
       "text": "About 40 seconds for 12 lectures. Cache the extracted text to a JSON file so you only pay that once.",
       "time": "2026-10-03T12:31",
@@ -77,7 +77,7 @@
           ],
           "comments": [
             {
-              "who": "Placeholder Junior B",
+              "who": "Kavya Iyer",
               "tag": "Feedback",
               "text": "The ±2 slides trick is so simple. Stealing this for my notes bot.",
               "time": "2026-10-04T16:20",
@@ -90,11 +90,16 @@
               "line": 2,
               "question": "Why send the ±2 neighbouring slides too?",
               "answer": "Sending only the current slide failed a lot: the definition is usually one slide earlier. ±2 slides was the sweet spot between cost and accuracy.",
-              "who": "Placeholder Builder C",
+              "who": "Lim Shu Hui",
               "source": "builder",
               "commit": null
             }
-          ]
+          ],
+          "ai_explanation": {
+            "text": "This builds the context the AI answers from. It takes the slide the student is looking at plus two slides on each side, and joins their text with a label like [slide 12]. Using nearby slides gives the AI enough background without sending the whole lecture.",
+            "code_sha1": "15d14a02efee",
+            "model": "seed"
+          }
         },
         {
           "n": 2,
@@ -112,7 +117,7 @@
           ],
           "comments": [
             {
-              "who": "Placeholder Junior",
+              "who": "Nur Izzati",
               "tag": "Question",
               "text": "Did you check that the cited slide number is actually right?",
               "time": "2026-10-02T21:10",
@@ -120,7 +125,7 @@
               "replies": []
             },
             {
-              "who": "Placeholder Builder C",
+              "who": "Lim Shu Hui",
               "tag": "Feedback",
               "text": "Honest answer: no, we didn't check the slide numbers. It's right most of the time but not always.",
               "time": "2026-10-03T08:15",
@@ -133,11 +138,16 @@
               "line": 7,
               "question": "Why tell it to say when the slides don't cover it?",
               "answer": "Without this line it made up plausible answers for topics not in the lecture. Explicitly allowing 'not covered' cut hallucinations a lot.",
-              "who": "Placeholder Builder C",
+              "who": "Lim Shu Hui",
               "source": "builder",
               "commit": null
             }
-          ]
+          ],
+          "ai_explanation": {
+            "text": "This is where the answer comes from. The instruction tells Claude to answer only from the slides it's given, to end with the lecture and slide number it used, and to say so if the slides don't cover the question. The function sends the question and the slide text and returns the answer.",
+            "code_sha1": "e12395ef052a",
+            "model": "seed"
+          }
         },
         {
           "n": 3,
@@ -156,7 +166,7 @@
           ],
           "comments": [
             {
-              "who": "Placeholder Junior C",
+              "who": "Benjamin Ong",
               "tag": "Feedback",
               "text": "Structured outputs would remove the json.loads failure completely instead of try/except.",
               "time": "2026-10-05T14:02",
@@ -169,11 +179,16 @@
               "line": 8,
               "question": "Why is json.loads risky here?",
               "answer": "Roughly 1 in 30 replies had extra text around the JSON and crashed the page. Wrap this in try/except and skip the quiz instead of failing the slide.",
-              "who": "Placeholder Builder C",
+              "who": "Lim Shu Hui",
               "source": "builder",
               "commit": null
             }
-          ]
+          ],
+          "ai_explanation": {
+            "text": "This writes one multiple-choice question about the current slide. It asks Claude for JSON with the question, three options and the index of the right answer, so the app can show buttons and check the student's pick without any guesswork.",
+            "code_sha1": "543de11956f6",
+            "model": "seed"
+          }
         }
       ]
     }

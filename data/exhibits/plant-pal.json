@@ -3,19 +3,19 @@
   "title": "Plant Pal",
   "type": "hardware",
   "room": "Hardware Hack Oct 2026",
-  "award": "Placeholder award",
+  "award": "Best hardware hack",
   "repo": "",
   "placard": {
-    "problem": "Placeholder: dorm plants die because nobody remembers to water them, and overwatering kills them just as fast.",
-    "how": "Placeholder: a soil probe measures moisture every 10 minutes. When the soil is too dry, a small pump waters the plant for a few seconds, and a screen shows the moisture level.",
+    "problem": "dorm plants die because nobody remembers to water them, and overwatering kills them just as fast.",
+    "how": "a soil probe measures moisture every 10 minutes. When the soil is too dry, a small pump waters the plant for a few seconds, and a screen shows the moisture level.",
     "stack": [
       "ESP32",
       "Arduino C++",
       "Adafruit SSD1306"
     ],
     "unfinished": [
-      "Placeholder: no low-water warning for the reservoir",
-      "Placeholder: thresholds are hard-coded per plant"
+      "no low-water warning for the reservoir",
+      "thresholds are hard-coded per plant"
     ],
     "parts": [
       {
@@ -57,7 +57,7 @@
   },
   "builders": [
     {
-      "name": "Placeholder Builder H",
+      "name": "Arjun Menon",
       "contact": "",
       "show": false
     }
@@ -65,7 +65,7 @@
   "built_on_by": [],
   "comments": [
     {
-      "who": "Placeholder Junior",
+      "who": "Nur Izzati",
       "tag": "Question",
       "text": "Why a capacitive sensor and not the cheap resistive fork?",
       "time": "2026-10-20T10:00",
@@ -73,7 +73,7 @@
       "replies": []
     },
     {
-      "who": "Placeholder Builder H",
+      "who": "Arjun Menon",
       "tag": "Feedback",
       "text": "Resistive forks corrode in about two weeks of being wet. Capacitive ones have no exposed metal.",
       "time": "2026-10-20T12:30",
@@ -91,8 +91,8 @@
       "wiring": "data/screenshots/plant-pal-v1-wiring.png",
       "commit": "",
       "what_changed": "",
-      "lesson": "Placeholder: calibrate sensors against the real thing (dry soil, a glass of water) instead of trusting the datasheet range.",
-      "key_results": "Placeholder: kept a basil plant at 35–60% moisture for 14 days with no manual watering",
+      "lesson": "calibrate sensors against the real thing (dry soil, a glass of water) instead of trusting the datasheet range.",
+      "key_results": "kept a basil plant at 35–60% moisture for 14 days with no manual watering",
       "key_results_source": null,
       "hotspots": [
         {
@@ -120,11 +120,16 @@
               "line": 4,
               "question": "Why GPIO 34 for the soil sensor?",
               "answer": "Our first build used GPIO 15 for the sensor. It read 4095 the moment Wi-Fi connected, because ADC2 pins are shared with the radio. Use ADC1 pins (32–39).",
-              "who": "Placeholder Builder H",
+              "who": "Arjun Menon",
               "source": "builder",
               "commit": null
             }
-          ]
+          ],
+          "ai_explanation": {
+            "text": "This header gives every pin on the ESP32 a name in one place. The soil sensor uses pin 34 because it's an analog input that still works while Wi-Fi is on. The relay is active-low, which means writing LOW switches the pump on.",
+            "code_sha1": "9b36cacf0c29",
+            "model": "seed"
+          }
         },
         {
           "n": 2,
@@ -151,11 +156,16 @@
               "line": 25,
               "question": "Why hand-calibrated 3200 and 1400?",
               "answer": "The datasheet range was off by about 600 counts for our sensor. Two measurements (dry air, glass of water) fixed it in five minutes.",
-              "who": "Placeholder Builder H",
+              "who": "Arjun Menon",
               "source": "builder",
               "commit": null
             }
-          ]
+          ],
+          "ai_explanation": {
+            "text": "This reads the soil sensor ten times and averages the readings to smooth out noise. It then maps the raw number to a percentage using two values measured by hand: completely dry soil and the probe in a glass of water. constrain keeps the result between 0 and 100.",
+            "code_sha1": "fede4b1a2106",
+            "model": "seed"
+          }
         },
         {
           "n": 3,
@@ -182,11 +192,16 @@
               "line": 45,
               "question": "Why call display.display() at the end?",
               "answer": "Drawing only changes a buffer in memory. Forget display.display() and the screen stays blank, which looks exactly like a wiring fault.",
-              "who": "Placeholder Builder H",
+              "who": "Arjun Menon",
               "source": "builder",
               "commit": null
             }
-          ]
+          ],
+          "ai_explanation": {
+            "text": "This updates the small OLED screen. It clears it, sets a larger text size, and prints the current moisture percentage so you can check the plant at a glance.",
+            "code_sha1": "9c8a5b220041",
+            "model": "seed"
+          }
         },
         {
           "n": 4,
@@ -209,7 +224,7 @@
           ],
           "comments": [
             {
-              "who": "Placeholder Junior",
+              "who": "Nur Izzati",
               "tag": "Feedback",
               "text": "Could you check that moisture actually rose after watering, and stop if it didn't?",
               "time": "2026-10-21T09:00",
@@ -222,11 +237,16 @@
               "line": 55,
               "question": "Why cap the pump at 4 seconds?",
               "answer": "Version zero ran the pump 'until wet'. The sensor slipped out of the pot and the pump emptied the whole reservoir onto a desk. Always cap actuator time.",
-              "who": "Placeholder Builder H",
+              "who": "Arjun Menon",
               "source": "builder",
               "commit": null
             }
-          ]
+          ],
+          "ai_explanation": {
+            "text": "This waters the plant only when the soil is drier than the threshold. It switches the pump on, waits a fixed time, then switches it off. The 4-second limit is a safety net: even if the sensor fails, the pump can never flood the pot.",
+            "code_sha1": "d4f3127a5c05",
+            "model": "seed"
+          }
         },
         {
           "n": 5,

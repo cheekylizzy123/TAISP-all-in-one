@@ -35,7 +35,7 @@ Deadline: product done by **Mon 30 Nov 12:30**, then a 5-min live demo.
 
 **Opportunities and invites:** `data/opportunities/*.json` holds 4 fictional opportunities (TAISP Mini Hack 2, NTU Campus AI for Good Weekend, TAISP Winter Build Week, Sustainable Cities Datathon; no Telegram links yet, HOME_SPEC step 3 Telegram sync is not built). `data/invites/*.json` holds 6 fictional invites across them (one full); their poster keys are random, so nobody can manage them. New opportunities are added with the hidden admin form **`?page=admin`** ("Add to feed": type, difficulty, title, details, closing date, links; needs `ADMIN_KEY` in `.env`, typed once per session; not linked anywhere).
 
-**Seed content** (Lecture Lens and Lecture Search API are in "AI for Education Hack Sep 2025" so the Year filter has two values; all placeholder names/text, drawn placeholder screenshots, no videos): **Lecture Search API** (backend, AI for Education Hack Sep 2026: 6-box diagram, 4 pins, example request/response); **Plant Pal** (hardware, Hardware Hack Oct 2026: photo + wiring, 5 pins with part cards, one with no code, parts list); Senior Memory (v1, v2, and a **v3 · Placeholder** that reuses v2's screenshot/pins to show a longer version chain; delete it when real versions exist; Mini Hack Nov 2026), Lecture Lens (AI for Education Hack Sep 2026), Deadline Radar (built on Lecture Lens). `aigc-detector` and `module-mentor` are local test submissions made in **mock mode**, so they hold the sample draft, not their real repo (not committed).
+**Seed content** (fictional demo data, realistic names and text; the README says so; screenshots are drawings by `scripts/make_screenshots.py`; no videos): **Lecture Search API** (backend, AI for Education Hack Sep 2026: 6-box diagram, 4 pins, example request/response); **Plant Pal** (hardware, Hardware Hack Oct 2026, "Best hardware hack": photo + wiring, 5 pins with part cards, one with no code, parts list); **Senior Memory** (v1, v2; Mini Hack Nov 2026), **Lecture Lens** (AI for Education Hack Sep 2025), **Deadline Radar** (built on Lecture Lens). Every pin with code has a hand-written `ai_explanation` (`model: "seed"`) that mock mode shows; live mode ignores seed text and asks the AI. `aigc-detector` and `module-mentor` are local test submissions made in **mock mode** (not committed).
 
 ## Standard workflows
 
@@ -94,7 +94,7 @@ Rules for the demo:
 
 ## Known gaps (candidates for next)
 - **Live agent never run against the real API** (needs `ANTHROPIC_API_KEY` + `USE_MOCK=false`). Loop, read cap and excerpt cutting are tested with a fake client.
-- **Seeds are placeholders:** names, WHY answers (converted from the old senior notes), discussion comments, screenshots, key results (Senior Memory's are marked "Placeholder:"); no videos.
+- **Seed content is fictional:** names, WHY answers, comments and key results are invented for the demo; screenshots are drawings; no videos. Exhibit builders have names only (majors/years are on invites).
 - Key results are **self-reported**: nothing checks them against the repo beyond the agent's instruction to only copy stated numbers.
 - **No UI to add a new version** (v2): only by editing the JSON. When it's built, it must run the same public-repo check (`_repo_is_public`) and agent limits before the agent. When it's built, its review must reuse `editor.render`/`collect(require_whys=True)` so it gets the "Explain your decisions" step.
 - WHY questions can be answered but not deleted or reworded in the UI; builders can't add their own WHYs.
@@ -102,7 +102,8 @@ Rules for the demo:
 - No deleting a whole exhibit, no comment moderation/deleting, no builders' profiles.
 - Mock-made exhibits (`aigc-detector`, `module-mentor`) have sample content and "View on GitHub" links that 404.
 - **Branding:** `assets/taisp_logo.svg`/`.png` isn't in the repo yet (text placeholder shown). The README title is typed by hand (Markdown can't read `APP_NAME`).
-- **Home/teammates gaps:** the opportunity feed is 4 hand-written samples (HOME_SPEC step 3 Telegram sync not built); Open Projects is a "Coming soon" page (step 4); no Telegram bot notifications (the website bell is the only ping); the Account avatar is a placeholder ("TS"), no login; invites and the bell are per browser (see login above); TESTING.md section (HOME_SPEC step 8) not written.
+- **Home/teammates gaps:** the opportunity feed is 4 hand-written fictional opportunities (HOME_SPEC step 3 Telegram sync not built; new ones via `?page=admin`); Open Projects is a "Coming soon" page (step 4); no Telegram bot notifications (the website bell is the only ping); the Account avatar shows fixed initials ("TS"), no login; invites and the bell are per browser (see login above).
+- **AI chat never run against the real API** (same as the agent): mock mode is tested end to end; live mode is written but untested.
 - Study Wing / profile not started (only after everything above).
 
 ## Stack and rules
@@ -219,5 +220,6 @@ Rules for the demo:
 
 ## Checks
 - `TESTING.md`: manual test checklist by feature (section 16 = I'm interested).
-- `.venv/bin/python scripts/check_exhibits.py`: line refs inside excerpts, pins inside 0–100, screenshots exist.
-- `.venv/bin/python scripts/make_placeholder.py`: redraws the placeholder screenshots.
+- `.venv/bin/python scripts/check_exhibits.py`: line refs inside excerpts, pins inside 0–100, screenshots exist, comment tags are Feedback/Question.
+- `.venv/bin/python scripts/make_screenshots.py`: redraws the demo screenshots.
+- `.venv/bin/python scripts/migrate_v2.py`: one-off migration of older data files (comment tags → Feedback/Question, invite tags/majors/years, opportunity difficulty).

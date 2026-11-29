@@ -21,12 +21,12 @@
   },
   "builders": [
     {
-      "name": "Placeholder Builder D",
+      "name": "Ethan Tan",
       "contact": "",
       "show": false
     },
     {
-      "name": "Placeholder Builder E",
+      "name": "Sarah Lee",
       "contact": "",
       "show": false
     }
@@ -38,7 +38,7 @@
   "built_on_by": [],
   "comments": [
     {
-      "who": "Placeholder Junior A",
+      "who": "Goh Wei Ling",
       "tag": "Feedback",
       "text": "Great example of 'built on'. You can actually see which Lecture Lens code you reused.",
       "time": "2026-11-28T09:15",
@@ -46,7 +46,7 @@
       "replies": []
     },
     {
-      "who": "Placeholder Junior C",
+      "who": "Benjamin Ong",
       "tag": "Question",
       "text": "Did NTULearn ever block you for making too many requests?",
       "time": "2026-11-28T10:40",
@@ -81,7 +81,7 @@
           ],
           "comments": [
             {
-              "who": "Placeholder Junior B",
+              "who": "Kavya Iyer",
               "tag": "Feedback",
               "text": "Cache the last sync and only refetch every 30 minutes, so the button can't hammer the server.",
               "time": "2026-11-27T21:05",
@@ -94,7 +94,7 @@
               "line": 13,
               "question": "Why timeout=10?",
               "answer": "NTULearn sometimes just hangs. Without timeout=10, the whole app froze during our demo rehearsal.",
-              "who": "Placeholder Builder D",
+              "who": "Ethan Tan",
               "source": "builder",
               "commit": null
             },
@@ -102,11 +102,16 @@
               "line": 16,
               "question": "Why dedupe the deadlines?",
               "answer": "Some assignments appear in two courses. dedupe() by title + due date stopped double nudges.",
-              "who": "Placeholder Builder D",
+              "who": "Ethan Tan",
               "source": "builder",
               "commit": null
             }
-          ]
+          ],
+          "ai_explanation": {
+            "text": "This goes through each of the student's courses and asks the course site for its assignments. timeout=10 means a slow server can't freeze the app, and raise_for_status stops on errors instead of silently showing an empty list. Each assignment is turned into a deadline the radar understands.",
+            "code_sha1": "85a92b2d7ae5",
+            "model": "seed"
+          }
         },
         {
           "n": 2,
@@ -124,7 +129,7 @@
           ],
           "comments": [
             {
-              "who": "Placeholder Junior",
+              "who": "Nur Izzati",
               "tag": "Feedback",
               "text": "Python's hash() of a string changes between runs unless PYTHONHASHSEED is set, so the directions aren't actually stable across restarts.",
               "time": "2026-11-27T10:44",
@@ -137,11 +142,16 @@
               "line": 4,
               "question": "Why hash the course name for the angle?",
               "answer": "Random angles looked messy and moved every refresh. Hashing the course name keeps each module in a stable slice of the radar.",
-              "who": "Placeholder Builder D",
+              "who": "Ethan Tan",
               "source": "builder",
               "commit": null
             }
-          ]
+          ],
+          "ai_explanation": {
+            "text": "This decides where a deadline sits on the radar. The closer the due date, the nearer the centre it is, up to a 7-day horizon. The angle comes from the course name, so every deadline from the same course lands in the same direction.",
+            "code_sha1": "cfaa0547e188",
+            "model": "seed"
+          }
         },
         {
           "n": 3,
@@ -158,7 +168,7 @@
           ],
           "comments": [
             {
-              "who": "Placeholder Junior A",
+              "who": "Goh Wei Ling",
               "tag": "Question",
               "text": "Where does effort_hours come from? Do students type it in?",
               "time": "2026-11-28T08:30",
@@ -166,7 +176,7 @@
               "replies": []
             },
             {
-              "who": "Placeholder Builder D",
+              "who": "Ethan Tan",
               "tag": "Feedback",
               "text": "We guess it from the assignment type and let you correct it. Most people never do, so the guess matters.",
               "time": "2026-11-28T09:50",
@@ -179,11 +189,16 @@
               "line": 4,
               "question": "Why divide effort by hours left?",
               "answer": "A 10-hour report due in 3 days beats a 20-minute quiz due tomorrow. Dividing effort by time left captured that in one line.",
-              "who": "Placeholder Builder D",
+              "who": "Ethan Tan",
               "source": "builder",
               "commit": null
             }
-          ]
+          ],
+          "ai_explanation": {
+            "text": "This picks the one deadline to nudge you about today. For each task you haven't started, it divides the hours of work it needs by the hours left before it's due. The task with the highest ratio is the most urgent, so that's the nudge.",
+            "code_sha1": "d1fc5d76c0d2",
+            "model": "seed"
+          }
         }
       ]
     }

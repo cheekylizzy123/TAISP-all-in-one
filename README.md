@@ -19,29 +19,31 @@ Open http://localhost:8501. The terminal stays busy while the app runs; stop it 
 
 | File | What it does |
 |---|---|
-| `app.py` | Router: `?e=<slug>` exhibit, `?page=submit` submit flow, `?page=mine` your submissions, else gallery |
-| `gallery.py` | Rooms as tabs, exhibit cards |
-| `exhibit_page.py` + `templates/exhibit.html` | The exhibit (version tabs, User/Builder modes, all in JS), discussion form, owner edit screen |
+| `app.py` | Router + the top bar on every page: `/` home, `?page=hall` Hackathon Wins, `?page=teammates`, `?page=invite-inbox`, `?page=open`, `?e=<slug>` exhibit, `?page=submit`, `?page=mine` |
+| `home_page.py` + `robot.py` | Home: opportunity feed, Your activity (with the robot mascot), doors |
+| `teammates_page.py` + `invites.py` + `inbox_page.py` | Find teammates: invites, "I'm interested", the poster's inbox |
+| `opportunities.py` + `admin_page.py` | Opportunity feed data (types, difficulty); hidden admin "Add to feed" form (`?page=admin`, needs `ADMIN_KEY`) |
+| `gallery.py` | Hackathon Wins: search, Year/Track filters, exhibit cards |
+| `exhibit_page.py` + `templates/exhibit.html` | The exhibit (User/Builder modes, code panel, project map; all in JS), discussion form, owner edit screen |
+| `ai_chat.py` | Builder mode AI chat: explains the selected pin's code (Claude Haiku), follow-up questions |
 | `mine_page.py` + `ownership.py` | "Your submissions": exhibits this browser owns (keys kept in a cookie), View / Edit |
-| `editor.py` | Shared editor (placard, pins: move/add/label/delete) for submit review and owner edits |
+| `editor.py` + `pin_editor.py` | Shared editor (pins with drag, WHY answers, placard, builders) for submit review and owner edits |
 | `exhibits.py` | Load/save exhibit JSON, comments, render the template |
-| `submit_page.py` | Submit form → agent log → review (drag pins, edit) → approve |
-| `agent.py` | Repo agent (Claude + GitHub read-only tools), mock mode, cache, cost log |
-| `github_repo.py` | Read-only GitHub API client (nothing from a repo is ever executed) |
+| `submit_page.py` | Submit form → public repo check → agent log → review → publish |
+| `agent.py` + `github_repo.py` + `code_files.py` | Repo agent (Claude + read-only GitHub tools), mock mode, cache, cost log. Nothing from a repo is ever executed |
 | `data/exhibits/*.json` | One file per exhibit (shape in CLAUDE.md) |
-| `data/mock/` | Recorded agent run + result + sample screenshot for mock mode / demo fallback |
-| `scripts/owner_link.py` | Make a private edit link for one builder: `.venv/bin/python scripts/owner_link.py <slug> "Name"` |
-| `scripts/check_exhibits.py` | Sanity check: line refs, pin ranges, screenshots |
-| `scripts/make_placeholder.py` | Redraws the placeholder screenshots |
+| `data/opportunities/`, `data/invites/` | Opportunity feed and open invites |
+| `data/mock/` | Recorded agent runs + results + screenshots for mock mode / demo fallback |
+| `scripts/check_exhibits.py` | Sanity check: line refs, pin ranges, screenshots, comment tags |
+| `scripts/make_screenshots.py` | Redraws the demo screenshots |
+| `scripts/migrate_v2.py` | One-off migration of older data files (comment tags, invite tags, opportunity difficulty) |
+
+Seed content is fictional demo data.
 
 ## Mock mode vs live agent
 
-With no `ANTHROPIC_API_KEY` (or `USE_MOCK=true`), the submit flow replays a recorded run. To rehearse, upload `data/mock/screenshot.png` as the screenshot. To use the real agent, set `ANTHROPIC_API_KEY` and `USE_MOCK=false` in `.env`. Each live run costs a few Opus calls; the submit page shows total spend.
+With no `ANTHROPIC_API_KEY` (or `USE_MOCK=true`), the submit flow replays a recorded run and the AI chat shows canned explanations. To rehearse, upload `data/mock/screenshot.png` as the screenshot. To use the real agent and AI chat, set `ANTHROPIC_API_KEY` and `USE_MOCK=false` in `.env`. The review screen shows what each submission cost.
 
 ## State of play
 
-Done: exhibit page (versions, two modes), discussion threads, gallery, submit flow with mock mode.
-Not yet:
-- live agent tested against the real API
-- real screenshots, videos and names in the seed exhibits (currently placeholders)
-- Study Wing / profile (only after everything else)
+See "Known gaps" in [CLAUDE.md](CLAUDE.md). Biggest ones: the live agent and AI chat haven't been run against the real API yet, there's no real login (ownership is per browser), and the seed screenshots are drawings.

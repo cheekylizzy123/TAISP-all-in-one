@@ -23,12 +23,12 @@
   },
   "builders": [
     {
-      "name": "Placeholder Builder A",
+      "name": "Marcus Lim",
       "contact": "builder.a@example.com",
       "show": true
     },
     {
-      "name": "Placeholder Builder B",
+      "name": "Hannah Koh",
       "contact": "",
       "show": false
     }
@@ -36,7 +36,7 @@
   "built_on_by": [],
   "comments": [
     {
-      "who": "Placeholder Junior",
+      "who": "Nur Izzati",
       "tag": "Question",
       "text": "Did you test with real seniors during the hackathon, or only afterwards?",
       "time": "2026-11-20T14:05",
@@ -44,7 +44,7 @@
       "replies": []
     },
     {
-      "who": "Placeholder Builder A",
+      "who": "Marcus Lim",
       "tag": "Feedback",
       "text": "Day 1 we tested with our own grandparents over video call. Do that in the first 6 hours; it changed our whole design.",
       "time": "2026-11-20T15:30",
@@ -52,7 +52,7 @@
       "replies": []
     },
     {
-      "who": "Placeholder Junior C",
+      "who": "Benjamin Ong",
       "tag": "Feedback",
       "text": "The v1 → v2 story is the most useful part for me. Seeing what you fixed after real users tried it beats any tutorial.",
       "time": "2026-11-26T09:40",
@@ -87,7 +87,7 @@
           ],
           "comments": [
             {
-              "who": "Placeholder Junior",
+              "who": "Nur Izzati",
               "tag": "Feedback",
               "text": "The exif_transpose tip saved me an hour on my own project. Didn't know phones did that.",
               "time": "2026-11-21T09:12",
@@ -100,7 +100,7 @@
               "line": 16,
               "question": "Why call exif_transpose before anything else?",
               "answer": "Phone photos store rotation in EXIF instead of rotating the pixels. Without exif_transpose, half our test photos came out sideways, and Claude described them as 'a person lying down'.",
-              "who": "Placeholder Builder A",
+              "who": "Marcus Lim",
               "source": "builder",
               "commit": null
             },
@@ -108,11 +108,16 @@
               "line": 17,
               "question": "Why shrink photos to 1024px?",
               "answer": "Images are billed by size. Shrinking to 1024px kept every photo readable and cut our token bill by about 4x compared to raw 12MP phone photos.",
-              "who": "Placeholder Builder A",
+              "who": "Marcus Lim",
               "source": "builder",
               "commit": null
             }
-          ]
+          ],
+          "ai_explanation": {
+            "text": "This function takes the photo Grandma uploads and gets it ready for the AI. It rotates it the right way up using the phone's EXIF data, shrinks it to at most 1024 pixels on its longest side, and saves it as a JPEG. A smaller image uploads faster and costs less to send to Claude, while still being clear enough to ask about.",
+            "code_sha1": "5e8dd9c9414b",
+            "model": "seed"
+          }
         },
         {
           "n": 2,
@@ -131,7 +136,7 @@
           ],
           "comments": [
             {
-              "who": "Placeholder Junior",
+              "who": "Nur Izzati",
               "tag": "Feedback",
               "text": "Tried this prompt pattern for our study-buddy bot. The '15 words' rule works way better than 'be concise'.",
               "time": "2026-11-22T20:40",
@@ -139,7 +144,7 @@
               "replies": []
             },
             {
-              "who": "Placeholder Junior 2",
+              "who": "Ryan Teo",
               "tag": "Feedback",
               "text": "max_tokens=60 can cut a question off mid-word in Chinese, since it uses more tokens per word.",
               "time": "2026-11-23T11:02",
@@ -152,7 +157,7 @@
               "line": 2,
               "question": "Why exactly ONE question per screen?",
               "answer": "Our first version asked three questions at once. Testers' grandparents answered only the first one and then felt they had 'failed'. One short question per screen fixed it.",
-              "who": "Placeholder Builder A",
+              "who": "Marcus Lim",
               "source": "builder",
               "commit": null
             },
@@ -160,7 +165,7 @@
               "line": 4,
               "question": "Why list the banned topics explicitly?",
               "answer": "A photo of a hospital visit got 'How did you feel when they passed?' in testing. Name the topics to avoid explicitly; don't hope the model guesses.",
-              "who": "Placeholder Builder A",
+              "who": "Marcus Lim",
               "source": "builder",
               "commit": null
             },
@@ -168,11 +173,16 @@
               "line": 9,
               "question": "Why max_tokens=60?",
               "answer": "A low max_tokens is a cheap backstop. If the prompt slips, the question still can't turn into a paragraph.",
-              "who": "Placeholder Builder A",
+              "who": "Marcus Lim",
               "source": "builder",
               "commit": null
             }
-          ]
+          ],
+          "ai_explanation": {
+            "text": "This is the instruction that shapes every question the app asks. It tells Claude to ask exactly one warm question under 15 words, based on what it sees in the photo, and to avoid sad topics like illness or money. The function below sends the photo and the conversation so far to Claude and returns the next question.",
+            "code_sha1": "ae0a547ce033",
+            "model": "seed"
+          }
         },
         {
           "n": 3,
@@ -190,7 +200,7 @@
           ],
           "comments": [
             {
-              "who": "Placeholder Junior",
+              "who": "Nur Izzati",
               "tag": "Feedback",
               "text": "If you outgrow JSON files, SQLite is one import away. But for a 2-day hack this was the right call.",
               "time": "2026-11-24T16:15",
@@ -198,7 +208,7 @@
               "replies": []
             },
             {
-              "who": "Placeholder Junior B",
+              "who": "Kavya Iyer",
               "tag": "Feedback",
               "text": "Reading every JSON file on each page load will get slow once someone has hundreds of stories.",
               "time": "2026-11-25T10:12",
@@ -211,7 +221,7 @@
               "line": 7,
               "question": "Why ensure_ascii=False?",
               "answer": "Stories had Chinese and Malay names in them. The default escapes them to \\u4e00-style junk, which made the files impossible to debug by eye.",
-              "who": "Placeholder Builder A",
+              "who": "Marcus Lim",
               "source": "builder",
               "commit": null
             },
@@ -219,11 +229,16 @@
               "line": 12,
               "question": "Why sort missing years as 9999?",
               "answer": "Lots of answers are 'I don't remember the year'. Sorting None crashed the timeline mid-demo-rehearsal; 9999 pushes them to the end instead.",
-              "who": "Placeholder Builder A",
+              "who": "Marcus Lim",
               "source": "builder",
               "commit": null
             }
-          ]
+          ],
+          "ai_explanation": {
+            "text": "This code saves each story as its own small JSON file inside a folder for that user. Keeping one file per story means saving one never overwrites another, and the timeline can just read every file in the folder. ensure_ascii=False keeps Chinese and Malay text readable in the files.",
+            "code_sha1": "3542ddee9943",
+            "model": "seed"
+          }
         },
         {
           "n": 4,
@@ -241,7 +256,7 @@
           ],
           "comments": [
             {
-              "who": "Placeholder Junior B",
+              "who": "Kavya Iyer",
               "tag": "Question",
               "text": "Isn't an unguessable link basically a password in the URL? What happens if someone forwards it?",
               "time": "2026-11-22T13:05",
@@ -249,7 +264,7 @@
               "replies": []
             },
             {
-              "who": "Placeholder Builder A",
+              "who": "Marcus Lim",
               "tag": "Feedback",
               "text": "Yes, exactly that risk. That's why v2 makes them expire after 7 days. For a 2-day hack it was the right trade-off.",
               "time": "2026-11-22T15:47",
@@ -262,7 +277,7 @@
               "line": 21,
               "question": "Why a share link instead of accounts?",
               "answer": "Making relatives sign up killed sharing. An unguessable link is 'good enough' security for a hackathon. (v2 makes them expire.)",
-              "who": "Placeholder Builder A",
+              "who": "Marcus Lim",
               "source": "builder",
               "commit": null
             },
@@ -270,22 +285,27 @@
               "line": 28,
               "question": "Why is read_only=True needed here?",
               "answer": "Before this flag, anyone with the link could add stories to Grandma's timeline. A cousin did. As a joke.",
-              "who": "Placeholder Builder A",
+              "who": "Marcus Lim",
               "source": "builder",
               "commit": null
             },
             {
               "line": 21,
               "question": "Why token_urlsafe(16) and not a shorter code?",
-              "answer": "Placeholder: 16 bytes gives about 128 bits of randomness, so links can't be guessed. A short code like 'ABC123' could be brute-forced in minutes.",
-              "who": "Placeholder Builder A",
+              "answer": "16 bytes gives about 128 bits of randomness, so links can't be guessed. A short code like 'ABC123' could be brute-forced in minutes.",
+              "who": "Marcus Lim",
               "source": "builder",
               "commit": null
             }
-          ]
+          ],
+          "ai_explanation": {
+            "text": "This creates the read-only link that family members open. It makes a long random token that can't be guessed, remembers which user it belongs to, and builds a URL with it. When someone opens the link, the app looks up the token and shows that user's timeline without asking them to log in.",
+            "code_sha1": "0bf3211e5e13",
+            "model": "seed"
+          }
         }
       ],
-      "key_results": "Placeholder: average answer length 3.1 minutes across 12 tester grandparents (vs 0.4 min with the text box)",
+      "key_results": "average answer length 3.1 minutes across 12 tester grandparents (vs 0.4 min with the text box)",
       "key_results_source": "README.md"
     },
     {
@@ -314,7 +334,7 @@
           ],
           "comments": [
             {
-              "who": "Placeholder Junior",
+              "who": "Nur Izzati",
               "tag": "Question",
               "text": "How did you transcribe Hokkien speech? Whisper doesn't list it as a language.",
               "time": "2026-11-25T13:20",
@@ -322,7 +342,7 @@
               "replies": []
             },
             {
-              "who": "Placeholder Builder A",
+              "who": "Marcus Lim",
               "tag": "Feedback",
               "text": "We transcribe as Mandarin, then ask Claude to rewrite it into Tai-lo. Not perfect, but testers understood it.",
               "time": "2026-11-25T18:02",
@@ -335,7 +355,7 @@
               "line": 11,
               "question": "Why name the Tai-lo romanisation?",
               "answer": "Asking for 'Hokkien' gave a random mix of characters and pinyin. Naming the romanisation system (Tai-lo) made the output consistent.",
-              "who": "Placeholder Builder A",
+              "who": "Marcus Lim",
               "source": "builder",
               "commit": null
             },
@@ -343,11 +363,16 @@
               "line": 17,
               "question": "Why add an English translation line?",
               "answer": "The senior reads the dialect line. The English line is what lets a grandchild who doesn't speak Hokkien follow along.",
-              "who": "Placeholder Builder A",
+              "who": "Marcus Lim",
               "source": "builder",
               "commit": null
             }
-          ]
+          ],
+          "ai_explanation": {
+            "text": "This lists the languages a senior can pick and adds the choice to the AI's instructions. For Hokkien it asks for romanised Tai-lo spelling, because there's no standard way to type it otherwise. It also asks for an English translation underneath, so younger family members can follow along.",
+            "code_sha1": "ef93b5fe3ae3",
+            "model": "seed"
+          }
         },
         {
           "n": 2,
@@ -364,7 +389,7 @@
           ],
           "comments": [
             {
-              "who": "Placeholder Junior A",
+              "who": "Goh Wei Ling",
               "tag": "Feedback",
               "text": "Love that you credited the junior who spotted the token bug. Makes me want to comment more.",
               "time": "2026-11-26T19:30",
@@ -377,11 +402,16 @@
               "line": 9,
               "question": "Why raise max_tokens to 120?",
               "answer": "A junior pointed out in the v1 discussion that 60 tokens cut off Chinese questions. Doubling it for two lines of text fixed it.",
-              "who": "Placeholder Builder A",
+              "who": "Marcus Lim",
               "source": "builder",
               "commit": null
             }
-          ]
+          ],
+          "ai_explanation": {
+            "text": "This sends the photo, the chat history and the chosen language to Claude and returns its next question. max_tokens caps how long the reply can be; it was raised to 120 in this version because questions in Chinese use more tokens and were getting cut off mid-sentence.",
+            "code_sha1": "69950bc7f313",
+            "model": "seed"
+          }
         },
         {
           "n": 3,
@@ -400,7 +430,7 @@
           ],
           "comments": [
             {
-              "who": "Placeholder Junior C",
+              "who": "Benjamin Ong",
               "tag": "Feedback",
               "text": "You could show the history list as an 'undo' button instead of only keeping it in the file.",
               "time": "2026-11-27T08:55",
@@ -413,11 +443,16 @@
               "line": 17,
               "question": "Why keep the old values in a history list?",
               "answer": "An auntie 'corrected' Grandpa's wedding year, and she was wrong. Keeping history meant we could put it back in one click.",
-              "who": "Placeholder Builder A",
+              "who": "Marcus Lim",
               "source": "builder",
               "commit": null
             }
-          ]
+          ],
+          "ai_explanation": {
+            "text": "This lets a family member correct a story without losing the original. Before applying the changes, it saves the old values into a history list inside the same file. That way an edit can always be undone, which matters when it's someone's memories.",
+            "code_sha1": "c1d3260f1e33",
+            "model": "seed"
+          }
         },
         {
           "n": 4,
@@ -435,7 +470,7 @@
           ],
           "comments": [
             {
-              "who": "Placeholder Junior B",
+              "who": "Kavya Iyer",
               "tag": "Question",
               "text": "Do expired links show a friendly message, or just an empty page?",
               "time": "2026-11-27T11:20",
@@ -448,97 +483,20 @@
               "line": 22,
               "question": "Why make links expire after 7 days?",
               "answer": "'Share links never expire' was on our Unfinished Business list. Storing an expiry next to the token was a 2-line fix once we sat down to do it.",
-              "who": "Placeholder Builder A",
+              "who": "Marcus Lim",
               "source": "builder",
               "commit": null
             }
-          ]
+          ],
+          "ai_explanation": {
+            "text": "Share links now expire. Each token is stored with the user it belongs to and an expiry time 7 days from now. When a link is opened, the app checks the time first and shows the timeline only if the link is still valid.",
+            "code_sha1": "29dd585e94d4",
+            "model": "seed"
+          }
         }
       ],
-      "key_results": "Placeholder: 18 of 20 dialect test answers transcribed understandably, up from 9 of 20 in v1",
+      "key_results": "18 of 20 dialect test answers transcribed understandably, up from 9 of 20 in v1",
       "key_results_source": "results/dialect_eval.md"
-    },
-    {
-      "id": "v3",
-      "label": "v3 · Placeholder",
-      "video": "",
-      "slides": "",
-      "screenshot": "data/screenshots/senior-memory-v2.png",
-      "commit": "",
-      "what_changed": "Placeholder: describe what changed in v3.",
-      "lesson": "Placeholder: what should juniors take away from v3? (This version reuses v2's screenshot and pins as an example.)",
-      "hotspots": [
-        {
-          "n": 1,
-          "label": "Language picker",
-          "x": 65,
-          "y": 5,
-          "timestamp": 6,
-          "user_text": "Pick the language Grandma is most comfortable in. Questions are asked in it, and she can answer in it too.",
-          "file": "i18n.py",
-          "start_line": 8,
-          "code": "LANGS = {\n    \"en\": \"English\",\n    \"zh\": \"Mandarin\",\n    \"nan\": \"Hokkien (romanised, Tai-lo)\",\n    \"ms\": \"Malay\",\n}\n\ndef question_prompt(lang):\n    return SYSTEM + f\"\\nAsk the question in {LANGS[lang]}.\" + (\n        \"\\nAdd an English translation in brackets.\" if lang != \"en\" else \"\"\n    )",
-          "highlight": [
-            11,
-            17
-          ],
-          "comments": [],
-          "whys": []
-        },
-        {
-          "n": 2,
-          "label": "Question in dialect",
-          "x": 66,
-          "y": 21,
-          "timestamp": 24,
-          "user_text": "The question now appears in the chosen language, with an English translation underneath for the family.",
-          "file": "prompts.py",
-          "start_line": 6,
-          "code": "def next_question(client, photo_b64, history, lang):\n    msg = client.messages.create(\n        model=MODEL,\n        max_tokens=120,\n        system=question_prompt(lang),\n        messages=build_messages(photo_b64, history),\n    )\n    return msg.content[0].text.strip()",
-          "highlight": [
-            9
-          ],
-          "comments": [],
-          "whys": []
-        },
-        {
-          "n": 3,
-          "label": "Edit a story",
-          "x": 55,
-          "y": 83,
-          "timestamp": 51,
-          "user_text": "Stories can now be fixed after saving: wrong year, misheard name, or a detail remembered later.",
-          "file": "storage.py",
-          "start_line": 14,
-          "code": "def update_story(user_id, story_id, changes):\n    path = STORIES / user_id / f\"{story_id}.json\"\n    story = json.loads(path.read_text())\n    story.setdefault(\"history\", []).append(\n        {k: story.get(k) for k in changes}\n    )\n    story.update(changes)\n    path.write_text(json.dumps(story, ensure_ascii=False))",
-          "highlight": [
-            17,
-            18,
-            19
-          ],
-          "comments": [],
-          "whys": []
-        },
-        {
-          "n": 4,
-          "label": "Expiring share links",
-          "x": 80,
-          "y": 5,
-          "timestamp": 70,
-          "user_text": "Share links now last 7 days, so an old forwarded link can't be used forever.",
-          "file": "share.py",
-          "start_line": 20,
-          "code": "def make_share_link(user_id, days=7):\n    token = secrets.token_urlsafe(16)\n    LINKS[token] = {\"user\": user_id, \"expires\": time.time() + days * 86400}\n    save_links(LINKS)\n    return f\"{BASE_URL}/?view={token}\"\n\nlink = LINKS.get(st.query_params.get(\"view\", \"\"))\nif link and link[\"expires\"] > time.time():\n    show_timeline(link[\"user\"], read_only=True)\n    st.stop()",
-          "highlight": [
-            22,
-            27
-          ],
-          "comments": [],
-          "whys": []
-        }
-      ],
-      "key_results": "Placeholder: replace with v3's reported results",
-      "key_results_source": null
     }
   ],
   "year": 2026,

@@ -6,8 +6,8 @@
   "award": "",
   "repo": "",
   "placard": {
-    "problem": "Placeholder: students can't search inside lecture videos and slides; the course site only searches titles.",
-    "how": "Placeholder: a search API that embeds every slide and transcript chunk once, finds the closest chunks to a question, re-ranks them, and asks Claude for a short answer with citations.",
+    "problem": "students can't search inside lecture videos and slides; the course site only searches titles.",
+    "how": "a search API that embeds every slide and transcript chunk once, finds the closest chunks to a question, re-ranks them, and asks Claude for a short answer with citations.",
     "stack": [
       "Python",
       "FastAPI",
@@ -15,13 +15,13 @@
       "Claude API"
     ],
     "unfinished": [
-      "Placeholder: no auth on the endpoint",
-      "Placeholder: index rebuild takes 6 minutes"
+      "no auth on the endpoint",
+      "index rebuild takes 6 minutes"
     ]
   },
   "builders": [
     {
-      "name": "Placeholder Builder K",
+      "name": "Jonathan Chua",
       "contact": "",
       "show": false
     }
@@ -37,8 +37,8 @@
       "screenshot": null,
       "commit": "",
       "what_changed": "",
-      "lesson": "Placeholder: retrieval quality mattered more than the prompt. A re-ranker fixed most bad answers.",
-      "key_results": "Placeholder: top-3 retrieval hit rate 87% on 120 hand-labelled questions",
+      "lesson": "retrieval quality mattered more than the prompt. A re-ranker fixed most bad answers.",
+      "key_results": "top-3 retrieval hit rate 87% on 120 hand-labelled questions",
       "key_results_source": null,
       "diagram": {
         "nodes": [
@@ -119,11 +119,16 @@
               "line": 14,
               "question": "Why fetch 20 and keep only 5?",
               "answer": "Asking the index for 20 and re-ranking down to 5 fixed most wrong answers. Vector search alone is a rough first pass.",
-              "who": "Placeholder Builder K",
+              "who": "Jonathan Chua",
               "source": "builder",
               "commit": null
             }
-          ]
+          ],
+          "ai_explanation": {
+            "text": "This is the /search endpoint the student app calls. It turns the question into a vector, fetches the 20 closest chunks, re-ranks them and keeps the best few. Then it asks Claude for a short answer and returns it together with the sources it used.",
+            "code_sha1": "ae8690061aea",
+            "model": "seed"
+          }
         },
         {
           "n": 2,
@@ -140,7 +145,12 @@
             10
           ],
           "comments": [],
-          "whys": []
+          "whys": [],
+          "ai_explanation": {
+            "text": "This turns a piece of text into an embedding vector. The lru_cache remembers recent results, so asking the same question twice doesn't run the model again. Normalising the vectors makes the similarity search below a simple dot product.",
+            "code_sha1": "dacd8a42cdd3",
+            "model": "seed"
+          }
         },
         {
           "n": 3,
@@ -157,7 +167,12 @@
             23
           ],
           "comments": [],
-          "whys": []
+          "whys": [],
+          "ai_explanation": {
+            "text": "This builds the search index once from every slide and transcript chunk. It embeds each chunk, stores the vectors in a FAISS index and returns it. IndexFlatIP compares vectors by inner product, which matches the normalised embeddings.",
+            "code_sha1": "91edff2dc9b7",
+            "model": "seed"
+          }
         },
         {
           "n": 4,
@@ -173,7 +188,12 @@
             1
           ],
           "comments": [],
-          "whys": []
+          "whys": [],
+          "ai_explanation": {
+            "text": "This writes the final answer. It labels each retrieved chunk with its lecture and slide, sends them to Claude with the question, and tells it to answer only from those excerpts and cite each one. That keeps answers grounded in the course material.",
+            "code_sha1": "26607b49115c",
+            "model": "seed"
+          }
         }
       ]
     }

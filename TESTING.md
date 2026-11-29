@@ -127,6 +127,11 @@ Needs internet (the check is one unauthenticated GitHub call). Works in mock mod
 - [ ] Every checkbox (submit "I own or wrote this", builders' "Show contact") is a 22px box with a 2px dark border, white when empty, purple with a white tick when checked.
 - [ ] Clicking the label text toggles it; Tab shows an orange focus ring; Space toggles it.
 
+## 21b. No placeholders
+- [ ] Nowhere in the app (home, Find teammates, gallery, every exhibit in both modes, submit mock drafts) shows "placeholder", "Sample", "[Scholar A]", "Builder 1", "TODO" or "lorem"; the drawn screenshots have no "PLACEHOLDER" stamp.
+- [ ] Senior Memory has only v1 and v2.
+- [ ] `.venv/bin/python scripts/check_exhibits.py` says "all exhibits OK".
+
 ## 22. Full demo run (before presenting)
 Fresh browser window, mock mode.
 - [ ] Home → robot click → step 03 → Hackathon Wins → Senior Memory → User mode steps → Project map v1 → v2.

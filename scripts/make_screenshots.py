@@ -1,7 +1,7 @@
-"""Draw placeholder screenshots for the seed exhibits.
+"""Draw the demo screenshots, photos and wiring diagrams for the seed exhibits and the mock submissions.
 
-Run: .venv/bin/python scripts/make_placeholder.py
-Replace the PNGs in data/screenshots/ with real screenshots later; hotspot
+Run: .venv/bin/python scripts/make_screenshots.py
+Swap in real screenshots in data/screenshots/ any time; hotspot
 x/y in the JSON are percentages of these 1280x800 layouts.
 """
 from pathlib import Path
@@ -29,7 +29,7 @@ def card(d, box, fill="white"):
 
 
 def stamp(d):
-    d.text((W - 300, H - 28), "PLACEHOLDER SCREENSHOT", font=font(16), fill="#BBB")
+    pass  # (no corner label: these drawings are the demo screenshots)
 
 
 def senior_memory(v2=False):
@@ -257,7 +257,7 @@ def hardware_photo(title, parts, wires):
             for y in range(box[1] + 34, box[3] - 10, 12):
                 d.line([box[0] + 12, y, box[2] - 12, y], fill="#BBB", width=4)
     d.text((24, 20), title, font=font(26), fill="#F3E9DC")
-    d.text((W - 300, H - 28), "PLACEHOLDER PHOTO", font=font(16), fill="#C9B8A6")
+    pass  # (no corner label: these drawings are the demo screenshots)
     return img
 
 
@@ -282,7 +282,7 @@ def wiring_diagram(title, boxes, links):
         d.line([x0, y0, mid, y0, mid, y1, x1, y1], fill=colour, width=4, joint="curve")
         for (x, y) in ((x0, y0), (x1, y1)):
             d.ellipse([x - 5, y - 5, x + 5, y + 5], fill=colour)
-    d.text((W - 300, H - 28), "PLACEHOLDER DIAGRAM", font=font(16), fill="#BBB")
+    pass  # (no corner label: these drawings are the demo screenshots)
     return img
 
 

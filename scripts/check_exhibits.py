@@ -16,6 +16,8 @@ for ex in list_exhibits():
         if None in ids or len(set(ids)) != len(ids):
             problems.append(f"{ex['slug']} {label}: every comment needs a unique id")
         for c in thread:
+            if c.get("tag") not in ("Feedback", "Question"):
+                problems.append(f"{ex['slug']} {label}: comment tag must be Feedback or Question (run scripts/migrate_v2.py)")
             if not isinstance(c.get("replies", []), list) or any("replies" in r for r in c.get("replies", [])):
                 problems.append(f"{ex['slug']} {label}: replies must be a flat list (one level deep)")
     if "year" in ex and not isinstance(ex["year"], int):
@@ -48,9 +50,11 @@ for ex in list_exhibits():
             end = start + len(h.get("code", "").split("\n")) - 1
             if "notes" in h:
                 problems.append(f"{where} pin {h['n']}: old 'notes' field (now 'whys' / 'ai_comments')")
-            for gone in ("ai_explanation", "ai_comments"):
-                if gone in h:
-                    problems.append(f"{where} pin {h['n']}: retired field {gone!r} (Builder mode shows WHYs only)")
+            if "ai_comments" in h:
+                problems.append(f"{where} pin {h['n']}: retired field 'ai_comments'")
+            ai = h.get("ai_explanation")
+            if ai is not None and not (isinstance(ai, dict) and str(ai.get("text") or "").strip()):
+                problems.append(f"{where} pin {h['n']}: ai_explanation must be {{text, code_sha1, model}}")
             for w in h.get("whys", []):
                 if not str(w.get("question", "")).strip():
                     problems.append(f"{where} pin {h['n']}: WHY on line {w.get('line')} has no question")
