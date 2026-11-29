@@ -39,9 +39,9 @@ for ex in list_exhibits():
             end = start + len(h.get("code", "").split("\n")) - 1
             if "notes" in h:
                 problems.append(f"{where} pin {h['n']}: old 'notes' field (now 'whys' / 'ai_comments')")
-            for c in h.get("ai_comments", []):
-                if not str(c.get("text", "")).strip():
-                    problems.append(f"{where} pin {h['n']}: empty AI comment on line {c.get('line')}")
+            for gone in ("ai_explanation", "ai_comments"):
+                if gone in h:
+                    problems.append(f"{where} pin {h['n']}: retired field {gone!r} (Builder mode shows WHYs only)")
             for w in h.get("whys", []):
                 if not str(w.get("question", "")).strip():
                     problems.append(f"{where} pin {h['n']}: WHY on line {w.get('line')} has no question")
@@ -51,8 +51,7 @@ for ex in list_exhibits():
                     problems.append(f"{where} pin {h['n']}: answered WHY on line {w.get('line')} has no 'who'")
                 if w.get("source") == "commit" and not w.get("commit"):
                     problems.append(f"{where} pin {h['n']}: commit-sourced WHY needs a commit SHA")
-            refs = (list(h.get("highlight", [])) + [c["line"] for c in h.get("ai_comments", [])]
-                    + [w["line"] for w in h.get("whys", [])])
+            refs = list(h.get("highlight", [])) + [w["line"] for w in h.get("whys", [])]
             bad = [r for r in refs if not start <= r <= end]
             if bad:
                 problems.append(f"{where} hotspot {h['n']}: lines {bad} outside {start}-{end}")

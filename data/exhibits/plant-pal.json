@@ -110,7 +110,6 @@
             4,
             7
           ],
-          "ai_explanation": "Gives every pin a name in one header file, so the rest of the firmware never uses raw pin numbers.",
           "comments": [],
           "whys": [
             {
@@ -121,8 +120,7 @@
               "source": "builder",
               "commit": null
             }
-          ],
-          "ai_comments": []
+          ]
         },
         {
           "n": 2,
@@ -143,7 +141,6 @@
             22,
             25
           ],
-          "ai_explanation": "Averages 10 readings to smooth out noise, then maps the raw value onto 0–100% using two hand-measured calibration points.",
           "comments": [],
           "whys": [
             {
@@ -154,8 +151,7 @@
               "source": "builder",
               "commit": null
             }
-          ],
-          "ai_comments": []
+          ]
         },
         {
           "n": 3,
@@ -176,7 +172,6 @@
             41,
             45
           ],
-          "ai_explanation": "Clears the screen buffer, prints the moisture in large text, then pushes the buffer to the display.",
           "comments": [],
           "whys": [
             {
@@ -187,8 +182,7 @@
               "source": "builder",
               "commit": null
             }
-          ],
-          "ai_comments": []
+          ]
         },
         {
           "n": 4,
@@ -209,7 +203,6 @@
             55,
             60
           ],
-          "ai_explanation": "Waters only below the dry threshold, and always for a fixed maximum time, so a bad reading can't leave the pump running.",
           "comments": [
             {
               "who": "Placeholder Junior",
@@ -227,8 +220,7 @@
               "source": "builder",
               "commit": null
             }
-          ],
-          "ai_comments": []
+          ]
         },
         {
           "n": 5,
@@ -246,10 +238,8 @@
           "start_line": 1,
           "code": "",
           "highlight": [],
-          "ai_explanation": "",
           "comments": [],
-          "whys": [],
-          "ai_comments": []
+          "whys": []
         }
       ]
     }

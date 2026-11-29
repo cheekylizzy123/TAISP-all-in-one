@@ -79,7 +79,6 @@
             16,
             17
           ],
-          "ai_explanation": "Opens the uploaded image, rotates it upright using the phone's EXIF data, shrinks it to at most 1024px and re-saves it as a JPEG. Smaller images mean faster, cheaper Claude vision calls.",
           "comments": [
             {
               "who": "Placeholder Junior",
@@ -105,16 +104,6 @@
               "source": "builder",
               "commit": null
             }
-          ],
-          "ai_comments": [
-            {
-              "line": 15,
-              "text": "Opens the uploaded file as a Pillow image."
-            },
-            {
-              "line": 20,
-              "text": "Returns the compressed JPEG bytes."
-            }
           ]
         },
         {
@@ -132,7 +121,6 @@
             4,
             9
           ],
-          "ai_explanation": "A system prompt limits Claude to one short, kind question and bans upsetting topics. next_question sends the photo plus the conversation so far, and caps the reply at 60 tokens.",
           "comments": [
             {
               "who": "Placeholder Junior",
@@ -172,16 +160,6 @@
               "source": "builder",
               "commit": null
             }
-          ],
-          "ai_comments": [
-            {
-              "line": 6,
-              "text": "Defines the function that asks Claude for the next question."
-            },
-            {
-              "line": 13,
-              "text": "Returns just the question text, trimmed."
-            }
           ]
         },
         {
@@ -198,7 +176,6 @@
             7,
             12
           ],
-          "ai_explanation": "Each story is saved as its own JSON file in a per-user folder. timeline() reads them all back and sorts by year, putting stories with no year at the end.",
           "comments": [
             {
               "who": "Placeholder Junior",
@@ -230,16 +207,6 @@
               "source": "builder",
               "commit": null
             }
-          ],
-          "ai_comments": [
-            {
-              "line": 5,
-              "text": "Creates the user's folder if it doesn't exist yet."
-            },
-            {
-              "line": 11,
-              "text": "Loads every saved story file back into memory."
-            }
           ]
         },
         {
@@ -256,7 +223,6 @@
             21,
             28
           ],
-          "ai_explanation": "Creates a random, unguessable token that points at a user's timeline. When someone opens the app with ?view=<token>, they see that timeline in read-only mode and nothing else.",
           "comments": [
             {
               "who": "Placeholder Junior B",
@@ -291,20 +257,10 @@
             {
               "line": 21,
               "question": "Why token_urlsafe(16) and not a shorter code?",
-              "answer": "",
-              "who": "",
-              "source": null,
+              "answer": "Placeholder: 16 bytes gives about 128 bits of randomness, so links can't be guessed. A short code like 'ABC123' could be brute-forced in minutes.",
+              "who": "Placeholder Builder A",
+              "source": "builder",
               "commit": null
-            }
-          ],
-          "ai_comments": [
-            {
-              "line": 22,
-              "text": "Remembers which user this token belongs to."
-            },
-            {
-              "line": 26,
-              "text": "Reads the ?view= token from the page URL."
             }
           ]
         }
@@ -336,7 +292,6 @@
             11,
             17
           ],
-          "ai_explanation": "A table of supported languages, and a helper that adds a 'reply in this language' line to the system prompt. Non-English questions also get an English translation so family members can follow.",
           "comments": [
             {
               "who": "Placeholder Junior",
@@ -368,8 +323,7 @@
               "source": "builder",
               "commit": null
             }
-          ],
-          "ai_comments": []
+          ]
         },
         {
           "n": 2,
@@ -384,7 +338,6 @@
           "highlight": [
             9
           ],
-          "ai_explanation": "Same call as v1, but the system prompt now depends on the chosen language, and max_tokens doubled to fit the question plus its translation.",
           "comments": [
             {
               "who": "Placeholder Junior A",
@@ -402,8 +355,7 @@
               "source": "builder",
               "commit": null
             }
-          ],
-          "ai_comments": []
+          ]
         },
         {
           "n": 3,
@@ -420,7 +372,6 @@
             18,
             19
           ],
-          "ai_explanation": "Loads a saved story, stores the old values of the changed fields in a history list, then applies the edits and saves. Nothing is ever lost.",
           "comments": [
             {
               "who": "Placeholder Junior C",
@@ -438,8 +389,7 @@
               "source": "builder",
               "commit": null
             }
-          ],
-          "ai_comments": []
+          ]
         },
         {
           "n": 4,
@@ -455,7 +405,6 @@
             22,
             27
           ],
-          "ai_explanation": "Each share token now stores an expiry time 7 days ahead. A link only works if the token exists and hasn't expired yet.",
           "comments": [
             {
               "who": "Placeholder Junior B",
@@ -473,8 +422,7 @@
               "source": "builder",
               "commit": null
             }
-          ],
-          "ai_comments": []
+          ]
         }
       ],
       "key_results": "Placeholder: 18 of 20 dialect test answers transcribed understandably, up from 9 of 20 in v1",
@@ -504,10 +452,8 @@
             11,
             17
           ],
-          "ai_explanation": "A table of supported languages, and a helper that adds a 'reply in this language' line to the system prompt. Non-English questions also get an English translation so family members can follow.",
           "comments": [],
-          "whys": [],
-          "ai_comments": []
+          "whys": []
         },
         {
           "n": 2,
@@ -522,10 +468,8 @@
           "highlight": [
             9
           ],
-          "ai_explanation": "Same call as v1, but the system prompt now depends on the chosen language, and max_tokens doubled to fit the question plus its translation.",
           "comments": [],
-          "whys": [],
-          "ai_comments": []
+          "whys": []
         },
         {
           "n": 3,
@@ -542,10 +486,8 @@
             18,
             19
           ],
-          "ai_explanation": "Loads a saved story, stores the old values of the changed fields in a history list, then applies the edits and saves. Nothing is ever lost.",
           "comments": [],
-          "whys": [],
-          "ai_comments": []
+          "whys": []
         },
         {
           "n": 4,
@@ -561,10 +503,8 @@
             22,
             27
           ],
-          "ai_explanation": "Each share token now stores an expiry time 7 days ahead. A link only works if the token exists and hasn't expired yet.",
           "comments": [],
-          "whys": [],
-          "ai_comments": []
+          "whys": []
         }
       ],
       "key_results": "Placeholder: replace with v3's reported results",

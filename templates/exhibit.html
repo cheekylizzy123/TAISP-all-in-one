@@ -110,17 +110,13 @@
   .code-head h2 { font-family: var(--head); font-size: 22px; margin: 2px 0 0; color: #fff; }
   .path { font-family: var(--mono); font-size: 12px; color: var(--soft); }
   .path a.gh { color: var(--accent); }
-  .ai { background: var(--soft); color: var(--ink); border-radius: 8px; padding: 10px 12px; margin-bottom: 10px; line-height: 1.5; font-size: 13.5px; }
-  .ai .label { color: var(--primary); display: block; margin-bottom: 3px; }
   .code { background: #173238; border-radius: 10px; padding: 10px 0; overflow-x: auto; font-family: var(--mono); font-size: 13px; line-height: 1.6; }
   .ln { display: flex; white-space: pre; padding-right: 14px; min-width: max-content; }
   .ln .no { flex: none; width: 48px; text-align: right; padding-right: 14px; color: #5f8590; user-select: none; }
   .ln.hl { background: rgba(82, 171, 152, .2); box-shadow: inset 3px 0 0 var(--accent); }
   .ln.hl .no { color: var(--accent); }
   .tk-kw { color: #f0a6ca; } .tk-str { color: #b8e2a0; } .tk-com { color: #7fa3ad; font-style: italic; } .tk-num { color: #f7c08a; } .tk-fn { color: #9cd3ff; }
-  /* AI comments: light. WHYs: prominent. Both sit between code lines. */
-  .aic { margin: 2px 14px 4px 62px; padding: 4px 10px; border-left: 2px dashed #5f8590; color: #a9c3ca; font-family: var(--body); font-size: 12.5px; white-space: normal; line-height: 1.4; }
-  .aic .label { color: #7fa3ad; margin-right: 8px; font-size: 10px; }
+  /* WHY cards sit between code lines. */
   .why { margin: 6px 14px 8px 62px; background: var(--card); color: var(--ink); border-radius: 8px; padding: 10px 12px; font-family: var(--body); white-space: normal; line-height: 1.45; font-size: 13.5px; border-left: 5px solid var(--accent); }
   .why .label { display: block; margin-bottom: 4px; color: var(--primary); }
   .why b { display: block; margin-bottom: 3px; }
@@ -430,7 +426,7 @@ function renderStep() {
     <div class="dots">${hs.map((_, i) => `<i class="${i <= state.sel ? "on" : ""}"></i>`).join("")}</div>
     <h2>${esc(h.label)}</h2>
     ${partLine(h)}
-    <p>${esc(h.user_text || h.ai_explanation || (h.part || {}).role || "")}</p>
+    <p>${esc(h.user_text || (h.part || {}).role || "")}</p>
     <div class="step-nav">
       <button class="btn ghost" id="back" ${state.sel === 0 ? "disabled" : ""}>← Back</button>
       <button class="btn primary" id="next" ${state.sel === hs.length - 1 ? "disabled" : ""}>Next →</button>
@@ -511,13 +507,11 @@ function renderCode() {
   const start = Number(h.start_line) || 1;
   const hl = new Set((h.highlight || []).map(Number));
   const byLine = (list) => { const m = {}; (list || []).forEach((x, i) => (m[x.line] ||= []).push([x, i])); return m; };
-  const aic = byLine(h.ai_comments), whys = byLine(h.whys);
+  const whys = byLine(h.whys);
   const repo = safeUrl(EX.repo).replace(/\/+$/, "");
   const lines = (h.code || "").split("\n").map((ln, k) => {
     const no = start + k;
     let html = `<div class="ln${hl.has(no) ? " hl" : ""}"><span class="no">${no}</span><span>${highlight(ln) || " "}</span></div>`;
-    for (const [c] of aic[no] || [])
-      html += `<div class="aic"><span class="label">AI comment</span>${esc(c.text)}</div>`;
     for (const [w, wi] of whys[no] || []) {
       if (String(w.answer || "").trim()) {
         const commit = w.source === "commit" && w.commit
@@ -536,7 +530,6 @@ function renderCode() {
       <div class="path">${esc(h.file)}${h.file ? sourceLink(h) : ""}</div>
     </div>
     ${partCard(h)}
-    ${h.ai_explanation ? `<div class="ai"><span class="label">AI explanation</span>${esc(h.ai_explanation)}</div>` : ""}
     ${h.code ? `<div class="code">${lines}</div>` : `<p class="nocode">No code for this ${IS_HW ? "part" : "pin"}.</p>`}`;
 }
 

@@ -27,13 +27,14 @@ def _pin(h):
     pin = dict(h)
     pin["pid"] = new_pid()
     pin.pop("notes", None)
-    pin["ai_comments"] = list(h.get("ai_comments") or [])
+    pin.pop("ai_comments", None)
+    pin.pop("ai_explanation", None)
     pin["whys"] = [dict(w, wid=new_pid()) for w in h.get("whys") or []]
     return pin
 
 
-def _aic_text(comments):
-    return "\n".join(f"{c['line']} | {c['text']}" for c in comments or [])
+def _remove_why(pin, wid):
+    pin["whys"] = [w for w in pin.get("whys", []) if w.get("wid") != wid]
 
 
 def _use_suggestion(key, text):
@@ -186,7 +187,7 @@ def apply_pin_event(es, ev):
 
 def _add_pin(es):
     pin = {"pid": new_pid(), "label": "", "x": 50, "y": 50, "user_text": "", "file": "", "code": "",
-           "start_line": 1, "highlight": [], "ai_explanation": "", "ai_comments": [], "whys": [], "comments": []}
+           "start_line": 1, "highlight": [], "whys": [], "comments": []}
     es["pins"].append(pin)
     es["sel"] = pin["pid"]
     es["round"] += 1
@@ -319,13 +320,10 @@ def render(es, p, rooms):
                 c1.text_input("Role (what this part does)", pt.get("role", ""), key=k("prole"))
                 c2.text_input("Datasheet link (optional)", pt.get("datasheet", ""), key=k("pds"))
             st.text_area("What it does (for users)", pin.get("user_text", ""), key=k("user"), height=70)
-            st.text_area("AI explanation (for builders)", pin.get("ai_explanation", ""), key=k("ai"), height=90)
             a, b = st.columns([1, 3])
             a.number_input("First line number", min_value=1, value=int(pin.get("start_line") or 1), key=k("start"))
             b.text_input("Highlighted lines (comma-separated)", ", ".join(map(str, pin.get("highlight", []))), key=k("hl"))
             st.text_area("Code excerpt", pin.get("code", ""), key=k("code"), height=200)
-            st.text_area("AI comments (one per line: line | comment). Edit them, or delete a line to remove it.",
-                         _aic_text(pin.get("ai_comments")), key=k("aic"), height=90)
 
 
 def _explain_decisions(es, p, num):
@@ -335,10 +333,9 @@ def _explain_decisions(es, p, num):
     if not items:
         st.caption("No WHY questions for this version.")
         return
-    need = min(2, len(items))
     answered = sum(1 for _, _, w in items if (st.session_state.get(f"{p}_why_{w['wid']}", w.get("answer")) or "").strip())
-    st.caption(f"The agent spotted decisions only you can explain. Answer at least {need} of {len(items)} to publish; "
-               f"skip the rest (visitors can then ask about them). Answered so far: **{answered}**.")
+    st.caption(f"The agent flagged {len(items)} decision{'s' if len(items) != 1 else ''} only you can explain. Answer every one, "
+               f"or remove a flag that isn't a real decision. Answered so far: **{answered} of {len(items)}**.")
     for i, pin, w in items:
         key = f"{p}_why_{w['wid']}"
         with st.container(border=True):
@@ -355,25 +352,12 @@ def _explain_decisions(es, p, num):
                 c1, c2 = st.columns([5, 1], vertical_alignment="center")
                 c1.caption(f"From commit {sug.get('commit', '')}: “{sug['text']}”")
                 c2.button("Use this", key=f"{p}_use_{w['wid']}", on_click=_use_suggestion, args=(key, sug["text"]), width="stretch")
-
-
-def _parse_aic(text, first, last, i, errors):
-    out = []
-    for line in (text or "").splitlines():
-        if not line.strip():
-            continue
-        num, sep, body = line.partition("|")
-        if not sep or not num.strip().isdigit() or not body.strip():
-            errors.append(f"Pin {i}: AI comment '{line.strip()[:40]}' should look like 'line | comment'.")
-        elif not first <= int(num) <= last:
-            errors.append(f"Pin {i}: AI comment on line {num.strip()} is outside the excerpt ({first}–{last}).")
-        else:
-            out.append({"line": int(num), "text": body.strip()})
-    return out
+            st.button("Not a real decision: remove", key=f"{p}_rmwhy_{w['wid']}", type="tertiary",
+                      on_click=_remove_why, args=(pin, w["wid"]))
 
 
 def collect(es, p, require_whys=False, answerer=None):
-    """require_whys: the submit review needs at least 2 WHYs answered (or all, if fewer).
+    """require_whys: the submit review needs every remaining WHY answered (or removed).
     answerer: whose name goes on new answers (default: the first builder)."""
     """Read the editor's widgets. Returns (values, errors)."""
     ss = st.session_state
@@ -425,14 +409,12 @@ def collect(es, p, require_whys=False, answerer=None):
             kept["part"] = part if any(part.values()) else None
         kept.update({
             "n": i, "label": label, "file": (g("file") or "").strip(), "user_text": (g("user") or "").strip(),
-            "ai_explanation": (g("ai") or "").strip(), "start_line": int(g("start") or 1),
+            "start_line": int(g("start") or 1),
             "highlight": [int(x) for x in re.findall(r"\d+", g("hl") or "")], "code": g("code") or "",
         })
-        kept.pop("notes", None)
+        for gone in ("notes", "ai_explanation", "ai_comments"):  # retired fields
+            kept.pop(gone, None)
         kept.setdefault("comments", [])
-        first = kept["start_line"]
-        last = first + max(0, len(kept["code"].split("\n")) - 1)
-        kept["ai_comments"] = _parse_aic(g("aic") if g("aic") is not None else _aic_text(pin.get("ai_comments")), first, last, i, errors)
         whys = []
         for w in pin.get("whys", []):
             answer = (ss.get(f"{p}_why_{w['wid']}", w.get("answer")) or "").strip()
@@ -464,11 +446,11 @@ def collect(es, p, require_whys=False, answerer=None):
             if w["answer"] and not w["who"]:
                 w["who"] = names[0] if names else "the builder"
     all_whys = [w for pin in pins for w in pin["whys"]]
-    if require_whys and all_whys:
-        need = min(2, len(all_whys))
-        done = sum(1 for w in all_whys if w["answer"])
-        if done < need:
-            errors.append(f"Explain your decisions: answer at least {need} WHY question{'s' if need > 1 else ''} ({done} answered so far).")
+    if require_whys:
+        open_whys = sum(1 for w in all_whys if not w["answer"])
+        if open_whys:
+            errors.append(f"Explain your decisions: {open_whys} WHY question{'s are' if open_whys > 1 else ' is'} still unanswered. "
+                          "Answer each one, or remove it if it isn't a real decision.")
 
     values = {
         "builders": builders,

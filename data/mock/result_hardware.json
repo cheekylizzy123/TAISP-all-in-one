@@ -64,14 +64,7 @@
         33,
         35
       ],
-      "ai_explanation": "Takes five readings and returns the median, so a single bad echo (from a hand or a cup) doesn't trigger a warning.",
       "comments": [],
-      "ai_comments": [
-        {
-          "line": 32,
-          "text": "Takes five distance readings in a row."
-        }
-      ],
       "whys": [
         {
           "line": 35,
@@ -107,9 +100,7 @@
         2,
         3
       ],
-      "ai_explanation": "Names every pin once so the rest of the firmware never uses raw numbers.",
       "comments": [],
-      "ai_comments": [],
       "whys": []
     },
     {
@@ -132,14 +123,7 @@
         48,
         51
       ],
-      "ai_explanation": "Reads the DHT22 at most every 2 seconds (its limit) and keeps the last good value when a read fails.",
       "comments": [],
-      "ai_comments": [
-        {
-          "line": 49,
-          "text": "Reads the temperature in °C."
-        }
-      ],
       "whys": [
         {
           "line": 48,
@@ -168,9 +152,7 @@
       "code": "",
       "start_line": 1,
       "highlight": [],
-      "ai_explanation": "",
       "comments": [],
-      "ai_comments": [],
       "whys": []
     },
     {
@@ -193,9 +175,7 @@
         63,
         66
       ],
-      "ai_explanation": "Draws the distance in big text and the climate below it, then pushes the frame to the screen.",
       "comments": [],
-      "ai_comments": [],
       "whys": []
     }
   ],

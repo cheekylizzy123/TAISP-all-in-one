@@ -75,7 +75,6 @@
             13,
             16
           ],
-          "ai_explanation": "Loops through each course, fetches its assignments with a 10-second timeout, converts them into one common format and removes duplicates.",
           "comments": [
             {
               "who": "Placeholder Junior B",
@@ -101,8 +100,7 @@
               "source": "builder",
               "commit": null
             }
-          ],
-          "ai_comments": []
+          ]
         },
         {
           "n": 2,
@@ -118,7 +116,6 @@
             3,
             4
           ],
-          "ai_explanation": "Turns a deadline into a point: distance from the centre is time left (capped at one week), and the angle is fixed per course so each course has its own direction.",
           "comments": [
             {
               "who": "Placeholder Junior",
@@ -136,8 +133,7 @@
               "source": "builder",
               "commit": null
             }
-          ],
-          "ai_comments": []
+          ]
         },
         {
           "n": 3,
@@ -152,7 +148,6 @@
           "highlight": [
             4
           ],
-          "ai_explanation": "Scores each unstarted task by estimated effort divided by hours left, and nudges about the highest-scoring one.",
           "comments": [
             {
               "who": "Placeholder Junior A",
@@ -176,8 +171,7 @@
               "source": "builder",
               "commit": null
             }
-          ],
-          "ai_comments": []
+          ]
         }
       ]
     }

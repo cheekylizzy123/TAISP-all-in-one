@@ -31,18 +31,7 @@
         20,
         21
       ],
-      "ai_explanation": "Lists every module folder under notes/, lets the student pick one in the sidebar, and loads that module's search index. load_index is cached, so the PDFs are only processed once per module.",
       "comments": [],
-      "ai_comments": [
-        {
-          "line": 19,
-          "text": "Lists the module folders under notes/, alphabetically."
-        },
-        {
-          "line": 21,
-          "text": "Loads that module's search index."
-        }
-      ],
       "whys": []
     },
     {
@@ -59,14 +48,7 @@
         34,
         35
       ],
-      "ai_explanation": "When a question arrives, it finds the 6 most relevant note excerpts, then asks Claude to answer using them plus the last few chat turns. The reply and its sources are saved in the chat history.",
       "comments": [],
-      "ai_comments": [
-        {
-          "line": 33,
-          "text": "Finds the 6 note excerpts closest to the question."
-        }
-      ],
       "whys": [
         {
           "line": 33,
@@ -97,14 +79,7 @@
         3,
         4
       ],
-      "ai_explanation": "The system prompt restricts Claude to the given excerpts, makes it cite an excerpt id after every claim, and tells it to admit when the notes don't cover something. cited_ids then turns those ids into real source objects.",
       "comments": [],
-      "ai_comments": [
-        {
-          "line": 7,
-          "text": "Asks Claude for an answer using only the excerpts."
-        }
-      ],
       "whys": [
         {
           "line": 3,
@@ -129,14 +104,7 @@
       "highlight": [
         9
       ],
-      "ai_explanation": "Finds every [L9-p4]-style id in Claude's answer with a regular expression, keeps them in order without duplicates, and shows each matching source file and page in the side panel.",
       "comments": [],
-      "ai_comments": [
-        {
-          "line": 9,
-          "text": "Finds every [L9-p4]-style id in the answer."
-        }
-      ],
       "whys": [
         {
           "line": 9,

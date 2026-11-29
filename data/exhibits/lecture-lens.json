@@ -71,7 +71,6 @@
           "highlight": [
             2
           ],
-          "ai_explanation": "Builds the context for Claude from the current slide plus the two slides before and after it, each tagged with its slide number.",
           "comments": [
             {
               "who": "Placeholder Junior B",
@@ -89,8 +88,7 @@
               "source": "builder",
               "commit": null
             }
-          ],
-          "ai_comments": []
+          ]
         },
         {
           "n": 2,
@@ -106,7 +104,6 @@
             6,
             7
           ],
-          "ai_explanation": "The system prompt restricts Claude to the slides, requires a citation line, and tells it to admit when the slides don't cover the question.",
           "comments": [
             {
               "who": "Placeholder Junior",
@@ -130,8 +127,7 @@
               "source": "builder",
               "commit": null
             }
-          ],
-          "ai_comments": []
+          ]
         },
         {
           "n": 3,
@@ -148,7 +144,6 @@
             5,
             8
           ],
-          "ai_explanation": "Asks Claude for one multiple-choice question about the slide, in a fixed JSON format, and parses it.",
           "comments": [
             {
               "who": "Placeholder Junior C",
@@ -166,8 +161,7 @@
               "source": "builder",
               "commit": null
             }
-          ],
-          "ai_comments": []
+          ]
         }
       ]
     }
