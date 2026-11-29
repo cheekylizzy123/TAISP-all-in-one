@@ -11,12 +11,12 @@ Deadline: product done by **Mon 30 Nov 12:30**, then a 5-min live demo.
 | **Home** | `/` | Top bar (app name; invite bell, "Account" + placeholder avatar). Left: **Opportunity feed** (rust): cards with type, posted time, title, one-line details, "Closes <date>", "<n> open invites", optional "Open in Telegram ↗", amber **Find teammates →**; sorted by closing date, closed ones hidden. Right: **Your activity** (unseen interest in your invites → inbox; comments on your exhibits in the last 7 days → Your submissions; unanswered WHYs → that exhibit; 0 = greyed out), then the doors **Open Invites** (amber) → Find teammates, **Hackathon Submissions** (teal) → `?page=hall`, **Open Projects** (teal) → `?page=open`. Columns stack on narrow screens. |
 | **Gallery** (Hackathon Submissions, "the Hall") | `?page=hall` | **Search** (title, problem, how it works, stack, builders, hackathon name; case-insensitive, applies on Enter/blur) and two chip rows: **Year** and **Track** (multi-select within a row = any of; rows combine with AND); **Clear** resets. One card grid (newest year first), no room tabs; each card shows the hackathon name + year, award, type, versions, tracks, stack. Top right: **Submit your build**, **Your submissions** under it. |
 | **Exhibit** | `?e=<slug>[&from=<slug>]` | **GitHub repo ↗** (current version's repo, new tab; hidden without a GitHub repo) and **Build on this** next to the title. "← Back to the Hall" and, when you came from another exhibit (`&from=`) or this one was built on another, **← Back to <title>**. Placard on top, then **User mode** / **Builder mode**, then the **Project map**, then the discussion (Builder mode). Owners also see **Edit this exhibit**. |
-| **Submit** | `?page=submit` | Project type (App / Hardware / Backend) → repo URL (optional for hardware) + video link + screenshot or photo (+ optional wiring diagram for hardware) + ownership tick → **repo agent** drafts the exhibit (log streams live) → **review** (pins, placard, builders) → **publish** → one **edit link per builder**. |
+| **Submit** | `?page=submit` | Project type (App / Hardware / Backend) → repo URL (optional for hardware) + video link + screenshot or photo (+ optional wiring diagram for hardware) + ownership tick → **repo agent** drafts the exhibit (log streams live) → **review** (pins, placard, builders) → **publish** → the new exhibit opens with "Published!". |
 | **Find teammates** | `?page=teammates[&hack=<slug>]` | Top bar with "← Home". Privacy notice, skill filter chips, **＋ Post an open invite**, invite cards (amber band: who + year, hackathon chip, Brings, Looking for, spots open / Team full, posted time, **I'm interested**). With `&hack=` (from a feed card): "Showing invites for <name> · Show all". No hackathon chip bar. |
-| **Invite inbox** | `?page=invite-inbox` | Poster only: per invite, interested people with name, **@telegram → t.me link**, message, time, NEW badges; Mark full / Reopen, Delete (two-step), private link. Opening it marks everything seen. `&inv=<id>&key=<secret>` (the private link) claims the invite in this browser. |
+| **Invite inbox** | `?page=invite-inbox` | Poster only (this browser): per invite, interested people with name, **@telegram → t.me link**, message, time, NEW badges; Mark full / Reopen, Delete (two-step). Opening it marks everything seen. |
 | **Open Projects** | `?page=open` | "Coming soon" placeholder (HOME_SPEC step 4, only if time). |
-| **Your submissions** | `?page=mine` | Every exhibit this browser can edit: **View**, **Edit**, **🔗 Link** (your edit link). Paste an edit link from a teammate or another device to add one. |
-| **Edit** (owner only) | exhibit page → Edit | Same editor as the submit review, plus replace screenshot, pick which version to edit, and **Team edit links**. |
+| **Your submissions** | `?page=mine` | Every exhibit this browser submitted: **View**, **✏️ Edit**; plus "Your invites". |
+| **Edit** (owner only) | exhibit page → Edit | Same editor as the submit review, plus replace screenshot, pick which version to edit. |
 
 **Exhibit page in detail**
 - **User mode = "what it does":** screenshot with the current pin spotlighted, next to a walkthrough step card ("Step 2 of 4", title, plain-English text, Back/Next, arrow keys). Below: builders (contact only if they opted in), **Build on this**, slides link if any.
@@ -61,18 +61,13 @@ Gallery → **Submit your build** → pick the project type (App / Hardware / Ba
 1. **Pins (laid out like Builder mode):** image with numbered pins on the **left** (sticky, stays in view; backend: the diagram preview), pin editing on the **right**: the pin list (click to select; shows WHY ✓ / WHY ?), **＋ Add pin** / **🗑 Delete pin**, then the selected pin's fields: label, user text, (hardware: part name, model, role, datasheet; backend: diagram box), file + first line + highlighted lines, the code excerpt, and its **WHY** questions (answer box, **Use this** for a commit-message suggestion, **Not a real decision: remove**). **Every** WHY must be answered or removed to publish.
 2. **Below the two columns** (unchanged): **Placard:** title, room (or new room), award, **year** (required) and **tracks** (AI/ML, Cybersecurity, Hardware, Web/App, Data, Education; the agent's suggestion is preselected), problem, how it works, stack, unfinished business, learning pointer, **key results (optional, self-reported) + source**, video link.
 3. **Builders:** you first, then teammates (contact optional, "Show contact" to publish it).
-→ **Approve and publish** → exhibit opens with a **"Published!" box listing one edit link per builder** (copy buttons) → send each builder their link.
+→ **Approve and publish** → the new exhibit opens with a simple "Published!" message. This browser can now edit it (Edit this exhibit, Your submissions); no keys or links are shown.
 
 **5. Edit later (owner)**
 Gallery → **Your submissions** → **✏️ Edit** (or exhibit → **Edit this exhibit**) → optionally pick a version, replace the screenshot/photo (hardware: replace or add the wiring diagram) → change anything in the editor → **Save changes**. Comments posted while you edit are kept; deleting a pin deletes its comments. The edit screen also has **Explain your decisions**: answer or remove WHYs (new answers are credited to you); the all-answered rule is enforced only at submit.
 
-**6. Teammate / another device**
-Teammate opens their edit link, or pastes it into **Your submissions → "Got an edit link…? Paste it here" → Add**. Their card then says "You're editing as <name>". Links are remembered in that browser for a year (cookie).
 
-**7. Lost or leaked link**
-Any owner → Edit → **Team edit links** → **New edit link** for that builder → send the new link. The old one stops working. Replacing your own link keeps your browser signed in. For exhibits without links (made before this feature): `.venv/bin/python scripts/owner_link.py <slug> "Name"`.
-
-**8. Build on someone's project**
+**6. Build on someone's project**
 Exhibit → **Build on this** (next to the title, or the User-mode card) → panel: **1. Fork it on GitHub ↗** (the repo's `/fork` page, new tab; if there's no GitHub repo it says so) → **2. When it works, submit it here →** (submit flow with `?fork=<slug>`, "You're building on X") → after publishing, the new exhibit says "Built on X" and both Project maps show the link.
 
 ## Demo plan (5 min)
@@ -81,8 +76,8 @@ Suggested order, each step maps to a workflow above:
 2. **Senior Memory, User mode** (60s): placard, step through pins; click v1 → v2 in the Project map to show evolution and the new learning pointer. (1)
 3. **Builder mode** (60s): pin 2, answered WHY cards between lines, a Con comment and how v2 fixed it. (2, 3)
 4. **Submit** (90s): prepared repo + screenshot → agent log streams → **drag-fix one pin** → add builders → publish → show per-builder links. (4)
-5. **Your submissions** (20s): the new exhibit is there with Edit / Link. (5, 6)
-6. **Project map** (20s): Lecture Lens → branch Deadline Radar → "← Back to Lecture Lens". (8)
+5. **Your submissions** (20s): the new exhibit is there with View / Edit. (5)
+6. **Project map** (20s): Lecture Lens → branch Deadline Radar → "← Back to Lecture Lens". (6)
 
 Rules for the demo:
 - **Mock mode** unless the live agent was tested on the demo repo that morning. Mock mode always returns the sample "Module Mentor" draft, whatever repo you enter, so use a repo/screenshot that matches it (`data/mock/screenshot.png`) or narrate it as a recorded run.
@@ -95,10 +90,10 @@ Rules for the demo:
 - Key results are **self-reported**: nothing checks them against the repo beyond the agent's instruction to only copy stated numbers.
 - **No UI to add a new version** (v2): only by editing the JSON. When it's built, its review must reuse `editor.render`/`collect(require_whys=True)` so it gets the "Explain your decisions" step.
 - WHY questions can be answered but not deleted or reworded in the UI; builders can't add their own WHYs.
-- "Your submissions" is **per browser**, not per person (no login). Cross-device = paste the edit link. Real login would be Streamlit `st.login` with Microsoft/Google (NTU accounts), storing the owner email in the JSON; ~30–60 min plus app registration.
+- **Editing from another device or by teammates needs real login (roadmap).** Ownership is per browser: the submitting browser keeps a secret key in a cookie, so only it sees Edit / Your submissions / the invite bell. Real login would be Streamlit `st.login` with Microsoft/Google (NTU accounts), storing owner emails in the JSON; ~30–60 min plus app registration. Until then, an admin can recover access with `scripts/owner_link.py` (not mentioned anywhere in the UI).
 - No deleting a whole exhibit, no comment moderation/deleting, no builders' profiles.
 - Mock-made exhibits (`aigc-detector`, `module-mentor`) have sample content and "View on GitHub" links that 404.
-- **Home/teammates gaps:** the opportunity feed is 4 hand-written samples (HOME_SPEC step 3 Telegram sync not built); Open Projects is a "Coming soon" page (step 4); no Telegram bot notifications (the website bell is the only ping); the Account avatar is a placeholder ("TS"), no login; invites and the bell are per browser (posters use the private link on other devices); TESTING.md section (HOME_SPEC step 8) not written.
+- **Home/teammates gaps:** the opportunity feed is 4 hand-written samples (HOME_SPEC step 3 Telegram sync not built); Open Projects is a "Coming soon" page (step 4); no Telegram bot notifications (the website bell is the only ping); the Account avatar is a placeholder ("TS"), no login; invites and the bell are per browser (see login above); TESTING.md section (HOME_SPEC step 8) not written.
 - Study Wing / profile not started (only after everything above).
 
 ## Stack and rules
@@ -126,10 +121,9 @@ Rules for the demo:
 - All user text is escaped (`ui.esc` in `st.html`; Streamlit widgets escape on their own).
 
 ## Ownership
-- Invite posters get a poster key the same way (`invites.post` → only the SHA-256 is stored; the browser keeps it in the `hall_keys` cookie as `inv:<id>`; "I'm interested" sends are remembered as `sent:<id>`).
-- Each builder has their own secret edit key; the link is `?e=<slug>&key=<secret>`. Only SHA-256 hashes are stored: `owner_keys: [{who, sha256}]` (older exhibits may have one `owner_key_sha256`; still honoured).
-- A browser's keys live in the session and a `hall_keys` cookie (1 year). Every key is verified against the exhibit before use.
-- Links are shown once on publish, on demand via **🔗 Link** (your own), and via **Team edit links** (new link for anyone, replacing theirs).
+- **Ownership is silent:** nothing in the UI shows or mentions keys or links. On publish, the submitter's browser gets a secret key (only its SHA-256 is stored, as `owner_keys: [{who, sha256}]`; older exhibits may have one `owner_key_sha256`). The key lives in the session and a 1-year `hall_keys` cookie; every key is verified before use. That browser sees **Edit this exhibit**, **Your submissions** and owner-only hints.
+- Invite posters get a poster key the same way (`invites.post`; stored in the cookie as `inv:<id>`; "I'm interested" sends are remembered as `sent:<id>`), which drives the bell and the inbox.
+- Admin recovery only: `scripts/owner_link.py <slug> "Name"` prints a `?e=<slug>&key=<secret>` link that claims the exhibit in whichever browser opens it (`?page=invite-inbox&inv=<id>&key=<secret>` does the same for an invite). Never surfaced in the UI.
 
 ## Repo agent (submit flow)
 - **Models:** the repo agent runs on `claude-sonnet-5-5` (`agent.MODEL`, server-side refusal fallback on); vision pin placement (`suggest_pins`) runs on `claude-haiku-5-5` (`agent.PIN_MODEL`, no fallback: Haiku 5.5 has none). Prices per model are in `agent.PRICES` (cache-write prices estimated at 1.25x input).

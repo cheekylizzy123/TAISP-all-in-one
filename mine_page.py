@@ -25,12 +25,12 @@ def show():
     st.button("← Back to the Hall", on_click=_go, kwargs={"page": "hall"}, type="tertiary")
     left, right = st.columns([4, 1], vertical_alignment="bottom")
     left.title("Your submissions")
-    left.caption("Everything you've submitted from this browser, plus any exhibit you've added with an edit link.")
+    left.caption("Everything you've submitted from this browser.")
     right.button("Submit a build →", type="primary", on_click=_go, kwargs={"page": "submit"}, width="stretch")
 
     mine = ownership.my_exhibits()
     if not mine:
-        st.info("No submissions here yet. Submit a build, or paste an edit link a teammate sent you below.")
+        st.info("No submissions from this browser yet. Submit a build and it will show up here.")
     else:
         cols = st.columns(3)
         for i, ex in enumerate(mine):
@@ -49,16 +49,6 @@ def show():
                         + (f" (**{new} new**)" if new else ""))
             c2.button("Open inbox", key=f"mi-{inv['id']}", on_click=_go, kwargs={"page": "invite-inbox"}, width="stretch")
 
-    with st.expander("Got an edit link from a teammate, or submitted on another device? Paste it here", expanded=not mine):
-        link = st.text_input("Edit link", key="claim_link")
-        if st.button("Add", key="claim_btn"):
-            ex = ownership.claim_from_link(link)
-            if ex:
-                st.session_state.pop("claim_link", None)
-                st.toast(f"Added {ex['title']}", icon="✅")
-                st.rerun()
-            else:
-                st.error("That link doesn't match any exhibit. Check you copied the whole link.")
 
 
 def _card(ex):
@@ -73,13 +63,6 @@ def _card(ex):
         st.subheader(ex["title"], anchor=False)
         n_v, n_p = len(ex.get("versions", [])), len(v.get("hotspots", []))
         st.caption(f"{ex.get('room', '')}  ·  {n_v} version{'s' if n_v != 1 else ''}  ·  {n_p} pins  ·  💬 {n_comments}")
-        who = ownership.who_am_i(ex)
-        if who and who != "owner":
-            st.caption(f"You're editing as **{who}**")
-        a, b, c = st.columns(3)
+        a, b = st.columns(2)
         a.button("View", key=f"view-{ex['slug']}", on_click=_go, kwargs={"e": ex["slug"]}, width="stretch")
         b.button("✏️ Edit", key=f"edit-{ex['slug']}", on_click=_edit, args=(ex["slug"],), type="primary", width="stretch")
-        with c.popover("🔗 Link", width="stretch"):
-            st.caption("Your private edit link. Open it on another device to edit there. "
-                       "For teammates' links: Edit → Team edit links.")
-            st.code(ownership.edit_link(ex["slug"], ownership.keys()[ex["slug"]]), language=None)

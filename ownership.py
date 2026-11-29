@@ -7,7 +7,7 @@ cookie from a 1px iframe through the parent page. Only keys that verify against 
 exhibit's stored hash are ever used.
 """
 import json
-from urllib.parse import quote, unquote
+from urllib.parse import unquote
 
 import streamlit as st
 
@@ -33,19 +33,6 @@ def keys():
         st.session_state.owner_keys = merged
         st.session_state._owner_cookie_loaded = True
     return st.session_state.owner_keys
-
-
-def base_url():
-    return str(getattr(st.context, "url", "") or "").split("?")[0] or "http://localhost:8501/"
-
-
-def edit_link(slug, key):
-    return f"{base_url()}?e={quote(slug)}&key={quote(key)}"
-
-
-def invite_link(inv_id, key):
-    """Private link that opens (and claims) the inbox for one invite on any device."""
-    return f"{base_url()}?page=invite-inbox&inv={quote(inv_id)}&key={quote(key)}"
 
 
 def who_am_i(ex):
@@ -98,21 +85,6 @@ def has_sent(inv_id):
 def my_exhibits():
     k = keys()
     return [ex for ex in list_exhibits() if is_owner(ex, k.get(ex["slug"]))]
-
-
-def claim_from_link(link):
-    """Accept a pasted edit link (or 'slug key'). Returns the exhibit, or None if it doesn't verify."""
-    from urllib.parse import parse_qs, urlparse
-    text = (link or "").strip()
-    q = parse_qs(urlparse(text).query) if "?" in text else {}
-    slug, key = (q.get("e") or [None])[0], (q.get("key") or [None])[0]
-    if not (slug and key) and len(text.split()) == 2:
-        slug, key = text.split()
-    ex = load_exhibit(slug) if slug else None
-    if ex and is_owner(ex, key):
-        remember(slug, key)
-        return ex
-    return None
 
 
 def sync():

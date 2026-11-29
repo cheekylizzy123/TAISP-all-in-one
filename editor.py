@@ -341,8 +341,7 @@ def render(es, p, rooms):
     st.text_input("Demo video link (optional)", es["video"], key=f"{p}_video")
 
     st.markdown("**Builders**")
-    st.caption("Everyone who built this. Each builder gets their own private edit link when you publish. "
-               "Contact details only show on the exhibit if you tick the box.")
+    st.caption("Everyone who built this. Contact details only show on the exhibit if you tick the box.")
     for i, b in enumerate(es["builders"]):
         k = lambda field: f"{p}_b{field}_{b['bid']}"
         c1, c2, c3, c4 = st.columns([3, 3, 1.4, 0.8], vertical_alignment="bottom")
@@ -438,7 +437,7 @@ def collect(es, p, require_whys=False, answerer=None):
     if not builders:
         errors.append("Add at least one builder (you).")
     if len({b["name"].lower() for b in builders}) < len(builders):
-        errors.append("Two builders have the same name. Make each name unique so each gets their own edit link.")
+        errors.append("Two builders have the same name. Make each name unique.")
 
     names = [b["name"] for b in builders]
     for pin in pins:  # fill in who answered, now that builders are known

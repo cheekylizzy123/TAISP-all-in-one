@@ -169,9 +169,9 @@ def review(s):
             for e in errors:
                 st.error(e)
             return
-        slug, keys = publish(s, values)
-        ownership.remember(slug, keys[0][1])  # the first builder is the person submitting
-        st.session_state.just_published = {"slug": slug, "links": [(who, ownership.edit_link(slug, k)) for who, k in keys]}
+        slug, key = publish(s, values)
+        ownership.remember(slug, key)  # kept silently in this browser's cookie; never shown
+        st.session_state.just_published = slug
         _reset()
         _go(e=slug)
         st.rerun()
@@ -189,7 +189,7 @@ def _unique_slug(title):
 
 
 def publish(s, values):
-    """Save the new exhibit. Returns (slug, [(builder name, edit key), ...]) with the submitter first."""
+    """Save the new exhibit. Returns (slug, owner key for this browser)."""
     slug = _unique_slug(values["title"])
     shot_rel = None
     if s["es"].get("image"):
@@ -213,11 +213,11 @@ def publish(s, values):
             "agent": {"mode": s["mode"], **(s["draft"].get("agent") or {})},
         }],
     }
-    keys = [(b["name"], add_owner_key(ex, b["name"])) for b in values["builders"]]
+    key = add_owner_key(ex, values["builders"][0]["name"])  # the submitter; other devices need real login (roadmap)
     parent = load_exhibit(s["fork"]) if s.get("fork") else None
     if parent:
         ex["built_on"] = {"slug": parent["slug"], "title": parent["title"]}
         parent.setdefault("built_on_by", []).append({"title": values["title"], "slug": slug})
         save_exhibit(parent)
     save_exhibit(ex)
-    return slug, keys
+    return slug, key

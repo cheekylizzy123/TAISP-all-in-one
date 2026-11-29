@@ -157,11 +157,8 @@ def interest_form(inv):
 
 def post_area(names):
     if st.session_state.get("tm_posted"):
-        iid, key = st.session_state.pop("tm_posted")
-        with st.container(border=True):
-            st.markdown("**Your invite is live.** People who click *I'm interested* show up behind the bell. "
-                        "To open your inbox on another device, keep this private link (shown only once):")
-            st.code(ownership.invite_link(iid, key), language=None)
+        st.session_state.pop("tm_posted")
+        st.success("Your invite is live. When someone clicks “I'm interested”, the bell at the top lights up.")
     if not st.session_state.get("tm_post_open"):
         st.button("＋ Post an open invite", on_click=lambda: st.session_state.update(tm_post_open=True))
         return

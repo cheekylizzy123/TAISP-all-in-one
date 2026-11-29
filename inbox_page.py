@@ -29,13 +29,13 @@ NOBODY = '<p class="muted" style="margin:6px 0">Nobody yet. You’ll see people 
 
 
 def _claim_from_link():
-    """?inv=<id>&key=<secret> from the private link: remember it in this browser, then tidy the URL."""
+    """Admin recovery only (never shown in the UI): ?inv=<id>&key=<secret> claims an invite in this browser."""
     iid, key = st.query_params.get("inv"), st.query_params.get("key")
     if iid and key:
         if invites.is_poster(iid, key):
             ownership.remember_invite(iid, key)
         else:
-            st.warning("That invite link isn't valid (the invite may have been deleted).")
+            st.warning("That invite doesn't exist any more.")
         for k in ("inv", "key"):
             st.query_params.pop(k, None)
 
@@ -52,8 +52,7 @@ def show():
     mine = [(iid, key, invites.for_poster(iid, key)) for iid, key in keys.items()]
     mine = [(iid, key, inv) for iid, key, inv in mine if inv]
     if not mine:
-        st.info("You haven't posted an invite from this browser. Post one on Find teammates, or open the private "
-                "invite link you were shown when you posted.")
+        st.info("You haven't posted an invite from this browser. Post one on Find teammates.")
         st.button("Find teammates →", on_click=lambda: (st.query_params.clear(), st.query_params.update(page="teammates")))
         return
     st.caption("Only you can see these Telegram usernames. Deleting an invite deletes them too.")
@@ -68,7 +67,7 @@ def show():
             st.html(f"""<div class="hb"><div class="ib-head"><b>{esc(names.get(inv["hack_slug"], inv["hack_slug"]))}</b>
                 <span class="muted"> · {esc(inv["who"])} · {'Team full' if inv.get("full") else f'{inv["spots"]} spots open'}</span></div>
               {rows or NOBODY}</div>""")
-            a, b, c = st.columns(3)
+            a, b = st.columns(2)
             a.button("Reopen" if inv.get("full") else "Mark full", key=f"ibfull-{iid}", width="stretch",
                      on_click=invites.set_full, args=(iid, key, not inv.get("full")))
             if st.session_state.get("ib_del") == iid:
@@ -79,7 +78,4 @@ def show():
                     st.rerun()
             else:
                 b.button("Delete", key=f"ibdel-{iid}", width="stretch", on_click=lambda i=iid: st.session_state.update(ib_del=i))
-            with c.popover("🔗 Private link", width="stretch"):
-                st.caption("Open your inbox for this invite on another device. Don't share it.")
-                st.code(ownership.invite_link(iid, key), language=None)
         invites.mark_seen(iid, key)  # rendered with NEW badges; next visit they're seen

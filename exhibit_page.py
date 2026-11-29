@@ -7,7 +7,7 @@ from PIL import Image
 import code_files
 import editor
 import ownership
-from exhibits import ROOT, TAGS, add_comment, add_owner_key, add_reply, find_comment, list_exhibits, load_exhibit, render_exhibit_html, save_exhibit
+from exhibits import ROOT, TAGS, add_comment, add_reply, find_comment, list_exhibits, load_exhibit, render_exhibit_html, save_exhibit
 from gallery import _room_sort_key
 
 P = "ed"  # widget-key prefix for the edit screen
@@ -59,10 +59,9 @@ def show(slug):
     if owner_key and not editing:
         b.button("✏️ Edit this exhibit", on_click=_start_edit, args=(slug,), width="stretch")
 
-    published = st.session_state.get("just_published")
-    if isinstance(published, dict) and published.get("slug") == slug:
+    if st.session_state.get("just_published") == slug:
         st.session_state.pop("just_published")
-        show_team_links(published["links"], "Published! 🎉 Send each builder their own edit link")
+        st.success("Published! 🎉 Your exhibit is live in the Hall. You can edit it any time from this browser.")
 
     if editing:
         edit_screen(ex)
@@ -79,18 +78,6 @@ def show(slug):
     # Our own template; exhibit content goes in as escaped JSON data, never as raw HTML.
     st.iframe(render_exhibit_html(ex, init, code_files.for_exhibit(ex)), height="content")
     discussion_form(ex)
-
-
-def show_team_links(links, heading):
-    """links: [(builder name, edit link)]. Each link lets that builder edit this exhibit."""
-    with st.container(border=True):
-        st.markdown(f"**{heading}**")
-        st.caption("Each person pastes their link into **Your submissions** (or just opens it) to edit this exhibit. "
-                   "Use the copy icon on each link. Anyone with a link can edit, so only send it to that builder. "
-                   "You can make new links later from Edit → Team edit links.")
-        for who, link in links:
-            st.markdown(f"**{who}**")
-            st.code(link, language=None)
 
 
 # ---------------------------------------------------------------- "Ask in the discussion" (unanswered WHYs)
@@ -273,8 +260,6 @@ def edit_screen(ex):
     rooms = sorted({e.get("room") for e in list_exhibits() if e.get("room")}, key=_room_sort_key)
     editor.render(es, P, rooms)
 
-    team_links(ex)
-
     st.divider()
     a, b, _ = st.columns([1, 1, 3])
     if a.button("Save changes", type="primary", width="stretch"):
@@ -289,32 +274,6 @@ def edit_screen(ex):
         st.toast("Saved", icon="✅")
         st.rerun()
     b.button("Cancel", on_click=_stop_edit, width="stretch")
-
-
-def _new_link(slug, who):
-    ex = load_exhibit(slug)
-    mine = ownership.who_am_i(ex)
-    key = add_owner_key(ex, who)
-    save_exhibit(ex)
-    if mine and mine.lower() == who.lower():
-        ownership.remember(slug, key)  # replaced my own link: keep this browser signed in
-    st.session_state.setdefault("new_links", {})[(slug, who)] = ownership.edit_link(slug, key)
-
-
-def team_links(ex):
-    st.subheader("Team edit links")
-    st.caption("Make a new edit link for a builder, e.g. if they lost theirs. Their old link stops working.")
-    me = ownership.who_am_i(ex)
-    names = [b["name"] for b in ex.get("builders", []) if b.get("name")]
-    if not names:
-        st.caption("Add builders above and save first.")
-    made = st.session_state.get("new_links", {})
-    for who in names:
-        c1, c2 = st.columns([3, 1], vertical_alignment="center")
-        c1.markdown(f"**{who}**" + ("  (you)" if me and me.lower() == who.lower() else ""))
-        c2.button("New edit link", key=f"newlink-{who}", on_click=_new_link, args=(ex["slug"], who), width="stretch")
-        if (ex["slug"], who) in made:
-            st.code(made[(ex["slug"], who)], language=None)
 
 
 def save_edits(slug, es, values):
