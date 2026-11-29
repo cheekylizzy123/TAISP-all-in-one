@@ -68,6 +68,7 @@ Run the app (`.venv/bin/streamlit run app.py`; restart it after pulling new code
 ## 10. Submit: form and agent
 - [ ] Project type is three big options, one row each (App, Hardware, Backend "no UI"), with the same box + purple tick as checkboxes; clicking anywhere on a card picks it; nothing is preselected; the form changes for each type.
 - [ ] No "API spend so far" line at the top of the submit page.
+- [ ] While the agent runs, the robot beside the log wears sunglasses (TRUST THE PROCESS), floats, and a scanning line moves across its screen; when the draft is ready it shows "Done!" briefly; on an error it shows TAKE A BREAK with the error message (also on the time-out screen). With reduce motion on, nothing moves.
 - [ ] Mock mode: the agent log streams; on the review screen the **Agent log** expander shows "Cost of this submission: $0.0000 (mock mode: no API calls)".
 
 ## 11. Submit: review and pin editor

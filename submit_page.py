@@ -1,6 +1,7 @@
 """Submit flow: repo URL + video + screenshot -> repo agent drafts -> builder reviews -> approve."""
 import io
 import re
+import time
 
 import streamlit as st
 from PIL import Image
@@ -8,6 +9,7 @@ from PIL import Image
 import agent
 import editor
 import ownership
+import robot
 from exhibits import EXHIBITS_DIR, ROOT, add_owner_key, list_exhibits, load_exhibit, save_exhibit
 from gallery import _room_sort_key
 from github_repo import RepoError, check_public, parse_repo_url
@@ -158,7 +160,10 @@ def _blocked(s):
         st.error(PRIVATE_MSG)
         st.link_button("Open the repo's settings on GitHub ↗", f"https://github.com/{block['owner']}/{block['name']}/settings")
     elif block["why"] == "timeout":
-        st.error(agent.TIMEOUT_MSG)
+        msg, bot = st.columns([3, 1], gap="medium")
+        msg.error(agent.TIMEOUT_MSG)
+        with bot:
+            _robot(st.empty(), "error", "The agent ran out of time.")
     else:
         st.error(BAD_URL_MSG)
     a, b, _ = st.columns([1, 1, 2])
@@ -185,24 +190,44 @@ def _blocked(s):
             _run(s, pending, readme=text)
 
 
+ROBOT_STATES = {  # mood index (robot.MOODS), caption, scanning line
+    "working": (1, "TRUST THE PROCESS", True),
+    "done": (0, "Done!", False),
+    "error": (2, "TAKE A BREAK", False),
+}
+
+
+def _robot(slot, state, note=""):
+    """The TAISP robot beside the agent log: working (sunglasses + scanning), done, or error (with the message)."""
+    mood, caption, scanning = ROBOT_STATES[state]
+    slot.iframe(robot.status_page(mood, caption, note=note, scanning=scanning), height="content")
+
+
 def _run(s, pending, readme=None):
     log, result = [], None
     label = "Drafting from your README..." if readme else "The repo agent is reading your code..."
-    with st.status(label, expanded=True) as status:
+    left, right = st.columns([3, 1], gap="medium")
+    with right:
+        bot = st.empty()
+        _robot(bot, "working")
+    with left, st.status(label, expanded=True) as status:
         for event in agent.run_agent(pending["repo"], image_bytes=pending["image"], kind=pending["kind"], readme=readme):
             if event["type"] == "step":
                 log.append(event["text"])
                 st.write(event["text"])
             elif event["type"] == "error":
-                status.update(label="The agent stopped", state="error")
+                status.update(label="The agent stopped", state="error", expanded=True)
                 if event.get("code") == "timeout":
                     s["pending"], s["block"] = pending, {"why": "timeout"}
                     st.rerun()
+                _robot(bot, "error", event["text"])
                 st.error(event["text"])
                 return
             elif event["type"] == "result":
                 result = event
         status.update(label="Draft ready", state="complete", expanded=False)
+    _robot(bot, "done")
+    time.sleep(1.2)  # let the "Done!" robot show for a moment before the review opens
 
     editor.clear_widgets(P)
     s.pop("block", None)

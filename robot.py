@@ -74,6 +74,8 @@ SVG = f"""<svg class="robot" viewBox="0 0 240 300" xmlns="http://www.w3.org/2000
     <path d="M100 110 Q116 130 132 110 Z" fill="{INK}" stroke="{INK}" stroke-width="3" stroke-linejoin="round"/>
     <path d="M108 118 Q116 125 124 118 Z" fill="{MAROON}"/>
   </g>
+  <!-- scanning line (only while the agent works: .robot.scanning) -->
+  <rect class="scan" x="64" y="72" width="104" height="4" rx="2" fill="#e8743b" opacity=".8"/>
   <!-- speaker dots (inverted triangle) -->
   <g fill="{INK}"><circle cx="104" cy="142" r="2.4"/><circle cx="116" cy="142" r="2.4"/><circle cx="128" cy="142" r="2.4"/>
     <circle cx="110" cy="149" r="2.4"/><circle cx="122" cy="149" r="2.4"/><circle cx="116" cy="156" r="2.4"/></g>
@@ -94,7 +96,8 @@ CSS = f"""
 .bot button {{ background: none; border: 0; padding: 0; cursor: pointer; border-radius: 16px; }}
 .bot button:focus-visible {{ outline: 3px solid #e8743b; outline-offset: 4px; }}
 .robot {{ display: block; width: var(--bot-w, 110px); height: auto; overflow: visible; animation: float 3.2s ease-in-out infinite; }}
-.robot .face {{ display: none; }}
+.robot .face, .robot .scan {{ display: none; }}
+.robot.scanning .scan {{ display: inline; animation: scan 1.4s ease-in-out infinite alternate; }}
 .robot.m0 .f0, .robot.m1 .f1, .robot.m2 .f2, .robot.m3 .f3 {{ display: inline; }}
 .robot .eyes {{ transform-box: fill-box; transform-origin: center; animation: blink 4s infinite; }}
 .robot .arm {{ transform-origin: 204px 132px; animation: wave 1.6s ease-in-out infinite; }}
@@ -105,8 +108,9 @@ CSS = f"""
 .hint {{ font-size: 11px; color: #575070; }}
 @keyframes float {{ 0%, 100% {{ transform: translateY(0); }} 50% {{ transform: translateY(-6px); }} }}
 @keyframes blink {{ 0%, 93%, 100% {{ transform: scaleY(1); }} 95% {{ transform: scaleY(.1); }} }}
+@keyframes scan {{ from {{ transform: translateY(0); }} to {{ transform: translateY(54px); }} }}
 @keyframes wave {{ 0%, 100% {{ transform: rotate(-6deg); }} 50% {{ transform: rotate(14deg); }} }}
-@media (prefers-reduced-motion: reduce) {{ .robot, .robot .eyes, .robot .arm {{ animation: none !important; }} }}
+@media (prefers-reduced-motion: reduce) {{ .robot, .robot .eyes, .robot .arm, .robot .scan {{ animation: none !important; }} }}
 """
 
 JS = f"""
@@ -136,3 +140,21 @@ def robot_block(width=110, hint=True):
       <span class="pill" id="botCap" aria-live="polite">{MOODS[0]}</span>
       {'<span class="hint">Click me to change my mood</span>' if hint else ""}
     </div>"""
+
+
+def status_page(mood, caption, note="", scanning=False, width=120):
+    """A whole little HTML page with a non-clickable robot showing one mood (0-3), a caption pill and an optional
+    note under it. Used beside the agent log on the submit page (st.iframe). CSS-only motion."""
+    import html as _html
+    svg = SVG.replace('class="robot"', f'class="robot m{int(mood)}{" scanning" if scanning else ""}" style="--bot-w:{width}px"', 1)
+    note_html = f'<p class="note">{_html.escape(note)}</p>' if note else ""
+    return f"""<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  html, body {{ margin: 0; background: transparent; font-family: Inter, system-ui, sans-serif; color: {INK}; }}
+  {CSS}
+  .bot {{ padding: 6px 4px 10px; }}
+  .note {{ margin: 4px 6px 0; font-size: 13px; line-height: 1.4; text-align: center; color: #575070; max-width: 220px; }}
+</style></head><body>
+<div class="bot" role="status" aria-live="polite">{svg}<span class="pill">{_html.escape(caption)}</span>{note_html}</div>
+</body></html>"""
