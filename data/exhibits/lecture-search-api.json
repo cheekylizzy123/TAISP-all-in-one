@@ -2,7 +2,7 @@
   "slug": "lecture-search-api",
   "title": "Lecture Search API",
   "type": "backend",
-  "room": "AI for Education Hack Sep 2026",
+  "room": "AI for Education Hack Sep 2025",
   "award": "",
   "repo": "",
   "placard": {
@@ -31,7 +31,7 @@
   "versions": [
     {
       "id": "v1",
-      "label": "v1 · AI for Education Hack",
+      "label": "v1 · AI for Education Hack '25",
       "video": "",
       "slides": "",
       "screenshot": null,
@@ -185,5 +185,11 @@
         }
       ]
     }
+  ],
+  "year": 2025,
+  "tracks": [
+    "AI/ML",
+    "Data",
+    "Education"
   ]
 }

@@ -251,7 +251,7 @@ def team_links(ex):
 def save_edits(slug, es, values):
     ex = load_exhibit(slug)  # reload so comments posted meanwhile aren't lost
     ex.update(title=values["title"], room=values["room"], award=values["award"], placard=values["placard"],
-              builders=values["builders"])
+              builders=values["builders"], year=values["year"], tracks=values["tracks"])
     v = next(v for v in ex["versions"] if v["id"] == es["version_id"])
     v.update(video=values["video"], lesson=values["lesson"], what_changed=values["what_changed"],
              key_results=values["key_results"], key_results_source=values["key_results_source"])

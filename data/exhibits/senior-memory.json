@@ -570,5 +570,10 @@
       "key_results": "Placeholder: replace with v3's reported results",
       "key_results_source": null
     }
+  ],
+  "year": 2026,
+  "tracks": [
+    "AI/ML",
+    "Web/App"
   ]
 }

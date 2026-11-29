@@ -3,12 +3,17 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from exhibits import ROOT, list_exhibits  # noqa: E402
+from exhibits import ROOT, TRACKS, list_exhibits  # noqa: E402
 
 problems = []
 TYPES = {"app", "hardware", "backend"}
 for ex in list_exhibits():
     kind = ex.get("type") or "app"
+    if "year" in ex and not isinstance(ex["year"], int):
+        problems.append(f"{ex['slug']}: year must be an integer")
+    bad_tracks = [t for t in ex.get("tracks", []) if t not in TRACKS]
+    if bad_tracks:
+        problems.append(f"{ex['slug']}: unknown tracks {bad_tracks}")
     if kind not in TYPES:
         problems.append(f"{ex['slug']}: unknown type {kind!r}")
     for v in ex.get("versions", []):

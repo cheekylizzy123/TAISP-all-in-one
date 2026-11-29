@@ -198,5 +198,9 @@
       "ai_comments": [],
       "whys": []
     }
+  ],
+  "tracks": [
+    "Hardware",
+    "Data"
   ]
 }

@@ -200,7 +200,8 @@ def publish(s, values):
         wiring_rel = f"data/screenshots/{slug}-v1-wiring.png"
         (ROOT / wiring_rel).write_bytes(s["es"]["wiring"])
     ex = {
-        "slug": slug, "title": values["title"], "type": s.get("type", "app"), "room": values["room"], "award": values["award"], "repo": s["repo"],
+        "slug": slug, "title": values["title"], "type": s.get("type", "app"), "room": values["room"],
+        "year": values["year"], "tracks": values["tracks"], "award": values["award"], "repo": s["repo"],
         "placard": values["placard"], "builders": values["builders"], "built_on_by": [], "comments": [],
         "versions": [{
             "id": "v1", "label": "v1 · First build", "video": values["video"], "slides": "", "screenshot": shot_rel,

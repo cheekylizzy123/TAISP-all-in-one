@@ -181,5 +181,10 @@
         }
       ]
     }
+  ],
+  "year": 2026,
+  "tracks": [
+    "Web/App",
+    "Education"
   ]
 }

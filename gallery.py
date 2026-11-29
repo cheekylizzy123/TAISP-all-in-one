@@ -1,4 +1,4 @@
-"""Gallery: rooms (tabs) by hackathon theme, one card per exhibit."""
+"""Gallery (Hackathon Submissions): search + Year/Track filters, one card per exhibit."""
 import re
 
 import streamlit as st
@@ -7,7 +7,7 @@ import editor
 
 import ownership
 
-from exhibits import ROOT, latest_version, list_exhibits
+from exhibits import ROOT, TRACKS, exhibit_year, latest_version, list_exhibits
 
 MONTHS = "jan feb mar apr may jun jul aug sep oct nov dec".split()
 
@@ -51,17 +51,47 @@ def show():
         st.info("No exhibits yet. Be the first to submit one.")
         return
 
-    rooms = sorted({ex.get("room") or "Other" for ex in exhibits}, key=_room_sort_key)
-    n_versions = sum(len(ex.get("versions", [])) for ex in exhibits)
-    st.caption(f"{len(exhibits)} exhibits · {len(rooms)} rooms · {n_versions} versions")
+    q = st.text_input("Search titles, problems, stacks, builders and hackathons", key="g_q")
+    years = sorted({y for ex in exhibits if (y := exhibit_year(ex))}, reverse=True)
+    c1, c2 = st.columns([1, 3])
+    pick_years = c1.pills("Year", years, selection_mode="multi", key="g_year")
+    pick_tracks = c2.pills("Track", TRACKS, selection_mode="multi", key="g_track")
+    if q or pick_years or pick_tracks:
+        st.button("Clear", type="tertiary", on_click=_clear_filters)
 
-    for room, tab in zip(rooms, st.tabs(rooms)):
-        with tab:
-            in_room = [ex for ex in exhibits if (ex.get("room") or "Other") == room]
-            cols = st.columns(3)
-            for i, ex in enumerate(in_room):
-                with cols[i % 3]:
-                    _card(ex)
+    shown = [ex for ex in exhibits if _matches(ex, q, pick_years, pick_tracks)]
+    shown.sort(key=lambda ex: (-(exhibit_year(ex) or 0), _room_sort_key(ex.get("room") or ""), ex["title"].lower()))
+    st.caption(f"{len(shown)} of {len(exhibits)} exhibits")
+    if not shown:
+        st.info("Nothing matches. Try fewer filters, or Clear.")
+        return
+    cols = st.columns(3)
+    for i, ex in enumerate(shown):
+        with cols[i % 3]:
+            _card(ex)
+
+
+def _clear_filters():
+    for k in ("g_q", "g_year", "g_track"):
+        st.session_state.pop(k, None)
+
+
+def _haystack(ex):
+    p = ex.get("placard", {})
+    parts = [ex.get("title"), p.get("problem"), p.get("how"), " ".join(p.get("stack", [])), ex.get("room"),
+             " ".join(b.get("name", "") for b in ex.get("builders", []))]
+    return " ".join(x or "" for x in parts).lower()
+
+
+def _matches(ex, q, years, tracks):
+    """Text: case-insensitive substring. Within a chip row: any of the picked values. Rows: all must match."""
+    if q and q.strip().lower() not in _haystack(ex):
+        return False
+    if years and exhibit_year(ex) not in years:
+        return False
+    if tracks and not set(tracks) & set(ex.get("tracks", [])):
+        return False
+    return True
 
 
 def _card(ex):
@@ -73,6 +103,8 @@ def _card(ex):
         elif v.get("diagram", {}).get("nodes"):
             st.graphviz_chart(editor._dot(v["diagram"]), width="stretch")
         st.subheader(ex["title"], anchor=False)
+        y = exhibit_year(ex)
+        st.caption(" · ".join(x for x in [ex.get("room") or "", str(y) if y and str(y) not in (ex.get("room") or "") else ""] if x))
         badges = []
         if ex.get("award"):
             badges.append(f":green-badge[🏆 {ex['award']}]")
@@ -84,6 +116,7 @@ def _card(ex):
         badges.append(f":blue-badge[{n} version{'s' if n != 1 else ''}]")
         if ex.get("built_on", {}).get("title"):
             badges.append(f":gray-badge[Built on {ex['built_on']['title']}]")
+        badges += [f":gray-badge[{t}]" for t in ex.get("tracks", [])]
         st.markdown(" ".join(badges))
         stack = ex.get("placard", {}).get("stack", [])
         if stack:

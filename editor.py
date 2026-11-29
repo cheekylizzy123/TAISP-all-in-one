@@ -14,7 +14,7 @@ import streamlit as st
 from PIL import Image, ImageDraw, ImageFont
 from streamlit_image_coordinates import streamlit_image_coordinates
 
-from exhibits import ROOT
+from exhibits import ROOT, TRACKS
 
 NEW_ROOM = "New room..."
 
@@ -117,6 +117,7 @@ def state_from_draft(draft, image, video, kind="app", wiring=None):
             "lesson": "", "what_changed": "", "video": video, "image": image, "pins": pins,
             "key_results": draft.get("key_results") or "", "key_results_source": draft.get("key_results_source") or "",
             "type": kind, "wiring": wiring, "parts": _parts_text(draft.get("parts")),
+            "year": None, "tracks": [t for t in draft.get("tracks", []) if t in TRACKS],
             "nodes": _nodes_text(draft.get("diagram")), "edges": _edges_text(draft.get("diagram")),
             "ex_in": (draft.get("example") or {}).get("input", ""), "ex_out": (draft.get("example") or {}).get("output", ""),
             "sel": pins[0]["pid"] if pins else None, "round": 0, "builders": [_builder()]}
@@ -139,6 +140,7 @@ def state_from_exhibit(ex, version_id):
             "pins": pins, "sel": pins[0]["pid"] if pins else None, "round": 0, "version_id": version_id,
             "key_results": v.get("key_results") or "", "key_results_source": v.get("key_results_source") or "",
             "type": ex.get("type") or "app", "parts": _parts_text(p.get("parts")),
+            "year": ex.get("year"), "tracks": [t for t in ex.get("tracks", []) if t in TRACKS],
             "nodes": _nodes_text(v.get("diagram")), "edges": _edges_text(v.get("diagram")),
             "ex_in": (v.get("example") or {}).get("input", ""), "ex_out": (v.get("example") or {}).get("output", ""),
             "builders": [_builder(b) for b in ex.get("builders", [])] or [_builder()]}
@@ -253,6 +255,9 @@ def render(es, p, rooms):
     if st.session_state.get(f"{p}_room") == NEW_ROOM:
         c2.text_input("New room name", key=f"{p}_room_new")
     c3.text_input("Award (optional)", es["award"], key=f"{p}_award")
+    c1, c2 = st.columns([1, 3])
+    c1.number_input("Year", min_value=2000, max_value=2100, value=es.get("year"), step=1, key=f"{p}_year")
+    c2.pills("Tracks", TRACKS, selection_mode="multi", default=es.get("tracks") or None, key=f"{p}_tracks")
     st.text_area("The problem", es["problem"], key=f"{p}_problem", height=90)
     st.text_area("How it works", es["how"], key=f"{p}_how", height=90)
     c1, c2 = st.columns(2)
@@ -382,6 +387,9 @@ def collect(es, p, require_whys=False, answerer=None):
         errors.append("Add a title.")
     if not room:
         errors.append("Pick a room.")
+    year = ss.get(f"{p}_year")
+    if year is None:
+        errors.append("Add the year.")
     if video and not re.match(r"^https?://", video):
         errors.append("The video link should start with http(s)://")
 
@@ -464,6 +472,7 @@ def collect(es, p, require_whys=False, answerer=None):
 
     values = {
         "builders": builders,
+        "year": int(year) if year is not None else None, "tracks": [t for t in (ss.get(f"{p}_tracks") or []) if t in TRACKS],
         "title": title, "room": room, "award": (ss.get(f"{p}_award") or "").strip(), "video": video,
         "placard": {"problem": (ss.get(f"{p}_problem") or "").strip(), "how": (ss.get(f"{p}_how") or "").strip(),
                     "stack": [x.strip() for x in (ss.get(f"{p}_stack") or "").split(",") if x.strip()],

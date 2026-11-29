@@ -4,6 +4,7 @@ import hashlib
 import hmac
 import json
 import mimetypes
+import re
 import secrets
 from datetime import datetime
 from pathlib import Path
@@ -33,6 +34,15 @@ def save_exhibit(ex):
 
 
 TAGS = ["Pro", "Con", "Question", "Idea"]
+TRACKS = ["AI/ML", "Cybersecurity", "Hardware", "Web/App", "Data", "Education"]
+
+
+def exhibit_year(ex):
+    """The exhibit's year (int); falls back to a 4-digit year in the room name."""
+    if isinstance(ex.get("year"), int):
+        return ex["year"]
+    m = re.search(r"\b(20\d\d)\b", ex.get("room") or "")
+    return int(m.group(1)) if m else None
 
 
 # ---- ownership: each builder holds their own secret key; only SHA-256 hashes are stored.

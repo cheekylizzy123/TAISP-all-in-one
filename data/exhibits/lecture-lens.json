@@ -1,7 +1,7 @@
 {
   "slug": "lecture-lens",
   "title": "Lecture Lens",
-  "room": "AI for Education Hack Sep 2026",
+  "room": "AI for Education Hack Sep 2025",
   "award": "Best use of AI",
   "repo": "",
   "placard": {
@@ -50,7 +50,7 @@
   "versions": [
     {
       "id": "v1",
-      "label": "v1 · AI for Education Hack",
+      "label": "v1 · AI for Education Hack '25",
       "video": "",
       "slides": "",
       "screenshot": "data/screenshots/lecture-lens-v1.png",
@@ -171,5 +171,10 @@
         }
       ]
     }
+  ],
+  "year": 2025,
+  "tracks": [
+    "AI/ML",
+    "Education"
   ]
 }

@@ -150,5 +150,9 @@
     }
   ],
   "key_results": "Cited the correct lecture page in 46 of 50 test questions (92%), measured on MH1810 tutorial questions",
-  "key_results_source": "README.md"
+  "key_results_source": "README.md",
+  "tracks": [
+    "AI/ML",
+    "Education"
+  ]
 }
