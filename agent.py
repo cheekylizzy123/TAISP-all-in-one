@@ -273,6 +273,15 @@ def suggest_pins(image_bytes, labels, repo_slug="", run_id=None):
 DEFAULT_PINS = [(25, 30), (72, 30), (28, 72), (72, 72)]
 
 
+def _cache_read_files(repo):
+    """Files the agent read are at the version's commit: keep them for Builder mode's full-file panel."""
+    from code_files import put
+    from github_repo import MAX_FILE_BYTES
+    for path, text in repo.files.items():
+        if len(text.encode()) < MAX_FILE_BYTES:  # skip files the reader had to cut short
+            put(f"https://github.com/{repo.slug}", repo.commit, path, text)
+
+
 MAX_WHYS = 4
 
 
@@ -510,6 +519,8 @@ def _run_hardware(repo_url, image_bytes, run_id):
             yield {"type": "step", "text": "Linking each part to the firmware. Cutting code excerpts from the real files..."}
         draft = cap_whys(_finish_hw_draft(parts, raw, repo))
         if repo:
+            _cache_read_files(repo)
+        if repo:
             yield from _why_step(repo, draft, run_id)
         return draft
     finally:
@@ -657,6 +668,7 @@ def run_agent(repo_url, image_bytes=None, force=False, mock_speed=1.0, kind="app
                     h["x"], h["y"] = pins.get(h["n"], (h["x"], h["y"]))
             except Exception as e:
                 yield {"type": "step", "text": f"Couldn't place pins automatically ({e}). Place them yourself on the next screen."}
+        _cache_read_files(repo)
         draft["agent"] = {"model": MODEL, "pin_model": PIN_MODEL, "time": datetime.now().isoformat(timespec="seconds"),
                           "usage": usage, "run_id": run_id}
         CACHE_DIR.mkdir(parents=True, exist_ok=True)

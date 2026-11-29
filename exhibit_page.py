@@ -4,6 +4,7 @@ import io
 import streamlit as st
 from PIL import Image
 
+import code_files
 import editor
 import ownership
 from exhibits import ROOT, TAGS, add_comment, add_owner_key, list_exhibits, load_exhibit, render_exhibit_html, save_exhibit
@@ -51,7 +52,7 @@ def show(slug):
     init = st.session_state.pop("exhibit_init", None) if st.session_state.get("exhibit_init_slug") == slug else None
     init = dict(init or {}, owner=bool(owner_key))  # owners see owner-only hints (e.g. "Add a demo video")
     # Our own template; exhibit content goes in as escaped JSON data, never as raw HTML.
-    st.iframe(render_exhibit_html(ex, init), height="content")
+    st.iframe(render_exhibit_html(ex, init, code_files.for_exhibit(ex)), height="content")
     discussion_form(ex)
 
 

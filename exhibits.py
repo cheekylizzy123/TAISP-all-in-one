@@ -120,14 +120,15 @@ def _to_script_json(obj):
     return json.dumps(obj, ensure_ascii=False).replace("</", "<\\/")
 
 
-def render_exhibit_html(ex, init=None):
+def render_exhibit_html(ex, init=None, files=None):
     """init: optional {"version": id, "mode": "user"|"builder", "hotspot": n, "thread": "hotspot"|"general"}."""
     data = dict(ex)
     data.pop("owner_key_sha256", None)  # never send key hashes to the page
     data.pop("owner_keys", None)
     data["type"] = ex.get("type") or "app"
     data["versions"] = [dict(v, screenshot_src=screenshot_data_uri(v.get("screenshot") or ""),
-                             wiring_src=screenshot_data_uri(v.get("wiring") or ""))
+                             wiring_src=screenshot_data_uri(v.get("wiring") or ""),
+                             files=(files or {}).get(v["id"], {}))
                         for v in ex.get("versions", [])]
     html = TEMPLATE.read_text(encoding="utf-8")
     return html.replace("__EXHIBIT_JSON__", _to_script_json(data)).replace("__INIT_JSON__", _to_script_json(init or {}))
