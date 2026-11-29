@@ -1,4 +1,4 @@
-"""Gallery (Hackathon Submissions): search + Year/Track filters, one card per exhibit."""
+"""Gallery (Hackathon Wins): search + Year/Track filters, one card per exhibit."""
 import re
 
 import streamlit as st

@@ -1,6 +1,6 @@
 """TAISP Hall of Builds. Run: .venv/bin/streamlit run app.py
 
-Routes: / home · ?page=hall Hackathon Submissions (gallery) · ?page=open Open Projects · ?page=teammates[&hack=<slug>]
+Routes: / home · ?page=hall Hackathon Wins (gallery) · ?page=open Open Projects · ?page=teammates[&hack=<slug>]
 Find teammates · ?page=invite-inbox · ?e=<slug> exhibit · ?page=submit · ?page=mine your submissions.
 """
 import streamlit as st

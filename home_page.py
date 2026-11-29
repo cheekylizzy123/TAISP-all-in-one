@@ -72,7 +72,7 @@ def _side_html(a):
         {row("question", a["whys"], "WHY questions waiting for you", a["why_link"])}
       </section>
       {door("amber", "people", "Open Invites", "Scholars looking for teammates, by hackathon and skill", "?page=teammates")}
-      {door("teal", "code", "Hackathon Submissions", "Finished builds with code walkthroughs and versions", "?page=hall")}
+      {door("teal", "code", "Hackathon Wins", "Finished builds with code walkthroughs and versions", "?page=hall")}
       {door("teal", "box", "Open Projects", "Still being built. Follow along or ask to join", "?page=open",
             '<span class="chip chip-sample soon">Coming soon</span>')}
     </div>"""

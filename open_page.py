@@ -13,5 +13,5 @@ def show():
       <span class="muted" style="font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.08em">OPEN PROJECTS</span>
       <h2 style="margin-top:6px">Coming soon</h2>
       <p class="muted" style="margin:8px 0 0;line-height:1.55">Projects that are still being built, so you can follow along or ask to join.
-      Until then, see finished builds in <a href="?page=hall" style="color:{ui.TEAL};text-decoration:underline">Hackathon Submissions</a>.</p>
+      Until then, see finished builds in <a href="?page=hall" style="color:{ui.TEAL};text-decoration:underline">Hackathon Wins</a>.</p>
     </div></div>""")
