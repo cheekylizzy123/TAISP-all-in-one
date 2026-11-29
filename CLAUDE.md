@@ -1,46 +1,109 @@
 # TAISP Hall: Hall of Builds (hackathon MVP)
 
-## What we're building
-A web app for NTU Turing AI Scholars (TAISP). Every student project is shown as an interactive "exhibit" so juniors can learn from past builds.
-- **Gallery:** rooms (tabs) by hackathon theme. Each exhibit is a card: screenshot, title, award, stack. Click to open (`?e=<slug>`).
-- **Exhibit page (the core demo):**
-  - **Version tabs** at the top (e.g. "v1 · Mini Hack", "v2 · Sem 2", "Fork: Deadline Radar"). Each version has its own video link, slides, screenshot, pins, commit SHA, "what changed" and learning pointer. Switching tabs swaps all of it. A banner under the tabs shows what changed (hidden when empty). With only one version there are no tabs. The commit isn't shown up top; in Builder mode the code panel links "View on GitHub" to the file at that commit and lines.
-  - **Two modes, two layouts:**
-    - **User mode = "what it does".** Main: the screenshot with the current step's pin spotlighted, right next to the walkthrough step card ("Step 2 of 4", title, plain-English `user_text`, Next/Back). One step = one pin. No embedded video. Bottom: builders (contact only if opted in), "Build on this", optional slides link.
-    - **Builder mode = "how it's built".** Main: screenshot with numbered pins + comment counts. Side: code panel for the selected pin (file path, line numbers from `start_line`, highlighted lines, senior notes between lines labelled "SENIOR NOTE · name · title", and the pin's "AI EXPLANATION"). Bottom: discussion thread for the selected pin.
-  - **Placard** (both modes): problem, how it works, stack, the current version's **learning pointer**, unfinished business, and the demo **video as a link** next to unfinished business.
-  - **Discussion:** one thread per pin plus one general thread. Each comment: author, tag (Pro / Con / Question / Idea), text, time. Posted from a Streamlit form under the exhibit, saved in the exhibit JSON. Nothing in the form is preselected; thread, name, tag and text are all required. Seeds carry placeholder mock discussion.
-  - Bottom of the page: a small **"Built on by"** row of links. (The old version roadmap is gone; versions are tabs now.)
-- **Naming:** the UI says **pins** everywhere. The JSON key is still `hotspots` (renaming it would touch every file for no user-visible gain).
-- **Ownership:** the submit form lists the builders (submitter first). On publish, **each builder gets their own private edit link** (`?e=<slug>&key=<secret>`), shown once with copy buttons. Only SHA-256 hashes are stored (`owner_keys: [{who, sha256}]`; older exhibits may have a single `owner_key_sha256`, still honoured) and they're never sent to the page. In the edit screen, **Team edit links** makes a new link for any builder (their old one stops working). With a valid key the exhibit shows "Edit this exhibit" (`exhibit_page.edit_screen`, sharing `editor.py` with the submit review): edit placard, learning pointer, video link, pins (move, add, label, delete), screenshot. `scripts/owner_link.py <slug>` makes/replaces the link for existing exhibits.
-- **Your submissions** (`?page=mine`, button top-right of the gallery): every exhibit this browser holds a valid key for, with View / Edit. Keys live in the session and in a `hall_keys` cookie (1 year), written by `ownership.sync()` from a 1px iframe because Python can only read cookies. On another device, paste the edit link on that page.
-- **Forms have no default inputs:** no placeholders, no preselected options. Fields only start filled when they hold the agent's draft or the exhibit's saved content.
-- **Submit flow = repo agent:** see below.
-- **Last, only after everything else works:** Study Wing (module page + question thread + "this helped" button) and a profile with a "helped" count.
+A web app for NTU Turing AI Scholars (TAISP). Every student project is an interactive **exhibit** so juniors can learn from past builds: see what it does, see how it's built, discuss it, and build on it.
 
 Deadline: product done by **Mon 30 Nov 12:30**, then a 5-min live demo.
 
+## What the app does today
+
+| Page | URL | What you can do |
+|---|---|---|
+| **Gallery** (home) | `/` | Browse exhibits in **rooms** (tabs per hackathon, newest first). Cards show screenshot, title, award, version count, stack. Top right: **Your submissions** (with count) and **Submit your build**. |
+| **Exhibit** | `?e=<slug>` | Version tabs (only when >1 version), **User mode** / **Builder mode**, placard, "Built on by", discussion form. Owners also see **Edit this exhibit**. |
+| **Submit** | `?page=submit` | Repo URL + video link + screenshot + ownership tick → **repo agent** drafts the exhibit (log streams live) → **review** (pins, placard, builders) → **publish** → one **edit link per builder**. |
+| **Your submissions** | `?page=mine` | Every exhibit this browser can edit: **View**, **Edit**, **🔗 Link** (your edit link). Paste an edit link from a teammate or another device to add one. |
+| **Edit** (owner only) | exhibit page → Edit | Same editor as the submit review, plus replace screenshot, pick which version to edit, and **Team edit links**. |
+
+**Exhibit page in detail**
+- **User mode = "what it does":** screenshot with the current pin spotlighted, next to a walkthrough step card ("Step 2 of 4", title, plain-English text, Back/Next, arrow keys). Below: builders (contact only if they opted in), **Build on this**, slides link if any.
+- **Builder mode = "how it's built":** screenshot with numbered pins + comment counts, pin list, and a code panel for the selected pin: file, **View on GitHub ↗** (the file at that version's commit, scrolled to the lines), "AI EXPLANATION", code with real line numbers, highlighted lines, and **senior notes** between lines ("SENIOR NOTE · name · title"). Below: the discussion thread for that pin, plus a General tab.
+- **Placard** (both modes): problem, how it works, tech stack, the version's **learning pointer**, unfinished business, and the **demo video as a link**.
+- **Version tabs** swap screenshot, pins, code, "what changed" banner, learning pointer and video link. One-version exhibits show no tabs; the banner hides when "what changed" is empty.
+- **Discussion:** a thread per pin + one general thread. Comments have author, tag (Pro / Con / Question / Idea), text, time. Posting reopens the exhibit in Builder mode on that thread. Seeds carry placeholder mock discussion.
+- **Built on by:** links to exhibits that were submitted via this one's **Build on this**; the child shows a "Built on X" chip.
+
+**Seed content** (all placeholder names/text, drawn placeholder screenshots, no videos): Senior Memory (2 versions, Mini Hack Nov 2026), Lecture Lens (AI for Education Hack Sep 2026), Deadline Radar (built on Lecture Lens). `aigc-detector` and `module-mentor` are local test submissions made in **mock mode**, so they hold the sample draft, not their real repo (not committed).
+
+## Standard workflows
+
+**1. Browse and learn (any visitor)**
+Gallery → pick a room tab → **Open exhibit** → User mode: Next through the steps → read the placard (learning pointer, unfinished business) → click **Demo video** if there is one → switch version tabs to see how it evolved.
+
+**2. Study the code (junior builder)**
+Exhibit → **Builder mode** → click a pin (on the screenshot or in the list) → read the AI explanation and senior notes between the code lines → **View on GitHub ↗** for the full file at that commit → read that pin's discussion.
+
+**3. Discuss**
+Exhibit → scroll to **Join the discussion** → pick a thread (General, or a version's pin), your name, a tag, a comment (all required) → **Post comment** → page reopens in Builder mode on that thread with the comment shown.
+
+**4. Submit a build (owner)**
+Gallery → **Submit your build** → repo URL, demo video link (optional), one screenshot, tick "I own or wrote this" → **Run the repo agent** (log streams: listing, reading files, placing pins) → review:
+1. **Pins:** drag to fix positions, or select + click; **Add a pin** (label it yourself); **Delete pin**.
+2. **Placard:** title, room (or new room), award, problem, how it works, stack, unfinished business, learning pointer, what changed, video link.
+3. **Builders:** you first, then teammates (contact optional, "Show contact" to publish it).
+4. **Pin details:** label, user text, AI explanation, file, first line, highlighted lines, code.
+→ **Approve and publish** → exhibit opens with a **"Published!" box listing one edit link per builder** (copy buttons) → send each builder their link.
+
+**5. Edit later (owner)**
+Gallery → **Your submissions** → **✏️ Edit** (or exhibit → **Edit this exhibit**) → optionally pick a version, replace the screenshot → change anything in the editor → **Save changes**. Comments posted while you edit are kept; deleting a pin deletes its comments.
+
+**6. Teammate / another device**
+Teammate opens their edit link, or pastes it into **Your submissions → "Got an edit link…? Paste it here" → Add**. Their card then says "You're editing as <name>". Links are remembered in that browser for a year (cookie).
+
+**7. Lost or leaked link**
+Any owner → Edit → **Team edit links** → **New edit link** for that builder → send the new link. The old one stops working. Replacing your own link keeps your browser signed in. For exhibits without links (made before this feature): `.venv/bin/python scripts/owner_link.py <slug> "Name"`.
+
+**8. Build on someone's project**
+Exhibit (User mode) → **Build on this** (or "Be the first →" in Built on by) → submit flow with a "You're building on X" notice → after publishing, the new exhibit says "Built on X" and X lists it under **Built on by**.
+
+## Demo plan (5 min)
+Suggested order, each step maps to a workflow above:
+1. **Gallery** (10s): rooms, cards. (Workflow 1)
+2. **Senior Memory, User mode** (60s): step through pins; switch v1 → v2 to show evolution; learning pointer in the placard. (1)
+3. **Builder mode** (60s): pin 2, senior notes between lines, AI explanation, a Con comment and how v2 fixed it. (2, 3)
+4. **Submit** (90s): prepared repo + screenshot → agent log streams → **drag-fix one pin** → add builders → publish → show per-builder links. (4)
+5. **Your submissions** (20s): the new exhibit is there with Edit / Link. (5, 6)
+6. **Built on by** (20s): Deadline Radar ← Lecture Lens. (8)
+
+Rules for the demo:
+- **Mock mode** unless the live agent was tested on the demo repo that morning. Mock mode always returns the sample "Module Mentor" draft, whatever repo you enter, so use a repo/screenshot that matches it (`data/mock/screenshot.png`) or narrate it as a recorded run.
+- If Wi-Fi or the API fails, the live agent falls back to the cached result in `data/mock/` automatically.
+- Rehearse in a fresh browser window so "Your submissions" starts clean.
+
+## Known gaps (candidates for next)
+- **Live agent never run against the real API** (needs `ANTHROPIC_API_KEY` + `USE_MOCK=false`). Loop, read cap and excerpt cutting are tested with a fake client.
+- **Seeds are placeholders:** names, senior notes, comments, screenshots; no videos.
+- **No UI to add a new version** (v2) or to write **senior notes**: both only by editing the JSON.
+- "Your submissions" is **per browser**, not per person (no login). Cross-device = paste the edit link. Real login would be Streamlit `st.login` with Microsoft/Google (NTU accounts), storing the owner email in the JSON; ~30–60 min plus app registration.
+- No deleting a whole exhibit, no comment moderation/deleting, no builders' profiles.
+- Mock-made exhibits (`aigc-detector`, `module-mentor`) have sample content and "View on GitHub" links that 404.
+- Study Wing / profile not started (only after everything above).
+
 ## Stack and rules
-- Python (venv in `.venv`), Streamlit, `anthropic`, `requests`, `python-dotenv`, `streamlit-image-coordinates`.
+- Python (venv in `.venv`), Streamlit 1.67, `anthropic`, `requests`, `python-dotenv`, `streamlit-image-coordinates`, Pillow (`requirements.txt`).
 - **No database:** one JSON file per exhibit in `data/exhibits/<slug>.json`, screenshots in `data/screenshots/`.
 - `app.py` routes by query param: `?e=<slug>` exhibit, `?page=submit` submit flow, `?page=mine` your submissions, otherwise the gallery.
-- The exhibit view is ONE self-contained HTML/CSS/JS template (`templates/exhibit.html`) rendered with `st.iframe`. Version tabs, mode toggle, steps, hotspot clicks and code switching run in JS (no Streamlit rerun). Streamlit handles forms only.
-- Exhibit content goes into the template as escaped JSON data, never as raw HTML. Links must be `http(s)`.
-- Streamlit's iframe sandbox blocks `target="_top"` links. Internal links in the template use `data-nav` and navigate through a function created in the parent page (`navTop`).
-- Hotspot `x`/`y` are **percentages** of the screenshot's size.
+- Files: `gallery.py`, `exhibit_page.py` (exhibit + discussion form + owner edit screen), `templates/exhibit.html` (the exhibit, all JS), `submit_page.py`, `editor.py` (shared editor: pins, placard, builders), `mine_page.py` + `ownership.py` (owner keys, cookie), `agent.py` + `github_repo.py` (repo agent), `exhibits.py` (load/save/render, comments, owner keys).
+- The exhibit view is ONE self-contained HTML/CSS/JS template rendered with `st.iframe`. Version tabs, mode toggle, steps, pin clicks and code switching run in JS (no Streamlit rerun). Streamlit handles forms only.
+- Exhibit content goes into the template as escaped JSON data, never as raw HTML. Links must be `http(s)`. Owner key hashes are stripped before rendering.
+- Streamlit's iframe sandbox blocks `target="_top"` links. Internal links in the template use `data-nav` and navigate through a function created in the parent page (`navTop`). The same trick writes the owner-keys cookie (`ownership.sync()`).
+- **Naming:** the UI says **pins** everywhere. The JSON key is still `hotspots`.
+- Pin `x`/`y` are **percentages** of the screenshot's size.
+- **Forms have no default inputs:** no placeholders, no preselected options. Fields only start filled with the agent's draft or the exhibit's saved content.
 - **Never execute code from submitted repos.** Only read text via the GitHub API.
 - Keep it simple and demo-safe. Prefer working over clever. Commit after each working block.
 
+## Ownership
+- Each builder has their own secret edit key; the link is `?e=<slug>&key=<secret>`. Only SHA-256 hashes are stored: `owner_keys: [{who, sha256}]` (older exhibits may have one `owner_key_sha256`; still honoured).
+- A browser's keys live in the session and a `hall_keys` cookie (1 year). Every key is verified against the exhibit before use.
+- Links are shown once on publish, on demand via **🔗 Link** (your own), and via **Team edit links** (new link for anyone, replacing theirs).
+
 ## Repo agent (submit flow)
-- **Inputs:** GitHub URL, video URL, one screenshot, "I own or wrote this" checkbox. Nothing else required.
-- **Agent:** Claude (`claude-opus-5-5`, manual tool loop in `agent.py`) with tools `list_files(path)` and `read_file(path)` over the GitHub API (`github_repo.py`, read-only, max 8 reads; after that `tool_choice` is `none`). Returns JSON (structured outputs): placard, stack, and 3–4 hotspots (`label`, `user_text`, `file`, `start_line`/`end_line`, `highlight`, `ai_explanation`).
+- **Agent:** Claude (`claude-opus-5-5`, manual tool loop in `agent.py`) with tools `list_files(path)` and `read_file(path)` over the GitHub API (`github_repo.py`, read-only, max 8 reads; after that `tool_choice` is `none`). Returns JSON (structured outputs): placard, stack, and 3–4 pins (`label`, `user_text`, `file`, `start_line`/`end_line`, `highlight`, `ai_explanation`).
 - **The model never writes the code excerpt.** It names `file` + line range; `_finish_draft` cuts the excerpt from the real file, so exhibit code can't be invented.
 - Server-side refusal fallback is on (`fallbacks: "default"`).
-- **Pin placement:** send the screenshot + hotspot labels to Claude (vision) to suggest `x`/`y` percentages. The builder fixes pins by dragging them (or pick a pin + click) on the screenshot (`streamlit-image-coordinates`, `click_and_drag=True`).
-- The agent's steps stream live in the UI ("Reading README...", "Reading core/answer.py...").
-- **Mock mode** (default while there's no key): replays `data/mock/agent_log.json` with realistic delays and loads `data/mock/result.json` (sample screenshot to upload when rehearsing: `data/mock/screenshot.png`). `USE_MOCK` in `.env`; the real agent runs only when `ANTHROPIC_API_KEY` is set and `USE_MOCK=false`.
-- The key comes from `.env` only. Results are cached (per repo, and in the exhibit JSON). Token usage is logged to `data/usage.jsonl` for the cost counter.
-- **Review screen** (edit placard + learning pointer, pins: move, add your own, label, delete) → **Approve** saves the JSON, shows the owner's edit link, and opens the new exhibit.
+- **Pin placement:** screenshot + pin labels to Claude (vision) for `x`/`y` suggestions; the builder fixes them in review.
+- **Mock mode** (default while there's no key): replays `data/mock/agent_log.json` with realistic delays and loads `data/mock/result.json`. `USE_MOCK` in `.env`; the real agent runs only when `ANTHROPIC_API_KEY` is set and `USE_MOCK=false`.
+- The key comes from `.env` only (`.env.example` lists the variables). Results are cached per repo (`data/cache/`) and in the exhibit JSON. Token usage goes to `data/usage.jsonl`; the submit page shows total spend.
 
 ## Exhibit JSON shape
 ```json
@@ -49,6 +112,7 @@ Deadline: product done by **Mon 30 Nov 12:30**, then a 5-min live demo.
   "award": "1st place", "repo": "https://github.com/...",
   "placard": {"problem": "", "how": "", "stack": [], "unfinished": []},
   "builders": [{"name": "", "contact": "", "show": false}],
+  "owner_keys": [{"who": "Alice", "sha256": "..."}],
   "built_on": {"slug": "", "title": ""},
   "built_on_by": [{"title": "", "slug": "", "url": ""}],
   "comments": [{"who": "", "tag": "Question", "text": "", "time": "2026-11-29T10:00"}],
@@ -57,7 +121,7 @@ Deadline: product done by **Mon 30 Nov 12:30**, then a 5-min live demo.
     "screenshot": "data/screenshots/senior-memory-v1.png", "commit": "a1b2c3d",
     "what_changed": "", "lesson": "",
     "hotspots": [{
-      "n": 1, "label": "", "x": 22, "y": 80, "timestamp": 35, "user_text": "",
+      "n": 1, "label": "", "x": 22, "y": 80, "user_text": "",
       "file": "app.py", "code": "", "start_line": 12, "highlight": [14, 15], "ai_explanation": "",
       "notes": [{"line": 15, "who": "", "title": "", "text": ""}],
       "comments": [{"who": "", "tag": "Pro", "text": "", "time": ""}]
@@ -67,7 +131,7 @@ Deadline: product done by **Mon 30 Nov 12:30**, then a 5-min live demo.
 ```
 - `comments` at the top level is the general thread; each pin (`hotspots[]` entry) has its own.
 - `highlight` and note `line` are real file line numbers (the code excerpt starts at `start_line`).
-- `timestamp` is seconds into the version's video (optional). `built_on` is optional.
+- `lesson` is the version's learning pointer (shown in the placard). `built_on` is optional.
 
 ## Look
 - Page `#f2f2f2`, cards `#ffffff`
@@ -79,17 +143,6 @@ Deadline: product done by **Mon 30 Nov 12:30**, then a 5-min live demo.
 - Senior notes are cards between code lines with a mono label "SENIOR NOTE · [name] · [fun title]"; AI explanations are labelled "AI EXPLANATION"
 - Pins are numbered circles; the selected one is accent green
 
-## Build order
-1. ✅ Seed exhibit + exhibit page (first version)
-2. ✅ New palette + JSON shape + version tabs + two modes, on the seed exhibit
-3. ✅ Discussion threads (replace sticky notes)
-4. ✅ Gallery + seeds: one exhibit with 2 versions + 2 simpler exhibits
-5. ✅ Submit flow = repo agent, with mock mode (live path untested until the API key is set)
-6. Only then: Study Wing, profile
-
-Checks: `.venv/bin/python scripts/check_exhibits.py` (line refs, pins, screenshots).
-
-## Live demo
-Submit a prepared repo → show the agent log streaming → drag-fix one pin → approve → the new exhibit opens.
-- Run it in mock mode unless the real agent has been tested on the demo repo that morning.
-- Keep the cached fallback result (`data/mock/`) in place: if Wi-Fi or the API fails, the real agent falls back to it.
+## Checks
+- `.venv/bin/python scripts/check_exhibits.py`: line refs inside excerpts, pins inside 0–100, screenshots exist.
+- `.venv/bin/python scripts/make_placeholder.py`: redraws the placeholder screenshots.
