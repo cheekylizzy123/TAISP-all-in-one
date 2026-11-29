@@ -6,7 +6,7 @@ from PIL import Image
 
 import editor
 import ownership
-from exhibits import ROOT, TAGS, add_comment, add_owner_key, list_exhibits, load_exhibit, render_exhibit_html, save_exhibit
+from exhibits import ROOT, TAGS, add_comment, add_note, add_owner_key, list_exhibits, pin_line_range, load_exhibit, render_exhibit_html, save_exhibit
 from gallery import _room_sort_key
 
 P = "ed"  # widget-key prefix for the edit screen
@@ -39,8 +39,12 @@ def show(slug):
         edit_screen(ex)
         return
 
+    if st.query_params.get("nv"):
+        note_form(ex, owner_key)
+
     # After posting, reopen the exhibit on the thread that was just posted to.
     init = st.session_state.pop("exhibit_init", None) if st.session_state.get("exhibit_init_slug") == slug else None
+    init = dict(init or {}, owner=bool(owner_key))  # owners see "Add a senior note" in Builder mode
     # Our own template; exhibit content goes in as escaped JSON data, never as raw HTML.
     st.iframe(render_exhibit_html(ex, init), height="content")
     discussion_form(ex)
@@ -56,6 +60,67 @@ def show_team_links(links, heading):
         for who, link in links:
             st.markdown(f"**{who}**")
             st.code(link, language=None)
+
+
+# ---------------------------------------------------------------- senior notes (owners only)
+
+def _close_note():
+    for k in ("nv", "np"):
+        st.query_params.pop(k, None)
+
+
+def note_form(ex, owner_key):
+    vid, n = st.query_params.get("nv"), st.query_params.get("np")
+    version = next((v for v in ex.get("versions", []) if v["id"] == vid), None)
+    pin = next((h for h in (version or {}).get("hotspots", []) if str(h["n"]) == str(n)), None)
+    if not owner_key:
+        st.warning("Only builders with an edit link for this exhibit can add senior notes.")
+        return
+    if pin is None:
+        st.warning("That pin doesn't exist any more.")
+        return
+    first, last = pin_line_range(pin)
+    with st.container(border=True):
+        st.subheader(f"Add a senior note · {version.get('label') or vid} · Pin {pin['n']}: {pin['label']}", anchor=False)
+        if pin.get("code"):
+            st.caption(f"{pin.get('file', '')}, lines {first}–{last}. The note appears under the line you pick.")
+            width = len(str(last))
+            st.code("\n".join(f"{first + i:>{width}}  {line}" for i, line in enumerate(pin["code"].split("\n"))), language=None)
+        else:
+            st.caption("This pin has no code excerpt, so there's no line to attach a note to.")
+            st.button("Back to the exhibit", on_click=_close_note)
+            return
+        with st.form("senior-note"):
+            c1, c2, c3 = st.columns([1, 2, 2])
+            line = c1.number_input("Line", min_value=first, max_value=last, value=None, step=1)
+            who = c2.text_input("Your name", max_chars=60)
+            title = c3.text_input("Fun title", max_chars=80)
+            text = st.text_area("Note", max_chars=800)
+            a, b, _ = st.columns([1, 1, 4])
+            save = a.form_submit_button("Add note", type="primary", width="stretch")
+            cancel = b.form_submit_button("Cancel", width="stretch")
+        if cancel:
+            _close_note()
+            st.rerun()
+        if save:
+            missing = [name for name, ok in [("a line", line is not None), ("your name", who.strip()),
+                                             ("a fun title", title.strip()), ("the note", text.strip())] if not ok]
+            if missing:
+                st.warning("Add " + ", ".join(missing) + ".")
+                return
+            if not ownership.key_for(load_exhibit(ex["slug"])):  # check again at save time
+                st.error("Your edit link isn't valid any more.")
+                return
+            try:
+                add_note(ex["slug"], vid, pin["n"], int(line), who.strip(), title.strip(), text.strip())
+            except ValueError as e:
+                st.error(str(e))
+                return
+            st.session_state.exhibit_init_slug = ex["slug"]
+            st.session_state.exhibit_init = {"mode": "builder", "version": vid, "hotspot": pin["n"], "thread": "hotspot"}
+            _close_note()
+            st.toast("Senior note added", icon="✅")
+            st.rerun()
 
 
 # ---------------------------------------------------------------- discussion

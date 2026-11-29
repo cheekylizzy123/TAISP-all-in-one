@@ -119,6 +119,7 @@
   .ln.hl .no { color: var(--accent); }
   .tk-kw { color: #f0a6ca; } .tk-str { color: #b8e2a0; } .tk-com { color: #7fa3ad; font-style: italic; } .tk-num { color: #f7c08a; } .tk-fn { color: #9cd3ff; }
   .note { margin: 6px 14px 8px 62px; background: var(--card); color: var(--ink); border-radius: 8px; padding: 10px 12px; font-family: var(--body); white-space: normal; line-height: 1.45; font-size: 13.5px; border-left: 4px solid var(--accent); }
+  .add-note { display: inline-block; margin-top: 10px; color: var(--accent); font-family: var(--mono); font-size: 12px; }
   .note .label { display: block; margin-bottom: 4px; color: var(--primary); }
 
   /* Discussion */
@@ -361,7 +362,8 @@ function renderCode() {
       <div class="path">${esc(h.file)}${sourceLink(h)}</div>
     </div>
     ${h.ai_explanation ? `<div class="ai"><span class="label">AI explanation</span>${esc(h.ai_explanation)}</div>` : ""}
-    <div class="code">${lines}</div>`;
+    <div class="code">${lines}</div>
+    ${INIT.owner ? `<a class="add-note" data-nav href="?e=${encodeURIComponent(EX.slug)}&nv=${encodeURIComponent(V().id)}&np=${encodeURIComponent(h.n)}">＋ Add a senior note</a>` : ""}`;
 }
 
 function renderDiscussion() {

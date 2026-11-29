@@ -16,7 +16,7 @@ Deadline: product done by **Mon 30 Nov 12:30**, then a 5-min live demo.
 
 **Exhibit page in detail**
 - **User mode = "what it does":** screenshot with the current pin spotlighted, next to a walkthrough step card ("Step 2 of 4", title, plain-English text, Back/Next, arrow keys). Below: builders (contact only if they opted in), **Build on this**, slides link if any.
-- **Builder mode = "how it's built":** screenshot with numbered pins + comment counts, pin list, and a code panel for the selected pin: file, **View on GitHub ↗** (the file at that version's commit, scrolled to the lines), "AI EXPLANATION", code with real line numbers, highlighted lines, and **senior notes** between lines ("SENIOR NOTE · name · title"). Below: the discussion thread for that pin, plus a General tab.
+- **Builder mode = "how it's built":** screenshot with numbered pins + comment counts, pin list, and a code panel for the selected pin: file, **View on GitHub ↗** (the file at that version's commit, scrolled to the lines), "AI EXPLANATION", code with real line numbers, highlighted lines, and **senior notes** between lines ("SENIOR NOTE · name · title"). Owners also see **＋ Add a senior note** under the code. Below: the discussion thread for that pin, plus a General tab.
 - **Placard** (top of the page, both modes): problem, how it works (followed by the version's **key results** in brackets, e.g. "(Key results: 91% accuracy on 200 questions. source)", only if set), tech stack, the version's **learning pointer**, unfinished business, and the **demo video as a link**.
 - **Version chain** (bottom of the page): versions drawn as a linked list, `[v1 · Mini Hack] → [v2 · Sem 2] → [v3 · …]`, current one highlighted. Clicking a node swaps screenshot, pins, code, learning pointer and video link, and scrolls back up to the screenshot. One-version exhibits show no chain. (`what_changed` is still stored per version but no longer shown or edited.)
 - **Discussion:** a thread per pin + one general thread. Comments have author, tag (Pro / Con / Question / Idea), text, time. Posting reopens the exhibit in Builder mode on that thread. Seeds carry placeholder mock discussion.
@@ -31,6 +31,9 @@ Gallery → pick a room tab → **Open exhibit** → read the placard at the top
 
 **2. Study the code (junior builder)**
 Exhibit → **Builder mode** → click a pin (on the screenshot or in the list) → read the AI explanation and senior notes between the code lines → **View on GitHub ↗** for the full file at that commit → read that pin's discussion.
+
+**2b. Add a senior note (owner)**
+Exhibit → **Builder mode** → select a pin → **＋ Add a senior note** (under the code) → the page reloads with a note form for that pin, showing the excerpt with line numbers → line (must be inside the excerpt), your name, fun title, note (all required) → **Add note** → back in Builder mode on that pin with the note between the code lines. Everyone can read notes; only someone with a valid edit link can add them (checked again on save).
 
 **3. Discuss**
 Exhibit → scroll to **Join the discussion** → pick a thread (General, or a version's pin), your name, a tag, a comment (all required) → **Post comment** → page reopens in Builder mode on that thread with the comment shown.
@@ -73,7 +76,7 @@ Rules for the demo:
 - **Live agent never run against the real API** (needs `ANTHROPIC_API_KEY` + `USE_MOCK=false`). Loop, read cap and excerpt cutting are tested with a fake client.
 - **Seeds are placeholders:** names, senior notes, comments, screenshots, key results (Senior Memory's are marked "Placeholder:"); no videos.
 - Key results are **self-reported**: nothing checks them against the repo beyond the agent's instruction to only copy stated numbers.
-- **No UI to add a new version** (v2) or to write **senior notes**: both only by editing the JSON.
+- **No UI to add a new version** (v2): only by editing the JSON. Senior notes can be added (owners, Builder mode) but not edited or deleted in the UI.
 - "Your submissions" is **per browser**, not per person (no login). Cross-device = paste the edit link. Real login would be Streamlit `st.login` with Microsoft/Google (NTU accounts), storing the owner email in the JSON; ~30–60 min plus app registration.
 - No deleting a whole exhibit, no comment moderation/deleting, no builders' profiles.
 - Mock-made exhibits (`aigc-detector`, `module-mentor`) have sample content and "View on GitHub" links that 404.
@@ -86,6 +89,7 @@ Rules for the demo:
 - Files: `gallery.py`, `exhibit_page.py` (exhibit + discussion form + owner edit screen), `templates/exhibit.html` (the exhibit, all JS), `submit_page.py`, `editor.py` (shared editor: pins, placard, builders), `mine_page.py` + `ownership.py` (owner keys, cookie), `agent.py` + `github_repo.py` (repo agent), `exhibits.py` (load/save/render, comments, owner keys).
 - The exhibit view is ONE self-contained HTML/CSS/JS template rendered with `st.iframe`. Version chain, mode toggle, steps, pin clicks and code switching run in JS (no Streamlit rerun). Streamlit handles forms only.
 - **Page changes scroll to the top** (opening an exhibit, publishing, finishing an edit): `app.py` injects a scroll script when the route changes. Same-page reruns (posting a comment) keep their position.
+- The template gets `INIT.owner` (true when this browser holds a valid key) only to show owner-only buttons; every owner action is verified again in Python. "Add a senior note" navigates to `?e=<slug>&nv=<version id>&np=<pin n>`, which `exhibit_page.note_form` handles (`exhibits.add_note` rejects lines outside the excerpt).
 - Exhibit content goes into the template as escaped JSON data, never as raw HTML. Links must be `http(s)`. Owner key hashes are stripped before rendering.
 - Streamlit's iframe sandbox blocks `target="_top"` links. Internal links in the template use `data-nav` and navigate through a function created in the parent page (`navTop`). The same trick writes the owner-keys cookie (`ownership.sync()`).
 - **Naming:** the UI says **pins** everywhere. The JSON key is still `hotspots`.

@@ -71,6 +71,25 @@ def is_owner(ex, key):
     return key_owner(ex, key) is not None
 
 
+def pin_line_range(h):
+    """(first, last) real line numbers covered by a pin's code excerpt."""
+    start = int(h.get("start_line") or 1)
+    return start, start + max(0, len((h.get("code") or "").split("\n")) - 1)
+
+
+def add_note(slug, version_id, pin_n, line, who, title, text):
+    """Add a senior note to one pin (caller checks ownership). Raises ValueError if the line is outside the excerpt."""
+    ex = load_exhibit(slug)
+    version = next(v for v in ex["versions"] if v["id"] == version_id)
+    pin = next(h for h in version["hotspots"] if h["n"] == pin_n)
+    first, last = pin_line_range(pin)
+    if not first <= int(line) <= last:
+        raise ValueError(f"Line must be between {first} and {last}.")
+    pin.setdefault("notes", []).append({"line": int(line), "who": who, "title": title, "text": text})
+    pin["notes"].sort(key=lambda n: n["line"])
+    save_exhibit(ex)
+
+
 def add_comment(slug, version_id, hotspot_n, who, tag, text):
     """hotspot_n=None posts to the exhibit's general thread."""
     ex = load_exhibit(slug)
