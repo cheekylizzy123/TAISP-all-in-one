@@ -1,44 +1,44 @@
 {
   "title": "Crunch Week Checker",
-  "problem": "Each module announces its deadlines separately, so it's easy to miss that several big pieces of work land in the same week. This app shows which weeks of the semester are overloaded.",
-  "how": "You upload a CSV of your deadlines (task, module, due date, hours), or use the built-in sample semester. The app adds up the hours due in each Monday-start week and draws a bar chart. Any week over your slider limit is flagged as a crunch week, with its tasks listed biggest first.",
+  "problem": "Each module announces its deadlines separately, so it's easy to miss that several big pieces of work land in the same week. This app shows which weeks of the semester are overloaded before they arrive.",
+  "how": "You upload a CSV of your deadlines (task, module, due date, estimated hours), or use the built-in sample semester. The app adds up the hours due each week and shows them as a bar chart. Any week over your hours limit is flagged, with its tasks listed biggest first.",
   "stack": [
     "Python",
     "Streamlit",
-    "csv",
-    "datetime"
+    "csv (standard library)",
+    "datetime (standard library)"
   ],
   "unfinished": [
-    "Hours are the student's own estimates and nothing checks them.",
-    "Rows with a bad date or bad hours are skipped silently, with no message to the user.",
-    "The README mentions no tests, and the app assumes UTF-8 CSV files with exact column names."
+    "The app has no tests, and rows with a bad date or bad hours are skipped without telling the user.",
+    "The CSV must use the exact column names and a YYYY-MM-DD date format.",
+    "The README doesn't mention any plans for features such as exporting results or handling several semesters."
   ],
   "hotspots": [
     {
       "n": 1,
-      "label": "Deadline CSV upload",
-      "x": 32.0,
-      "y": 18.5,
+      "label": "Upload deadlines CSV",
+      "x": 34.5,
+      "y": 18.8,
       "timestamp": null,
-      "user_text": "You upload your deadlines file, or the app falls back to a sample semester so you can try it straight away.",
+      "user_text": "You can upload your own deadlines file. If you don't, the app loads a sample semester so you can try it straight away.",
       "file": "app.py",
       "code": "st.title(\"📅 Crunch Week Checker\")\nuploaded = st.file_uploader(\"Your deadlines (CSV: task, module, due, hours)\", type=\"csv\")\nif uploaded is None:\n    text = SAMPLE_FILE.read_text(encoding=\"utf-8\")\n    st.caption(\"Showing the sample semester. Upload your own CSV to check yours.\")\nelse:\n    text = uploaded.getvalue().decode(\"utf-8\")\n\ndeadlines = read_deadlines(text)",
       "start_line": 37,
       "highlight": [
-        38,
         39,
-        40
+        40,
+        43
       ],
       "comments": [],
       "whys": []
     },
     {
       "n": 2,
-      "label": "Reading your deadlines",
-      "x": 23.4,
-      "y": 13.0,
+      "label": "Safe CSV reading",
+      "x": 34.5,
+      "y": 12.0,
       "timestamp": null,
-      "user_text": "The app turns each row of your file into a deadline. Rows with bad dates or hours are left out instead of breaking the app.",
+      "user_text": "The app reads each row of your file and turns it into a deadline. Rows with a bad date or hours are skipped, so the app doesn't crash.",
       "file": "app.py",
       "code": "def read_deadlines(text):\n    \"\"\"Turn CSV text (task, module, due, hours) into a list of dictionaries.\n    Rows with a bad date or bad hours are skipped instead of crashing the app.\"\"\"\n    deadlines = []\n    for row in csv.DictReader(io.StringIO(text)):\n        try:\n            due = datetime.strptime(row[\"due\"].strip(), \"%Y-%m-%d\").date()\n            hours = float(row[\"hours\"])\n        except (KeyError, ValueError):\n            continue\n        deadlines.append({\"task\": row[\"task\"], \"module\": row[\"module\"], \"due\": due, \"hours\": hours})\n    return deadlines",
       "start_line": 18,
@@ -51,7 +51,7 @@
       "whys": [
         {
           "line": 27,
-          "question": "Why skip bad rows silently instead of telling the user which rows were rejected?",
+          "question": "Why skip bad rows silently rather than warn the user about them?",
           "answer": "",
           "who": "",
           "source": null,
@@ -62,23 +62,23 @@
     {
       "n": 3,
       "label": "Weekly hours chart",
-      "x": 46.0,
+      "x": 50.0,
       "y": 55.0,
       "timestamp": null,
-      "user_text": "Hours are added up for each week, which starts on Monday, and shown as a bar chart. A slider sets how many hours you can handle.",
+      "user_text": "The app groups deadlines into weeks that start on Monday. It adds up the hours for each week and draws a bar chart in date order.",
       "file": "app.py",
-      "code": "limit = st.slider(\"Hours you can handle per week\", 5, 40, WEEKLY_LIMIT)\n\n# Add up the hours due in each week.\nweeks = {}\nfor item in deadlines:\n    monday = monday_of(item[\"due\"])\n    weeks[monday] = weeks.get(monday, 0) + item[\"hours\"]\n\n# Chart labels start with a number (\"01\", \"02\", ...) so the weeks stay in date order.\nlabels = []\nhours = []\nfor number, monday in enumerate(sorted(weeks), start=1):\n    labels.append(f\"{number:02d} · {monday:%d %b}\")\n    hours.append(weeks[monday])\nst.bar_chart({\"Week\": labels, \"Hours\": hours}, x=\"Week\", y=\"Hours\")",
-      "start_line": 46,
+      "code": "# Add up the hours due in each week.\nweeks = {}\nfor item in deadlines:\n    monday = monday_of(item[\"due\"])\n    weeks[monday] = weeks.get(monday, 0) + item[\"hours\"]\n\n# Chart labels start with a number (\"01\", \"02\", ...) so the weeks stay in date order.\nlabels = []\nhours = []\nfor number, monday in enumerate(sorted(weeks), start=1):\n    labels.append(f\"{number:02d} · {monday:%d %b}\")\n    hours.append(weeks[monday])\nst.bar_chart({\"Week\": labels, \"Hours\": hours}, x=\"Week\", y=\"Hours\")",
+      "start_line": 48,
       "highlight": [
-        46,
-        51,
-        52
+        52,
+        57,
+        58
       ],
       "comments": [],
       "whys": [
         {
-          "line": 46,
-          "question": "Why does the slider range from 5 to 40 hours, with a default of 15?",
+          "line": 58,
+          "question": "Why prefix the labels with a number like 01, 02 instead of using the dates alone?",
           "answer": "",
           "who": "",
           "source": null,
@@ -88,27 +88,27 @@
     },
     {
       "n": 4,
-      "label": "Crunch week warnings",
-      "x": 46.0,
-      "y": 82.0,
+      "label": "Crunch week alerts",
+      "x": 50.0,
+      "y": 81.5,
       "timestamp": null,
-      "user_text": "Weeks over your limit appear as red warnings. Each one lists that week's tasks, biggest first, so you can see what is causing the overload.",
+      "user_text": "You set how many hours you can handle per week with a slider. Weeks over that limit show a red warning, with the biggest tasks listed first.",
       "file": "app.py",
       "code": "# List every week over the limit, biggest task first.\nfor monday in sorted(weeks):\n    if weeks[monday] > limit:\n        st.error(f\"Crunch week of {monday:%d %b}: {weeks[monday]:g} hours due\")\n        for item in sorted(deadlines, key=lambda d: d[\"hours\"], reverse=True):\n            if monday_of(item[\"due\"]) == monday:\n                st.write(f\"- {item['module']} {item['task']}: {item['hours']:g} h, due {item['due']:%a %d %b}\")",
       "start_line": 62,
       "highlight": [
         64,
-        66,
-        67
+        65,
+        66
       ],
       "comments": [],
       "whys": []
     }
   ],
   "tracks": [
+    "Education",
     "Web/App",
-    "Data",
-    "Education"
+    "Data"
   ],
   "key_results": null,
   "key_results_source": null,
@@ -117,13 +117,13 @@
   "agent": {
     "model": "claude-sonnet-5-5",
     "pin_model": "claude-haiku-5-5",
-    "time": "2026-11-29T23:53:19",
+    "time": "2026-11-30T02:32:39",
     "usage": {
-      "input_tokens": 9190,
-      "output_tokens": 939,
+      "input_tokens": 9402,
+      "output_tokens": 1028,
       "cache_read_input_tokens": 0,
       "cache_creation_input_tokens": 0
     },
-    "run_id": "c338d7935c0a"
+    "run_id": "0f695a7d7b78"
   }
 }

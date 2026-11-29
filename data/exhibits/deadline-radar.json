@@ -32,8 +32,9 @@
     }
   ],
   "built_on": {
-    "title": "Lecture Lens",
-    "slug": "lecture-lens"
+    "slug": "",
+    "title": "",
+    "deleted": true
   },
   "built_on_by": [],
   "comments": [
