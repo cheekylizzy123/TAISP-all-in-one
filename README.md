@@ -1,7 +1,6 @@
-<<<<<<< HEAD
-# Hall of Builds (TAISP)
+# TAISP All in One
 
-Every TAISP student project as an interactive exhibit: see what it does (User mode), see how it's built (Builder mode), discuss it, and build on it. The full spec, decisions and build order are in [CLAUDE.md](CLAUDE.md).
+**Hall of Builds**: every TAISP student project as an interactive exhibit: see what it does (User mode), see how it's built (Builder mode), discuss it, and build on it. The full spec, decisions and build order are in [CLAUDE.md](CLAUDE.md).
 
 ## Run it
 
@@ -43,6 +42,3 @@ Not yet:
 - live agent tested against the real API
 - real screenshots, videos and names in the seed exhibits (currently placeholders)
 - Study Wing / profile (only after everything else)
-=======
-# TAISP All in One
->>>>>>> 2949ebea0c1a3c535e136158b65a0cf03d819dd3
