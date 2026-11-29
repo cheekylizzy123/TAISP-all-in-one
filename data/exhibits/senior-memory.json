@@ -4,186 +4,161 @@
   "room": "Mini Hack Nov 2026",
   "award": "1st place",
   "repo": "",
-  "video": "",
-  "screenshot": "data/screenshots/senior-memory.png",
   "placard": {
     "problem": "Grandparents have decades of stories, but nobody writes them down, and an empty 'tell me about your life' box is scary. Families only realise what they lost when it's too late.",
     "how": "A senior picks an old photo. Claude looks at it and asks ONE short, gentle question. The senior answers by voice, and the answer is transcribed and saved as a story card on a timeline. Family members get a read-only link to the timeline, with no login needed.",
-    "stack": [
-      "Python",
-      "Streamlit",
-      "Claude API (vision)",
-      "Whisper",
-      "Pillow",
-      "JSON files"
-    ],
-    "builders": [
-      {
-        "name": "Placeholder Builder A",
-        "contact": "",
-        "show": false
-      },
-      {
-        "name": "Placeholder Builder B",
-        "contact": "",
-        "show": false
-      }
-    ],
+    "stack": ["Python", "Streamlit", "Claude API (vision)", "Whisper", "Pillow", "JSON files"],
     "unfinished": [
-      "Voice answers only work well in English; Hokkien and Cantonese transcription is poor",
-      "Share links never expire",
-      "No way to edit a story after it's saved"
+      "Dialect transcription still struggles with code-switching mid-sentence",
+      "No way to merge two family members' timelines",
+      "Stories aren't backed up anywhere except the server's disk"
     ]
   },
-  "hotspots": [
-    {
-      "n": 1,
-      "label": "Photo upload",
-      "x": 25,
-      "y": 42,
-      "file": "app.py",
-      "code": "def load_photo(upload):\n    img = Image.open(upload)\n    img = ImageOps.exif_transpose(img)\n    img.thumbnail((1024, 1024))\n    buf = io.BytesIO()\n    img.convert(\"RGB\").save(buf, \"JPEG\", quality=85)\n    return buf.getvalue()\n\nphoto = st.file_uploader(\"Add a photo\", type=[\"jpg\", \"jpeg\", \"png\"])\nif photo:\n    st.session_state.photo = load_photo(photo)",
-      "highlight": [
-        3,
-        4
-      ],
-      "notes": [
-        {
-          "line": 3,
-          "who": "Placeholder Senior",
-          "title": "The sideways-grandma bug",
-          "text": "Phone photos store rotation in EXIF instead of rotating the pixels. Without exif_transpose, half our test photos came out sideways, and Claude described them as 'a person lying down'."
-        },
-        {
-          "line": 4,
-          "who": "Placeholder Senior",
-          "title": "Pixels cost money",
-          "text": "Images are billed by size. Shrinking to 1024px kept every photo readable and cut our token bill by about 4x compared to raw 12MP phone photos."
-        }
-      ]
-    },
-    {
-      "n": 2,
-      "label": "The gentle question",
-      "x": 66,
-      "y": 21,
-      "file": "prompts.py",
-      "code": "SYSTEM = \"\"\"You help an older person tell the story behind a photo.\nAsk exactly ONE question, under 15 words.\nBe warm and specific to what you see in the photo.\nNever ask about illness, death or money.\"\"\"\n\ndef next_question(client, photo_b64, history):\n    msg = client.messages.create(\n        model=MODEL,\n        max_tokens=60,\n        system=SYSTEM,\n        messages=build_messages(photo_b64, history),\n    )\n    return msg.content[0].text.strip()",
-      "highlight": [
-        2,
-        4,
-        9
-      ],
-      "notes": [
-        {
-          "line": 2,
-          "who": "Placeholder Senior",
-          "title": "One question, not five",
-          "text": "Our first version asked three questions at once. Testers' grandparents answered only the first one and then felt they had 'failed'. One short question per screen fixed it."
-        },
-        {
-          "line": 4,
-          "who": "Placeholder Senior",
-          "title": "Guardrails are kindness",
-          "text": "A photo of a hospital visit got 'How did you feel when they passed?' in testing. Name the topics to avoid explicitly; don't hope the model guesses."
-        },
-        {
-          "line": 9,
-          "who": "Placeholder Senior",
-          "title": "max_tokens as a style rule",
-          "text": "A low max_tokens is a cheap backstop. If the prompt slips, the question still can't turn into a paragraph."
-        }
-      ]
-    },
-    {
-      "n": 3,
-      "label": "Story timeline",
-      "x": 50,
-      "y": 77,
-      "file": "storage.py",
-      "code": "STORIES = Path(\"data/stories\")\n\ndef save_story(user_id, story):\n    folder = STORIES / user_id\n    folder.mkdir(parents=True, exist_ok=True)\n    path = folder / f\"{story['id']}.json\"\n    path.write_text(json.dumps(story, ensure_ascii=False))\n\ndef timeline(user_id):\n    files = (STORIES / user_id).glob(\"*.json\")\n    stories = [json.loads(f.read_text()) for f in files]\n    return sorted(stories, key=lambda s: s.get(\"year\") or 9999)",
-      "highlight": [
-        7,
-        12
-      ],
-      "notes": [
-        {
-          "line": 7,
-          "who": "Placeholder Senior",
-          "title": "ensure_ascii=False",
-          "text": "Stories had Chinese and Malay names in them. The default escapes them to \\u4e00-style junk, which made the files impossible to debug by eye."
-        },
-        {
-          "line": 12,
-          "who": "Placeholder Senior",
-          "title": "Unknown years go last",
-          "text": "Lots of answers are 'I don't remember the year'. Sorting None crashed the timeline mid-demo-rehearsal; 9999 pushes them to the end instead."
-        }
-      ]
-    },
-    {
-      "n": 4,
-      "label": "Share with family",
-      "x": 80,
-      "y": 5,
-      "file": "share.py",
-      "code": "def make_share_link(user_id):\n    token = secrets.token_urlsafe(16)\n    LINKS[token] = user_id\n    save_links(LINKS)\n    return f\"{BASE_URL}/?view={token}\"\n\nview = st.query_params.get(\"view\")\nif view and view in LINKS:\n    show_timeline(LINKS[view], read_only=True)\n    st.stop()",
-      "highlight": [
-        2,
-        9
-      ],
-      "notes": [
-        {
-          "line": 2,
-          "who": "Placeholder Senior",
-          "title": "No accounts for grandparents",
-          "text": "Making relatives sign up killed sharing. An unguessable link is 'good enough' security for a hackathon, but see Unfinished Business: they never expire."
-        },
-        {
-          "line": 9,
-          "who": "Placeholder Senior",
-          "title": "read_only is not optional",
-          "text": "Before this flag, anyone with the link could add stories to Grandma's timeline. A cousin did. As a joke."
-        }
-      ]
-    }
+  "builders": [
+    {"name": "Placeholder Builder A", "contact": "builder.a@example.com", "show": true},
+    {"name": "Placeholder Builder B", "contact": "", "show": false}
+  ],
+  "built_on_by": [],
+  "comments": [
+    {"who": "Placeholder Junior", "tag": "Question", "text": "Did you test with real seniors during the hackathon, or only afterwards?", "time": "2026-11-20T14:05"},
+    {"who": "Placeholder Builder A", "tag": "Idea", "text": "Day 1 we tested with our own grandparents over video call. Do that in the first 6 hours; it changed our whole design.", "time": "2026-11-20T15:30"}
   ],
   "versions": [
     {
-      "when": "Day 1, 10am",
-      "title": "Text box MVP",
-      "what": "A blank 'Tell us a story' text box with a photo next to it.",
-      "lesson": "A blank box is the hardest UI for anyone, and hardest of all for seniors. Give people a starting point."
+      "id": "v1",
+      "label": "v1 · Mini Hack",
+      "video": "",
+      "slides": "",
+      "screenshot": "data/screenshots/senior-memory-v1.png",
+      "commit": "4f2a9c1",
+      "what_changed": "The 2-day hackathon build: photo in, one gentle question, a voice answer, a story timeline and a family share link.",
+      "lesson": "A blank 'tell us a story' box got nothing. One short question about a specific photo got 3-minute answers. Give people a starting point.",
+      "hotspots": [
+        {
+          "n": 1, "label": "Photo upload", "x": 25, "y": 42, "timestamp": 8,
+          "user_text": "Grandma picks an old photo from her phone. The app straightens and shrinks it so it's ready to talk about.",
+          "file": "app.py", "start_line": 14,
+          "code": "def load_photo(upload):\n    img = Image.open(upload)\n    img = ImageOps.exif_transpose(img)\n    img.thumbnail((1024, 1024))\n    buf = io.BytesIO()\n    img.convert(\"RGB\").save(buf, \"JPEG\", quality=85)\n    return buf.getvalue()\n\nphoto = st.file_uploader(\"Add a photo\", type=[\"jpg\", \"jpeg\", \"png\"])\nif photo:\n    st.session_state.photo = load_photo(photo)",
+          "highlight": [16, 17],
+          "ai_explanation": "Opens the uploaded image, rotates it upright using the phone's EXIF data, shrinks it to at most 1024px and re-saves it as a JPEG. Smaller images mean faster, cheaper Claude vision calls.",
+          "notes": [
+            {"line": 16, "who": "Placeholder Senior", "title": "The sideways-grandma bug", "text": "Phone photos store rotation in EXIF instead of rotating the pixels. Without exif_transpose, half our test photos came out sideways, and Claude described them as 'a person lying down'."},
+            {"line": 17, "who": "Placeholder Senior", "title": "Pixels cost money", "text": "Images are billed by size. Shrinking to 1024px kept every photo readable and cut our token bill by about 4x compared to raw 12MP phone photos."}
+          ],
+          "comments": [
+            {"who": "Placeholder Junior", "tag": "Pro", "text": "The exif_transpose tip saved me an hour on my own project. Didn't know phones did that.", "time": "2026-11-21T09:12"}
+          ]
+        },
+        {
+          "n": 2, "label": "The gentle question", "x": 66, "y": 21, "timestamp": 31,
+          "user_text": "Claude looks at the photo and asks one short, warm question about it. Never a list of questions, never anything sad.",
+          "file": "prompts.py", "start_line": 1,
+          "code": "SYSTEM = \"\"\"You help an older person tell the story behind a photo.\nAsk exactly ONE question, under 15 words.\nBe warm and specific to what you see in the photo.\nNever ask about illness, death or money.\"\"\"\n\ndef next_question(client, photo_b64, history):\n    msg = client.messages.create(\n        model=MODEL,\n        max_tokens=60,\n        system=SYSTEM,\n        messages=build_messages(photo_b64, history),\n    )\n    return msg.content[0].text.strip()",
+          "highlight": [2, 4, 9],
+          "ai_explanation": "A system prompt limits Claude to one short, kind question and bans upsetting topics. next_question sends the photo plus the conversation so far, and caps the reply at 60 tokens.",
+          "notes": [
+            {"line": 2, "who": "Placeholder Senior", "title": "One question, not five", "text": "Our first version asked three questions at once. Testers' grandparents answered only the first one and then felt they had 'failed'. One short question per screen fixed it."},
+            {"line": 4, "who": "Placeholder Senior", "title": "Guardrails are kindness", "text": "A photo of a hospital visit got 'How did you feel when they passed?' in testing. Name the topics to avoid explicitly; don't hope the model guesses."},
+            {"line": 9, "who": "Placeholder Senior", "title": "max_tokens as a style rule", "text": "A low max_tokens is a cheap backstop. If the prompt slips, the question still can't turn into a paragraph."}
+          ],
+          "comments": [
+            {"who": "Placeholder Junior", "tag": "Pro", "text": "Tried this prompt pattern for our study-buddy bot. The '15 words' rule works way better than 'be concise'.", "time": "2026-11-22T20:40"},
+            {"who": "Placeholder Junior 2", "tag": "Con", "text": "max_tokens=60 can cut a question off mid-word in Chinese, since it uses more tokens per word.", "time": "2026-11-23T11:02"}
+          ]
+        },
+        {
+          "n": 3, "label": "Story timeline", "x": 50, "y": 77, "timestamp": 64,
+          "user_text": "Every answer becomes a story card, sorted by year, so the family can scroll through a whole life.",
+          "file": "storage.py", "start_line": 1,
+          "code": "STORIES = Path(\"data/stories\")\n\ndef save_story(user_id, story):\n    folder = STORIES / user_id\n    folder.mkdir(parents=True, exist_ok=True)\n    path = folder / f\"{story['id']}.json\"\n    path.write_text(json.dumps(story, ensure_ascii=False))\n\ndef timeline(user_id):\n    files = (STORIES / user_id).glob(\"*.json\")\n    stories = [json.loads(f.read_text()) for f in files]\n    return sorted(stories, key=lambda s: s.get(\"year\") or 9999)",
+          "highlight": [7, 12],
+          "ai_explanation": "Each story is saved as its own JSON file in a per-user folder. timeline() reads them all back and sorts by year, putting stories with no year at the end.",
+          "notes": [
+            {"line": 7, "who": "Placeholder Senior", "title": "ensure_ascii=False", "text": "Stories had Chinese and Malay names in them. The default escapes them to \\u4e00-style junk, which made the files impossible to debug by eye."},
+            {"line": 12, "who": "Placeholder Senior", "title": "Unknown years go last", "text": "Lots of answers are 'I don't remember the year'. Sorting None crashed the timeline mid-demo-rehearsal; 9999 pushes them to the end instead."}
+          ],
+          "comments": [
+            {"who": "Placeholder Junior", "tag": "Idea", "text": "If you outgrow JSON files, SQLite is one import away. But for a 2-day hack this was the right call.", "time": "2026-11-24T16:15"}
+          ]
+        },
+        {
+          "n": 4, "label": "Share with family", "x": 80, "y": 5, "timestamp": 92,
+          "user_text": "One tap makes a private link. Relatives open it on their phone and read the stories, with no account needed.",
+          "file": "share.py", "start_line": 20,
+          "code": "def make_share_link(user_id):\n    token = secrets.token_urlsafe(16)\n    LINKS[token] = user_id\n    save_links(LINKS)\n    return f\"{BASE_URL}/?view={token}\"\n\nview = st.query_params.get(\"view\")\nif view and view in LINKS:\n    show_timeline(LINKS[view], read_only=True)\n    st.stop()",
+          "highlight": [21, 28],
+          "ai_explanation": "Creates a random, unguessable token that points at a user's timeline. When someone opens the app with ?view=<token>, they see that timeline in read-only mode and nothing else.",
+          "notes": [
+            {"line": 21, "who": "Placeholder Senior", "title": "No accounts for grandparents", "text": "Making relatives sign up killed sharing. An unguessable link is 'good enough' security for a hackathon. (v2 makes them expire.)"},
+            {"line": 28, "who": "Placeholder Senior", "title": "read_only is not optional", "text": "Before this flag, anyone with the link could add stories to Grandma's timeline. A cousin did. As a joke."}
+          ],
+          "comments": []
+        }
+      ]
     },
     {
-      "when": "Day 1, 6pm",
-      "title": "Claude asks questions",
-      "what": "Added vision, so Claude asks questions about the photo. It asked three at once.",
-      "lesson": "Test with the real users early. One grandparent's reaction showed us more than an hour of debating."
-    },
-    {
-      "when": "Day 2, 11am",
-      "title": "Voice + timeline",
-      "what": "Whisper transcription, one question per screen, and the year-sorted timeline.",
-      "lesson": "Typing was the real blocker. Removing it doubled story length."
-    },
-    {
-      "when": "Day 2, 3pm",
-      "title": "Share link",
-      "what": "Read-only family link, no login.",
-      "lesson": "The demo landed because judges could open the link on their own phones."
-    }
-  ],
-  "sticky": [
-    {
-      "who": "Placeholder Junior",
-      "hotspot": 2,
-      "text": "Tried this prompt pattern for our study-buddy bot. The '15 words' rule works way better than 'be concise'."
-    },
-    {
-      "who": "Placeholder Junior",
-      "hotspot": 3,
-      "text": "If you outgrow JSON files, SQLite is one import away. But for a 2-day hack this was the right call."
+      "id": "v2",
+      "label": "v2 · Sem 2",
+      "video": "",
+      "slides": "",
+      "screenshot": "data/screenshots/senior-memory-v2.png",
+      "commit": "b81e07d",
+      "what_changed": "Rebuilt over Semester 2: questions and voice answers in Mandarin, Hokkien and Malay, editable stories, and share links that expire after 7 days.",
+      "lesson": "Our most engaged testers spoke dialect at home. Supporting the language people actually speak mattered more than any new feature.",
+      "hotspots": [
+        {
+          "n": 1, "label": "Language picker", "x": 65, "y": 5, "timestamp": 6,
+          "user_text": "Pick the language Grandma is most comfortable in. Questions are asked in it, and she can answer in it too.",
+          "file": "i18n.py", "start_line": 8,
+          "code": "LANGS = {\n    \"en\": \"English\",\n    \"zh\": \"Mandarin\",\n    \"nan\": \"Hokkien (romanised, Tai-lo)\",\n    \"ms\": \"Malay\",\n}\n\ndef question_prompt(lang):\n    return SYSTEM + f\"\\nAsk the question in {LANGS[lang]}.\" + (\n        \"\\nAdd an English translation in brackets.\" if lang != \"en\" else \"\"\n    )",
+          "highlight": [11, 17],
+          "ai_explanation": "A table of supported languages, and a helper that adds a 'reply in this language' line to the system prompt. Non-English questions also get an English translation so family members can follow.",
+          "notes": [
+            {"line": 11, "who": "Placeholder Senior", "title": "Hokkien has no standard script", "text": "Asking for 'Hokkien' gave a random mix of characters and pinyin. Naming the romanisation system (Tai-lo) made the output consistent."},
+            {"line": 17, "who": "Placeholder Senior", "title": "Translations are for the grandkids", "text": "The senior reads the dialect line. The English line is what lets a grandchild who doesn't speak Hokkien follow along."}
+          ],
+          "comments": [
+            {"who": "Placeholder Junior", "tag": "Question", "text": "How did you transcribe Hokkien speech? Whisper doesn't list it as a language.", "time": "2026-11-25T13:20"},
+            {"who": "Placeholder Builder A", "tag": "Pro", "text": "We transcribe as Mandarin, then ask Claude to rewrite it into Tai-lo. Not perfect, but testers understood it.", "time": "2026-11-25T18:02"}
+          ]
+        },
+        {
+          "n": 2, "label": "Question in dialect", "x": 66, "y": 21, "timestamp": 24,
+          "user_text": "The question now appears in the chosen language, with an English translation underneath for the family.",
+          "file": "prompts.py", "start_line": 6,
+          "code": "def next_question(client, photo_b64, history, lang):\n    msg = client.messages.create(\n        model=MODEL,\n        max_tokens=120,\n        system=question_prompt(lang),\n        messages=build_messages(photo_b64, history),\n    )\n    return msg.content[0].text.strip()",
+          "highlight": [9],
+          "ai_explanation": "Same call as v1, but the system prompt now depends on the chosen language, and max_tokens doubled to fit the question plus its translation.",
+          "notes": [
+            {"line": 9, "who": "Placeholder Senior", "title": "We fixed our own Con", "text": "A junior pointed out in the v1 discussion that 60 tokens cut off Chinese questions. Doubling it for two lines of text fixed it."}
+          ],
+          "comments": []
+        },
+        {
+          "n": 3, "label": "Edit a story", "x": 55, "y": 83, "timestamp": 51,
+          "user_text": "Stories can now be fixed after saving: wrong year, misheard name, or a detail remembered later.",
+          "file": "storage.py", "start_line": 14,
+          "code": "def update_story(user_id, story_id, changes):\n    path = STORIES / user_id / f\"{story_id}.json\"\n    story = json.loads(path.read_text())\n    story.setdefault(\"history\", []).append(\n        {k: story.get(k) for k in changes}\n    )\n    story.update(changes)\n    path.write_text(json.dumps(story, ensure_ascii=False))",
+          "highlight": [17, 18, 19],
+          "ai_explanation": "Loads a saved story, stores the old values of the changed fields in a history list, then applies the edits and saves. Nothing is ever lost.",
+          "notes": [
+            {"line": 17, "who": "Placeholder Senior", "title": "Keep the old version", "text": "An auntie 'corrected' Grandpa's wedding year, and she was wrong. Keeping history meant we could put it back in one click."}
+          ],
+          "comments": []
+        },
+        {
+          "n": 4, "label": "Expiring share links", "x": 80, "y": 5, "timestamp": 70,
+          "user_text": "Share links now last 7 days, so an old forwarded link can't be used forever.",
+          "file": "share.py", "start_line": 20,
+          "code": "def make_share_link(user_id, days=7):\n    token = secrets.token_urlsafe(16)\n    LINKS[token] = {\"user\": user_id, \"expires\": time.time() + days * 86400}\n    save_links(LINKS)\n    return f\"{BASE_URL}/?view={token}\"\n\nlink = LINKS.get(st.query_params.get(\"view\", \"\"))\nif link and link[\"expires\"] > time.time():\n    show_timeline(link[\"user\"], read_only=True)\n    st.stop()",
+          "highlight": [22, 27],
+          "ai_explanation": "Each share token now stores an expiry time 7 days ahead. A link only works if the token exists and hasn't expired yet.",
+          "notes": [
+            {"line": 22, "who": "Placeholder Senior", "title": "Closing v1's open item", "text": "'Share links never expire' was on our Unfinished Business list. Storing an expiry next to the token was a 2-line fix once we sat down to do it."}
+          ],
+          "comments": []
+        }
+      ]
     }
   ]
 }

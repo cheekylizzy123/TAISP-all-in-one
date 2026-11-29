@@ -21,29 +21,36 @@ def load_exhibit(slug):
 
 
 def save_exhibit(ex):
+    EXHIBITS_DIR.mkdir(parents=True, exist_ok=True)
     path = EXHIBITS_DIR / f"{ex['slug']}.json"
     tmp = path.with_suffix(".json.tmp")
     tmp.write_text(json.dumps(ex, indent=2, ensure_ascii=False), encoding="utf-8")
     tmp.replace(path)  # atomic, so a crash mid-write can't corrupt the exhibit
 
 
-def add_sticky(slug, who, hotspot, text):
-    ex = load_exhibit(slug)
-    ex.setdefault("sticky", []).append({"who": who, "hotspot": hotspot, "text": text})
-    save_exhibit(ex)
+def latest_version(ex):
+    versions = ex.get("versions") or [{}]
+    return versions[-1]
 
 
 def screenshot_data_uri(rel_path):
-    """The component iframe can't read local files, so inline the image."""
+    """The exhibit iframe can't read local files, so inline the image."""
     path = ROOT / rel_path if rel_path else None
-    if not path or not path.exists():
+    if not path or not path.is_file():
         return ""
     mime = mimetypes.guess_type(path.name)[0] or "image/png"
     return f"data:{mime};base64,{base64.b64encode(path.read_bytes()).decode()}"
 
 
-def render_exhibit_html(ex):
-    data = dict(ex, screenshot_src=screenshot_data_uri(ex.get("screenshot", "")))
+def _to_script_json(obj):
     # Escape "</" so exhibit text can never close the <script> tag early.
-    payload = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
-    return TEMPLATE.read_text(encoding="utf-8").replace("__EXHIBIT_JSON__", payload)
+    return json.dumps(obj, ensure_ascii=False).replace("</", "<\\/")
+
+
+def render_exhibit_html(ex, init=None):
+    """init: optional {"version": id, "mode": "user"|"builder", "hotspot": n, "thread": "hotspot"|"general"}."""
+    data = dict(ex)
+    data["versions"] = [dict(v, screenshot_src=screenshot_data_uri(v.get("screenshot", "")))
+                        for v in ex.get("versions", [])]
+    html = TEMPLATE.read_text(encoding="utf-8")
+    return html.replace("__EXHIBIT_JSON__", _to_script_json(data)).replace("__INIT_JSON__", _to_script_json(init or {}))

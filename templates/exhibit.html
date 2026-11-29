@@ -2,94 +2,156 @@
 <html>
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #141a2e; --panel: #1d2440; --border: #2a3150;
-    --cream: #F3EFE6; --ink: #1d1d1d; --yellow: #F5C542; --brick: #C8553D;
-    --muted: #9aa3c0; --text: #e8eaf2;
+    --page: #f2f2f2; --card: #ffffff; --primary: #2b6777; --soft: #c8d8e4;
+    --accent: #52ab98; --on-accent: #0f2f36; --codebg: #1e3f47;
+    --ink: #0f2f36; --muted: #5b7480; --line: #dbe5ec;
     --head: "Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
     --body: "Inter", system-ui, -apple-system, sans-serif;
     --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
   }
   * { box-sizing: border-box; }
-  html, body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--body); font-size: 15px; }
-  .wrap { padding: 8px 4px 40px; }
-  .label { font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--brick); }
+  html, body { margin: 0; background: var(--page); color: var(--ink); font-family: var(--body); font-size: 15px; }
+  .wrap { padding: 6px 4px 28px; }
+  button { font: inherit; }
+  a { color: var(--primary); }
+  .label { font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--primary); font-weight: 600; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
+  [hidden] { display: none !important; }
 
   /* Header */
-  header { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
-  h1 { font-family: var(--head); font-weight: 800; font-size: 40px; margin: 4px 0 0; line-height: 1.05; }
+  header { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 14px; }
+  h1 { font-family: var(--head); font-weight: 800; font-size: 40px; margin: 2px 0 0; line-height: 1.05; color: var(--ink); }
   .meta { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
-  .chip { font-family: var(--mono); font-size: 12px; padding: 4px 10px; border: 1px solid var(--border); border-radius: 99px; color: var(--muted); text-decoration: none; }
-  .chip.award { background: var(--yellow); color: var(--ink); border-color: var(--yellow); font-weight: 600; }
-  a.chip:hover { color: var(--text); border-color: var(--muted); }
+  .chip { font-family: var(--mono); font-size: 12px; padding: 4px 10px; border-radius: 99px; background: var(--soft); color: var(--ink); text-decoration: none; }
+  .chip.award { background: var(--primary); color: #fff; font-weight: 600; }
+  a.chip:hover { background: #b5cad8; }
 
-  .toggle { display: inline-flex; background: var(--panel); border: 1px solid var(--border); border-radius: 99px; padding: 3px; }
-  .toggle button { font-family: var(--mono); font-size: 12px; border: 0; background: none; color: var(--muted); padding: 7px 14px; border-radius: 99px; cursor: pointer; }
-  .toggle button.on { background: var(--yellow); color: var(--ink); font-weight: 600; }
+  .modes { display: inline-flex; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 4px; gap: 4px; }
+  .modes button { border: 0; background: none; color: var(--muted); padding: 8px 14px; border-radius: 9px; cursor: pointer; text-align: left; line-height: 1.2; }
+  .modes button b { display: block; font-family: var(--mono); font-size: 12px; font-weight: 600; }
+  .modes button span { font-size: 12px; }
+  .modes button.on { background: var(--primary); color: #fff; }
 
-  /* Main split */
-  .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+  /* Version tabs + banner */
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; border-bottom: 2px solid var(--soft); }
+  .tabs button { border: 0; background: none; padding: 9px 16px; border-radius: 10px 10px 0 0; cursor: pointer; font-family: var(--mono); font-size: 13px; color: var(--muted); }
+  .tabs button:hover { color: var(--ink); background: #e6edf2; }
+  .tabs button.on { background: var(--soft); color: var(--ink); font-weight: 600; }
+  .banner { background: var(--card); border: 1px solid var(--line); border-top: 0; border-radius: 0 0 14px 14px; padding: 14px 16px; display: grid; grid-template-columns: 1fr 1fr auto; gap: 18px; margin-bottom: 18px; }
+  .banner p { margin: 4px 0 0; line-height: 1.5; }
+  .banner .lesson { border-left: 3px solid var(--accent); padding-left: 12px; }
+  .banner .commit { font-family: var(--mono); font-size: 12px; color: var(--muted); white-space: nowrap; }
+  @media (max-width: 800px) { .banner { grid-template-columns: 1fr; } }
+
+  /* Layout */
+  .split { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 18px; align-items: start; }
   @media (max-width: 900px) { .split { grid-template-columns: 1fr; } }
-  .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
+  .stack-v { display: grid; gap: 14px; }
 
-  .shot { position: relative; border-radius: 8px; overflow: hidden; line-height: 0; }
+  /* Screenshot + pins */
+  .shot { position: relative; border-radius: 10px; overflow: hidden; line-height: 0; background: var(--page); }
   .shot img { width: 100%; display: block; }
-  .shot .empty { aspect-ratio: 16/10; display: grid; place-items: center; color: var(--muted); font-family: var(--mono); line-height: 1.4; background: var(--bg); }
-  .hs { position: absolute; transform: translate(-50%, -50%); width: 34px; height: 34px; border-radius: 50%;
-        border: 2px solid #fff; background: var(--brick); color: #fff; font-family: var(--mono); font-weight: 600; font-size: 14px;
-        cursor: pointer; box-shadow: 0 2px 10px rgba(0,0,0,.45); transition: transform .12s; line-height: 1; }
-  .hs:hover { transform: translate(-50%, -50%) scale(1.12); }
-  .hs.on { background: var(--yellow); color: var(--ink); border-color: var(--ink); transform: translate(-50%, -50%) scale(1.18); }
-  .hs.on::after { content: ""; position: absolute; inset: -8px; border-radius: 50%; border: 2px solid var(--yellow); animation: ping 1.6s ease-out infinite; }
+  .shot .empty { aspect-ratio: 16/10; display: grid; place-items: center; color: var(--muted); font-family: var(--mono); line-height: 1.4; }
+  .pin { position: absolute; transform: translate(-50%, -50%); width: 34px; height: 34px; border-radius: 50%;
+         border: 2px solid #fff; background: var(--primary); color: #fff; font-family: var(--mono); font-weight: 600; font-size: 14px;
+         cursor: pointer; box-shadow: 0 2px 10px rgba(15,47,54,.4); transition: transform .12s; line-height: 1; padding: 0; }
+  .pin:hover { transform: translate(-50%, -50%) scale(1.12); }
+  .pin.on { background: var(--accent); color: var(--on-accent); border-color: var(--on-accent); transform: translate(-50%, -50%) scale(1.18); }
+  .pin.on::after { content: ""; position: absolute; inset: -8px; border-radius: 50%; border: 2px solid var(--accent); animation: ping 1.6s ease-out infinite; }
+  .pin .cnt { position: absolute; top: -9px; right: -14px; min-width: 20px; height: 18px; padding: 0 5px; border-radius: 9px; background: #fff; color: var(--ink); font-size: 10px; display: grid; place-items: center; border: 1px solid var(--soft); }
   @keyframes ping { from { opacity: .9; transform: scale(.85); } to { opacity: 0; transform: scale(1.5); } }
+  .spot { position: absolute; width: 18%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%;
+          border: 3px solid var(--accent); box-shadow: 0 0 0 9999px rgba(15,47,54,.45); transition: left .35s, top .35s; pointer-events: none; }
+  .spot-n { position: absolute; left: 2%; top: 2%; width: 34px; height: 34px; border-radius: 50%; background: var(--accent); color: var(--on-accent); border: 2px solid #fff;
+            font-family: var(--mono); font-weight: 600; display: grid; place-items: center; line-height: 1; }
 
-  .hs-list { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 6px; }
+  .hs-list { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 4px; }
   .hs-list li { display: flex; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 8px; cursor: pointer; color: var(--muted); }
-  .hs-list li:hover { background: var(--bg); color: var(--text); }
-  .hs-list li.on { background: var(--bg); color: var(--text); }
-  .num { flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--brick); color: #fff; font-family: var(--mono); font-size: 11px; display: grid; place-items: center; }
-  li.on .num { background: var(--yellow); color: var(--ink); }
+  .hs-list li:hover, .hs-list li.on { background: #eef3f6; color: var(--ink); }
+  .hs-list .file { margin-left: auto; font-family: var(--mono); font-size: 11px; }
+  .num { flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--primary); color: #fff; font-family: var(--mono); font-size: 11px; display: grid; place-items: center; }
+  li.on .num { background: var(--accent); color: var(--on-accent); }
+
+  /* Video */
+  .video { aspect-ratio: 16/9; border-radius: 10px; overflow: hidden; background: var(--codebg); }
+  .video iframe { width: 100%; height: 100%; border: 0; display: block; }
+  .video.short { aspect-ratio: auto; height: 96px; }
+  .video .none { height: 100%; display: grid; place-items: center; text-align: center; color: var(--soft); font-family: var(--mono); font-size: 13px; padding: 20px; line-height: 1.6; }
+  .video .none a { color: #fff; }
+  .chapters { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .chapters button { border: 1px solid var(--line); background: var(--card); border-radius: 99px; padding: 5px 12px; cursor: pointer; font-size: 13px; color: var(--ink); }
+  .chapters button .t { font-family: var(--mono); font-size: 11px; color: var(--muted); margin-right: 6px; }
+  .chapters button.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .chapters button.on .t { color: var(--on-accent); }
+
+  /* Step card */
+  .step { position: sticky; top: 8px; }
+  .step h2 { font-family: var(--head); font-size: 28px; margin: 6px 0 10px; line-height: 1.1; }
+  .step p { font-size: 17px; line-height: 1.6; margin: 0 0 14px; }
+  .dots { display: flex; gap: 6px; margin: 4px 0 16px; }
+  .dots i { flex: 1; height: 5px; border-radius: 3px; background: var(--soft); }
+  .dots i.on { background: var(--accent); }
+  .step-nav { display: flex; gap: 8px; }
+  .btn { border: 0; border-radius: 10px; padding: 10px 16px; cursor: pointer; font-weight: 600; text-decoration: none; display: inline-block; font-size: 14px; }
+  .btn.primary { background: var(--primary); color: #fff; }
+  .btn.ghost { background: var(--soft); color: var(--ink); }
+  .btn:disabled { opacity: .4; cursor: default; }
+  .jump { border: 0; background: none; color: var(--primary); font-family: var(--mono); font-size: 12px; cursor: pointer; padding: 0; margin-bottom: 14px; }
+
+  .bottom-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-top: 18px; }
+  .people { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 6px; }
+  .people .contact { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+  .cta h3 { font-family: var(--head); font-size: 20px; margin: 4px 0 6px; }
+  .cta p { margin: 0 0 12px; color: var(--muted); line-height: 1.5; }
 
   /* Code panel */
+  .codecard { background: var(--codebg); color: #e6f0f2; border-radius: 14px; padding: 14px; }
+  .codecard .label { color: var(--accent); }
   .code-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
-  .code-head h2 { font-family: var(--head); font-size: 22px; margin: 2px 0 0; }
-  .path { font-family: var(--mono); font-size: 12px; color: var(--muted); }
-  .code { background: #0f1424; border: 1px solid var(--border); border-radius: 10px; padding: 10px 0; overflow-x: auto; font-family: var(--mono); font-size: 13px; line-height: 1.6; }
-  .ln { display: flex; white-space: pre; padding-right: 14px; }
-  .ln .no { flex: none; width: 44px; text-align: right; padding-right: 14px; color: #4c567a; user-select: none; }
-  .ln.hl { background: rgba(245, 197, 66, .12); box-shadow: inset 3px 0 0 var(--yellow); }
-  .ln.hl .no { color: var(--yellow); }
-  .tk-kw { color: #c792ea; } .tk-str { color: #c3e88d; } .tk-com { color: #6b7499; font-style: italic; } .tk-num { color: #f78c6c; } .tk-fn { color: #82aaff; }
+  .code-head h2 { font-family: var(--head); font-size: 22px; margin: 2px 0 0; color: #fff; }
+  .path { font-family: var(--mono); font-size: 12px; color: var(--soft); }
+  .ai { background: var(--soft); color: var(--ink); border-radius: 8px; padding: 10px 12px; margin-bottom: 10px; line-height: 1.5; font-size: 13.5px; }
+  .ai .label { color: var(--primary); display: block; margin-bottom: 3px; }
+  .code { background: #173238; border-radius: 10px; padding: 10px 0; overflow-x: auto; font-family: var(--mono); font-size: 13px; line-height: 1.6; }
+  .ln { display: flex; white-space: pre; padding-right: 14px; min-width: max-content; }
+  .ln .no { flex: none; width: 48px; text-align: right; padding-right: 14px; color: #5f8590; user-select: none; }
+  .ln.hl { background: rgba(82, 171, 152, .2); box-shadow: inset 3px 0 0 var(--accent); }
+  .ln.hl .no { color: var(--accent); }
+  .tk-kw { color: #f0a6ca; } .tk-str { color: #b8e2a0; } .tk-com { color: #7fa3ad; font-style: italic; } .tk-num { color: #f7c08a; } .tk-fn { color: #9cd3ff; }
+  .note { margin: 6px 14px 8px 62px; background: var(--card); color: var(--ink); border-radius: 8px; padding: 10px 12px; font-family: var(--body); white-space: normal; line-height: 1.45; font-size: 13.5px; border-left: 4px solid var(--accent); }
+  .note .label { display: block; margin-bottom: 4px; color: var(--primary); }
 
-  .note { margin: 6px 14px 8px 58px; background: var(--cream); color: var(--ink); border-radius: 8px; padding: 10px 12px; font-family: var(--body); white-space: normal; line-height: 1.45; font-size: 13.5px; box-shadow: 0 2px 0 rgba(0,0,0,.25); }
-  .note .label { display: block; margin-bottom: 4px; }
-  .sticky { margin: 10px 0 0; background: var(--yellow); color: var(--ink); border-radius: 4px; padding: 10px 12px; transform: rotate(-.6deg); font-size: 13.5px; line-height: 1.45; box-shadow: 0 3px 8px rgba(0,0,0,.35); }
-  .sticky:nth-child(even) { transform: rotate(.5deg); }
-  .sticky .label { color: #7a4a00; display: block; margin-bottom: 3px; }
-  .stickies-empty { color: var(--muted); font-family: var(--mono); font-size: 12px; margin-top: 10px; }
+  /* Discussion */
+  .thread-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0 12px; }
+  .thread-tabs button { border: 0; background: #eef3f6; color: var(--muted); border-radius: 99px; padding: 6px 12px; cursor: pointer; font-size: 13px; }
+  .thread-tabs button.on { background: var(--soft); color: var(--ink); font-weight: 600; }
+  .comments { display: grid; gap: 10px; }
+  .comment { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+  .comment .top { display: flex; gap: 8px; align-items: center; margin-bottom: 4px; flex-wrap: wrap; }
+  .comment .who { font-weight: 600; }
+  .comment .time { margin-left: auto; font-family: var(--mono); font-size: 11px; color: var(--muted); }
+  .comment p { margin: 0; line-height: 1.5; }
+  .tag { font-family: var(--mono); font-size: 11px; padding: 2px 8px; border-radius: 99px; font-weight: 600; }
+  .tag-Pro { background: var(--accent); color: var(--on-accent); }
+  .tag-Con { background: #f2d3cc; color: #6e2a1e; }
+  .tag-Question { background: var(--soft); color: var(--ink); }
+  .tag-Idea { background: #f6e7b0; color: #5a4600; }
+  .empty-note { color: var(--muted); font-size: 14px; }
 
-  /* Placard */
-  .placard { margin-top: 22px; background: var(--cream); color: var(--ink); border-radius: 14px; padding: 22px 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px 28px; }
-  .placard h3 { font-family: var(--head); font-size: 26px; margin: 0; grid-column: 1 / -1; }
-  .placard p { margin: 6px 0 0; line-height: 1.55; }
-  .placard ul { margin: 6px 0 0; padding-left: 18px; line-height: 1.55; }
-  .stack { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-  .stack span { font-family: var(--mono); font-size: 12px; padding: 3px 9px; border: 1px solid #cfc6b3; border-radius: 99px; }
-
-  /* Timeline */
-  .timeline-h { font-family: var(--head); font-size: 26px; margin: 30px 0 14px; }
-  .timeline { position: relative; display: grid; gap: 14px; padding-left: 28px; }
-  .timeline::before { content: ""; position: absolute; left: 8px; top: 6px; bottom: 6px; width: 2px; background: var(--border); }
-  .ver { position: relative; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
-  .ver::before { content: ""; position: absolute; left: -26px; top: 18px; width: 14px; height: 14px; border-radius: 50%; background: var(--bg); border: 3px solid var(--yellow); }
-  .ver .when { font-family: var(--mono); font-size: 12px; color: var(--muted); }
-  .ver h4 { font-family: var(--head); font-size: 18px; margin: 2px 0 4px; }
-  .ver p { margin: 0; color: #c8cde0; line-height: 1.5; }
-  .lesson { margin-top: 10px; padding: 8px 12px; border-left: 3px solid var(--yellow); background: rgba(245,197,66,.08); border-radius: 0 6px 6px 0; line-height: 1.5; }
-  .lesson .label { color: var(--yellow); margin-right: 6px; }
+  /* Placard + built on by */
+  .placard { margin-top: 18px; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px 26px; }
+  .placard h3 { font-family: var(--head); font-size: 24px; margin: 0; grid-column: 1 / -1; }
+  .placard p, .placard ul { margin: 6px 0 0; line-height: 1.55; }
+  .placard ul { padding-left: 18px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .tags span { font-family: var(--mono); font-size: 12px; padding: 3px 9px; background: var(--soft); border-radius: 99px; }
+  .builton { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 14px; padding: 4px 2px; }
+  .builton a { font-size: 14px; }
 </style>
 </head>
 <body>
@@ -100,44 +162,75 @@
       <h1 id="title"></h1>
       <div class="meta" id="meta"></div>
     </div>
-    <div class="toggle" role="group" aria-label="View mode">
-      <button data-mode="user" class="on">User mode</button>
-      <button data-mode="builder">Builder mode</button>
+    <div class="modes" role="group" aria-label="Mode">
+      <button data-mode="user"><b>User mode</b><span>What it does</span></button>
+      <button data-mode="builder"><b>Builder mode</b><span>How it's built</span></button>
     </div>
   </header>
 
-  <div class="split">
-    <div class="panel">
-      <div class="shot" id="shot"></div>
-      <ul class="hs-list" id="hsList"></ul>
-    </div>
-    <div class="panel">
-      <div class="code-head">
-        <div>
-          <div class="label" id="hsNum"></div>
-          <h2 id="hsLabel"></h2>
+  <nav class="tabs" id="tabs"></nav>
+  <div class="banner" id="banner"></div>
+
+  <!-- USER MODE: what it does -->
+  <section id="userView">
+    <div class="split">
+      <div class="stack-v">
+        <div class="card">
+          <div class="video" id="video"></div>
+          <div class="chapters" id="chapters"></div>
         </div>
-        <div class="path" id="hsPath"></div>
+        <div class="card"><div class="shot" id="userShot"></div></div>
       </div>
-      <div class="code" id="code"></div>
-      <div id="stickies" hidden></div>
+      <div class="card step" id="stepCard"></div>
     </div>
-  </div>
+    <div class="bottom-row" id="userBottom"></div>
+  </section>
 
-  <section class="placard" id="placard"></section>
+  <!-- BUILDER MODE: how it's built -->
+  <section id="builderView">
+    <div class="split">
+      <div class="card">
+        <div class="shot" id="builderShot"></div>
+        <ul class="hs-list" id="hsList"></ul>
+      </div>
+      <div class="codecard" id="codePanel"></div>
+    </div>
+    <div class="card" style="margin-top:18px" id="discussion"></div>
+  </section>
 
-  <h3 class="timeline-h">How it got here</h3>
-  <div class="timeline" id="timeline"></div>
+  <section class="card placard" id="placard"></section>
+  <div class="builton" id="builtOnBy"></div>
 </div>
 
 <script>
 const EX = __EXHIBIT_JSON__;
-let current = 0;
-let mode = "user";
+const INIT = __INIT_JSON__;
+const versions = EX.versions || [];
+const state = {
+  v: Math.max(0, versions.findIndex((v) => v.id === INIT.version)),
+  mode: INIT.mode === "builder" ? "builder" : "user",
+  sel: 0,
+  thread: INIT.thread === "general" ? "general" : "hotspot",
+  seek: null,
+};
+{ const hs = (versions[state.v] || {}).hotspots || [];
+  const i = hs.findIndex((h) => String(h.n) === String(INIT.hotspot)); if (i >= 0) state.sel = i; }
 
 const $ = (id) => document.getElementById(id);
-const safeUrl = (u) => /^https?:\/\//i.test(String(u || "")) ? u : "";
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safeUrl = (u) => /^https?:\/\//i.test(String(u || "")) ? String(u) : "";
+const V = () => versions[state.v] || { hotspots: [] };
+const HS = () => V().hotspots || [];
+const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+const hasT = (h) => h.timestamp !== undefined && h.timestamp !== null && h.timestamp !== "";
+function fmtTime(t) {
+  const d = new Date(t); if (isNaN(d)) return esc(t || "");
+  return d.toLocaleDateString("en-GB", { day: "numeric", month: "short" }) + ", " + d.toTimeString().slice(0, 5);
+}
+function youtubeId(url) {
+  const m = String(url || "").match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/))([A-Za-z0-9_-]{11})/);
+  return m ? m[1] : "";
+}
 
 // Tiny Python-ish highlighter. Works on raw text and escapes every piece.
 const KW = new Set("def return if elif else for in while import from as with class try except finally raise not and or is None True False lambda yield pass break continue async await const let var function new".split(" "));
@@ -148,112 +241,206 @@ function highlight(line) {
   while ((m = TOKEN.exec(line))) {
     out += esc(line.slice(last, m.index));
     const [t, com, str, num, fn, word] = m;
-    if (com) out += `<span class="tk-com">${esc(t)}</span>`;
-    else if (str) out += `<span class="tk-str">${esc(t)}</span>`;
-    else if (num) out += `<span class="tk-num">${esc(t)}</span>`;
-    else if (fn) out += KW.has(fn) ? `<span class="tk-kw">${esc(t)}</span>` : `<span class="tk-fn">${esc(t)}</span>`;
-    else out += KW.has(word) ? `<span class="tk-kw">${esc(t)}</span>` : esc(t);
+    const cls = com ? "com" : str ? "str" : num ? "num" : fn ? (KW.has(fn) ? "kw" : "fn") : KW.has(word) ? "kw" : "";
+    out += cls ? `<span class="tk-${cls}">${esc(t)}</span>` : esc(t);
     last = m.index + t.length;
   }
   return out + esc(line.slice(last));
 }
 
+/* ---------- shared ---------- */
 function renderHeader() {
   $("room").textContent = EX.room || "";
   $("title").textContent = EX.title || "";
   let chips = "";
   if (EX.award) chips += `<span class="chip award">${esc(EX.award)}</span>`;
-  const repo = safeUrl(EX.repo), video = safeUrl(EX.video);
-  if (repo) chips += `<a class="chip" href="${esc(repo)}" target="_blank" rel="noopener">Repo ↗</a>`;
-  if (video) chips += `<a class="chip" href="${esc(video)}" target="_blank" rel="noopener">Video ↗</a>`;
+  if (EX.built_on && EX.built_on.title) {
+    const href = EX.built_on.slug ? `?e=${encodeURIComponent(EX.built_on.slug)}` : safeUrl(EX.built_on.url);
+    chips += href ? `<a class="chip" href="${esc(href)}" target="_top">Built on ${esc(EX.built_on.title)}</a>` : `<span class="chip">Built on ${esc(EX.built_on.title)}</span>`;
+  }
+  if (safeUrl(EX.repo)) chips += `<a class="chip" href="${esc(safeUrl(EX.repo))}" target="_blank" rel="noopener">Repo ↗</a>`;
   $("meta").innerHTML = chips;
 }
 
-function renderShot() {
-  const hs = EX.hotspots || [];
-  const img = EX.screenshot_src
-    ? `<img src="${EX.screenshot_src}" alt="Screenshot of ${esc(EX.title)}">`
-    : `<div class="empty">no screenshot yet</div>`;
-  $("shot").innerHTML = img + hs.map((h, i) =>
-    `<button class="hs" data-i="${i}" style="left:${Number(h.x)}%;top:${Number(h.y)}%" title="${esc(h.label)}">${esc(h.n ?? i + 1)}</button>`
-  ).join("");
-  $("hsList").innerHTML = hs.map((h, i) =>
-    `<li data-i="${i}"><span class="num">${esc(h.n ?? i + 1)}</span>${esc(h.label)}</li>`
-  ).join("");
-  document.querySelectorAll("[data-i]").forEach((el) => el.addEventListener("click", () => select(+el.dataset.i)));
+function renderTabs() {
+  $("tabs").innerHTML = versions.map((v, i) =>
+    `<button data-v="${i}" class="${i === state.v ? "on" : ""}">${esc(v.label || v.id || `v${i + 1}`)}</button>`).join("");
+  $("tabs").querySelectorAll("button").forEach((b) => b.onclick = () => { state.v = +b.dataset.v; state.sel = 0; state.seek = null; render(); });
+  const v = V();
+  const repo = safeUrl(EX.repo).replace(/\/+$/, "");
+  const commit = v.commit ? (repo ? `<a href="${esc(repo)}/commit/${esc(v.commit)}" target="_blank" rel="noopener">${esc(v.commit)}</a>` : esc(v.commit)) : "";
+  $("banner").innerHTML = `
+    <div><span class="label">What changed</span><p>${esc(v.what_changed) || "<span class='empty-note'>Not written yet.</span>"}</p></div>
+    <div class="lesson"><span class="label">Learning pointer</span><p>${esc(v.lesson) || "<span class='empty-note'>Not written yet.</span>"}</p></div>
+    <div class="commit">${commit ? "commit " + commit : ""}</div>`;
 }
 
-function select(i) {
-  const hs = EX.hotspots || [];
-  if (!hs.length) { $("hsLabel").textContent = "No hotspots yet"; return; }
-  current = i;
-  const h = hs[i];
-  document.querySelectorAll("[data-i]").forEach((el) => el.classList.toggle("on", +el.dataset.i === i));
-  $("hsNum").textContent = `Hotspot ${h.n ?? i + 1} of ${hs.length}`;
-  $("hsLabel").textContent = h.label || "";
-  $("hsPath").textContent = h.file || "";
+function shotHtml(v) {
+  return v.screenshot_src ? `<img src="${v.screenshot_src}" alt="Screenshot of ${esc(EX.title)} ${esc(v.label)}">` : `<div class="empty">no screenshot yet</div>`;
+}
 
-  const hl = new Set(h.highlight || []);
-  const notesByLine = {};
-  (h.notes || []).forEach((n) => (notesByLine[n.line] ||= []).push(n));
-  const lines = (h.code || "").split("\n");
-  $("code").innerHTML = lines.map((ln, k) => {
-    const no = k + 1;
+function renderMode() {
+  document.querySelectorAll(".modes button").forEach((b) => b.classList.toggle("on", b.dataset.mode === state.mode));
+  $("userView").hidden = state.mode !== "user";
+  $("builderView").hidden = state.mode !== "builder";
+}
+
+/* ---------- user mode ---------- */
+function renderVideo() {
+  const v = V(), id = youtubeId(v.video), hs = HS();
+  $("video").classList.toggle("short", !id);
+  if (id) {
+    const start = state.seek !== null ? `&start=${Math.floor(state.seek)}&autoplay=1` : "";
+    $("video").innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${id}?rel=0${start}" title="${esc(EX.title)} demo video" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+  } else if (safeUrl(v.video)) {
+    $("video").innerHTML = `<div class="none"><div>This video isn't on YouTube.<br><a href="${esc(safeUrl(v.video))}" target="_blank" rel="noopener">Watch it here ↗</a></div></div>`;
+  } else {
+    $("video").innerHTML = `<div class="none"><div>No demo video for this version yet. Follow the steps on the right.</div></div>`;
+  }
+  $("chapters").innerHTML = hs.map((h, i) =>
+    `<button data-i="${i}" class="${i === state.sel ? "on" : ""}">${hasT(h) ? `<span class="t">${mmss(h.timestamp)}</span>` : ""}${esc(h.label)}</button>`).join("");
+  $("chapters").querySelectorAll("button").forEach((b) => b.onclick = () => goStep(+b.dataset.i, true));
+}
+
+function renderUserShot() {
+  const v = V(), h = HS()[state.sel];
+  $("userShot").innerHTML = shotHtml(v) + (h && v.screenshot_src
+    ? `<div class="spot" style="left:${+h.x}%;top:${+h.y}%"><div class="spot-n">${esc(h.n ?? state.sel + 1)}</div></div>` : "");
+}
+
+function renderStep() {
+  const hs = HS(), h = hs[state.sel];
+  if (!h) { $("stepCard").innerHTML = `<p class="empty-note">This version has no steps yet.</p>`; return; }
+  const vid = youtubeId(V().video);
+  $("stepCard").innerHTML = `
+    <span class="label">Step ${state.sel + 1} of ${hs.length}</span>
+    <div class="dots">${hs.map((_, i) => `<i class="${i <= state.sel ? "on" : ""}"></i>`).join("")}</div>
+    <h2>${esc(h.label)}</h2>
+    <p>${esc(h.user_text || h.ai_explanation || "")}</p>
+    ${vid && hasT(h) ? `<button class="jump" id="jump">▶ Watch this part (${mmss(h.timestamp)})</button>` : ""}
+    <div class="step-nav">
+      <button class="btn ghost" id="back" ${state.sel === 0 ? "disabled" : ""}>← Back</button>
+      <button class="btn primary" id="next" ${state.sel === hs.length - 1 ? "disabled" : ""}>Next →</button>
+    </div>`;
+  $("back").onclick = () => goStep(state.sel - 1, true);
+  $("next").onclick = () => goStep(state.sel + 1, true);
+  if ($("jump")) $("jump").onclick = () => goStep(state.sel, true);
+}
+
+function renderUserBottom() {
+  const v = V();
+  const people = (EX.builders || []).map((b) =>
+    `<li><b>${esc(b.name)}</b>${b.show && b.contact ? `<br><span class="contact">${esc(b.contact)}</span>` : ""}</li>`).join("");
+  const slides = safeUrl(v.slides);
+  $("userBottom").innerHTML = `
+    <div class="card"><span class="label">Builders</span><ul class="people">${people || "<li class='empty-note'>Not listed</li>"}</ul></div>
+    <div class="card cta"><span class="label">Like it?</span><h3>Build on this</h3>
+      <p>Start your own version from this project. It'll show up under "Built on by".</p>
+      <a class="btn primary" href="?page=submit&fork=${encodeURIComponent(EX.slug)}" target="_top">Build on this →</a></div>
+    ${slides ? `<div class="card cta"><span class="label">Pitch deck</span><h3>Slides</h3><p>The slides from this version's demo.</p>
+      <a class="btn ghost" href="${esc(slides)}" target="_blank" rel="noopener">Open slides ↗</a></div>` : ""}`;
+}
+
+function goStep(i, seek) {
+  const hs = HS(); if (i < 0 || i >= hs.length) return;
+  state.sel = i;
+  const h = hs[i];
+  if (seek && youtubeId(V().video) && hasT(h)) state.seek = +h.timestamp;
+  renderVideo(); renderUserShot(); renderStep();
+}
+
+/* ---------- builder mode ---------- */
+function renderBuilderShot() {
+  const v = V(), hs = HS();
+  $("builderShot").innerHTML = shotHtml(v) + hs.map((h, i) => {
+    const c = (h.comments || []).length;
+    return `<button class="pin${i === state.sel ? " on" : ""}" data-i="${i}" style="left:${+h.x}%;top:${+h.y}%" title="${esc(h.label)}">${esc(h.n ?? i + 1)}${c ? `<span class="cnt">💬${c}</span>` : ""}</button>`;
+  }).join("");
+  $("hsList").innerHTML = hs.map((h, i) =>
+    `<li data-i="${i}" class="${i === state.sel ? "on" : ""}"><span class="num">${esc(h.n ?? i + 1)}</span>${esc(h.label)}<span class="file">${esc(h.file)} · 💬${(h.comments || []).length}</span></li>`).join("");
+  document.querySelectorAll("#builderShot [data-i], #hsList [data-i]").forEach((el) =>
+    el.onclick = () => { state.sel = +el.dataset.i; state.thread = "hotspot"; renderBuilder(); });
+}
+
+function renderCode() {
+  const hs = HS(), h = hs[state.sel];
+  if (!h) { $("codePanel").innerHTML = `<p>No hotspots yet.</p>`; return; }
+  const start = Number(h.start_line) || 1;
+  const hl = new Set((h.highlight || []).map(Number));
+  const notes = {};
+  (h.notes || []).forEach((n) => (notes[n.line] ||= []).push(n));
+  const lines = (h.code || "").split("\n").map((ln, k) => {
+    const no = start + k;
     let html = `<div class="ln${hl.has(no) ? " hl" : ""}"><span class="no">${no}</span><span>${highlight(ln) || " "}</span></div>`;
-    for (const n of notesByLine[no] || []) {
+    for (const n of notes[no] || [])
       html += `<div class="note"><span class="label">Senior note · ${esc(n.who)} · ${esc(n.title)}</span>${esc(n.text)}</div>`;
-    }
     return html;
   }).join("");
-  renderStickies();
+  $("codePanel").innerHTML = `
+    <div class="code-head">
+      <div><span class="label">Hotspot ${esc(h.n ?? state.sel + 1)} of ${hs.length}</span><h2>${esc(h.label)}</h2></div>
+      <div class="path">${esc(h.file)}${V().commit ? ` @ ${esc(V().commit)}` : ""}</div>
+    </div>
+    ${h.ai_explanation ? `<div class="ai"><span class="label">AI explanation</span>${esc(h.ai_explanation)}</div>` : ""}
+    <div class="code">${lines}</div>`;
 }
 
-function renderStickies() {
-  const box = $("stickies");
-  box.hidden = mode !== "builder";
-  const h = (EX.hotspots || [])[current];
-  if (!h) return;
-  const mine = (EX.sticky || []).filter((s) => Number(s.hotspot) === Number(h.n ?? current + 1));
-  box.innerHTML = mine.length
-    ? mine.map((s) => `<div class="sticky"><span class="label">Peer note · ${esc(s.who)}</span>${esc(s.text)}</div>`).join("")
-    : `<div class="stickies-empty">No peer notes on this hotspot yet. Add one below the exhibit.</div>`;
+function renderDiscussion() {
+  const h = HS()[state.sel];
+  const general = EX.comments || [];
+  const isGen = state.thread === "general" || !h;
+  const list = isGen ? general : (h.comments || []);
+  const tabs = (h ? `<button data-t="hotspot" class="${!isGen ? "on" : ""}">#${esc(h.n)} ${esc(h.label)} (${(h.comments || []).length})</button>` : "")
+    + `<button data-t="general" class="${isGen ? "on" : ""}">General (${general.length})</button>`;
+  $("discussion").innerHTML = `
+    <span class="label">Discussion</span>
+    <div class="thread-tabs">${tabs}</div>
+    <div class="comments">${list.length ? list.map((c) => `
+      <div class="comment"><div class="top"><span class="who">${esc(c.who)}</span>
+        <span class="tag tag-${esc(["Pro","Con","Question","Idea"].includes(c.tag) ? c.tag : "Question")}">${esc(c.tag)}</span>
+        <span class="time">${fmtTime(c.time)}</span></div><p>${esc(c.text)}</p></div>`).join("")
+      : `<p class="empty-note">No comments in this thread yet. Start it with the form below the exhibit.</p>`}</div>`;
+  $("discussion").querySelectorAll("[data-t]").forEach((b) => b.onclick = () => { state.thread = b.dataset.t; renderDiscussion(); });
 }
 
+function renderBuilder() { renderBuilderShot(); renderCode(); renderDiscussion(); }
+
+/* ---------- bottom ---------- */
 function renderPlacard() {
   const p = EX.placard || {};
-  const builders = (p.builders || []).map((b) =>
-    `<li>${esc(b.name)}${b.show && b.contact ? ` · <span style="font-family:var(--mono);font-size:12px">${esc(b.contact)}</span>` : ""}</li>`).join("");
   const unfinished = (p.unfinished || []).map((u) => `<li>${esc(u)}</li>`).join("");
   $("placard").innerHTML = `
     <h3>The placard</h3>
     <div><span class="label">The problem</span><p>${esc(p.problem)}</p></div>
     <div><span class="label">How it works</span><p>${esc(p.how)}</p></div>
-    <div><span class="label">Tech stack</span><div class="stack">${(p.stack || []).map((s) => `<span>${esc(s)}</span>`).join("")}</div>
-         <div style="margin-top:18px"><span class="label">Builders</span><ul>${builders}</ul></div></div>
+    <div><span class="label">Tech stack</span><div class="tags">${(p.stack || []).map((s) => `<span>${esc(s)}</span>`).join("")}</div></div>
     <div><span class="label">Unfinished business</span><ul>${unfinished}</ul></div>`;
 }
 
-function renderTimeline() {
-  $("timeline").innerHTML = (EX.versions || []).map((v) => `
-    <div class="ver">
-      <div class="when">${esc(v.when)}</div>
-      <h4>${esc(v.title)}</h4>
-      <p>${esc(v.what)}</p>
-      ${v.lesson ? `<div class="lesson"><span class="label">Learning pointer</span>${esc(v.lesson)}</div>` : ""}
-    </div>`).join("");
+function renderBuiltOnBy() {
+  const items = (EX.built_on_by || []).map((b) => {
+    const href = b.slug ? `?e=${encodeURIComponent(b.slug)}` : safeUrl(b.url);
+    const ext = !b.slug;
+    return href ? `<a href="${esc(href)}" target="${ext ? "_blank" : "_top"}"${ext ? ' rel="noopener"' : ""}>${esc(b.title)}${ext ? " ↗" : ""}</a>` : esc(b.title);
+  });
+  $("builtOnBy").innerHTML = `<span class="label">Built on by</span>` + (items.length ? items.join(" · ")
+    : `<span class="empty-note">Nobody yet. <a href="?page=submit&fork=${encodeURIComponent(EX.slug)}" target="_top">Be the first →</a></span>`);
 }
 
-document.querySelectorAll(".toggle button").forEach((b) => b.addEventListener("click", () => {
-  mode = b.dataset.mode;
-  document.querySelectorAll(".toggle button").forEach((x) => x.classList.toggle("on", x === b));
-  renderStickies();
-}));
+function render() {
+  renderTabs(); renderMode();
+  if (state.mode === "user") { renderVideo(); renderUserShot(); renderStep(); renderUserBottom(); }
+  else renderBuilder();
+}
 
-renderHeader();
-renderShot();
-renderPlacard();
-renderTimeline();
-select(0);
+document.querySelectorAll(".modes button").forEach((b) => b.onclick = () => { state.mode = b.dataset.mode; state.seek = null; render(); });
+document.addEventListener("keydown", (e) => {
+  if (state.mode !== "user" || e.target.closest("input,textarea")) return;
+  if (e.key === "ArrowRight") goStep(state.sel + 1, true);
+  if (e.key === "ArrowLeft") goStep(state.sel - 1, true);
+});
+
+renderHeader(); renderPlacard(); renderBuiltOnBy(); render();
 </script>
 </body>
 </html>

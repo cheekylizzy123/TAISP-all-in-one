@@ -1,0 +1,24 @@
+"""Sanity-check every exhibit JSON: run .venv/bin/python scripts/check_exhibits.py"""
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from exhibits import ROOT, list_exhibits  # noqa: E402
+
+problems = []
+for ex in list_exhibits():
+    for v in ex.get("versions", []):
+        where = f"{ex['slug']}/{v.get('id')}"
+        if not (ROOT / v.get("screenshot", "")).is_file():
+            problems.append(f"{where}: missing screenshot {v.get('screenshot')}")
+        for h in v.get("hotspots", []):
+            start = int(h.get("start_line") or 1)
+            end = start + len(h.get("code", "").split("\n")) - 1
+            refs = list(h.get("highlight", [])) + [n["line"] for n in h.get("notes", [])]
+            bad = [r for r in refs if not start <= r <= end]
+            if bad:
+                problems.append(f"{where} hotspot {h['n']}: lines {bad} outside {start}-{end}")
+            if not (0 <= h.get("x", -1) <= 100 and 0 <= h.get("y", -1) <= 100):
+                problems.append(f"{where} hotspot {h['n']}: x/y out of range")
+print("\n".join(problems) or "all exhibits OK")
+sys.exit(1 if problems else 0)
