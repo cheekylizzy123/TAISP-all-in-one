@@ -27,11 +27,7 @@
   header { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 14px; }
   .titlerow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
   .ghbtn { font-family: var(--mono); font-size: 12px; font-weight: 600; padding: 7px 12px; border-radius: 99px; background: var(--ink); color: #fff; text-decoration: none; border: 0; cursor: pointer; }
-  .ghbtn.alt { background: var(--soft); color: var(--ink); }
   .ghbtn:hover { opacity: .9; }
-  .buildpanel { margin-top: 10px; background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 10px; padding: 12px 16px; max-width: 620px; }
-  .buildpanel ol { margin: 6px 0 0; padding-left: 20px; line-height: 1.9; }
-  .buildpanel li span { color: var(--muted); font-size: 13px; }
   h1 { font-family: var(--head); font-weight: 800; font-size: 40px; margin: 2px 0 0; line-height: 1.05; color: var(--ink); }
   .meta { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
   .chip { font-family: var(--mono); font-size: 12px; padding: 4px 10px; border-radius: 99px; background: var(--soft); color: var(--ink); text-decoration: none; }
@@ -216,10 +212,8 @@
     <div>
       <div class="label" id="room"></div>
       <div class="titlerow"><h1 id="title"></h1>
-        <a class="ghbtn" id="ghBtn" target="_blank" rel="noopener" hidden>GitHub repo ↗</a>
-        <button class="ghbtn alt" id="buildBtn" aria-expanded="false">Build on this</button></div>
+        <a class="ghbtn" id="ghBtn" target="_blank" rel="noopener" hidden>GitHub repo ↗</a></div>
       <div class="meta" id="meta"></div>
-      <div class="buildpanel" id="buildPanel" hidden></div>
     </div>
     <div class="modes" role="group" aria-label="Mode">
       <button data-mode="user"><b>User mode</b><span>What it does</span></button>
@@ -326,20 +320,6 @@ function renderRepoButton() {
   const u = repoUrl(), b = $("ghBtn");
   b.hidden = !u;
   if (u) b.href = u;
-  if (!$("buildPanel").hidden) toggleBuild(true);  // keep the panel's fork link on the current version
-}
-
-// "Build on this": 1. fork on GitHub, 2. submit it here (built_on prefilled through ?fork=).
-function toggleBuild(open) {
-  const panel = $("buildPanel"), show = open ?? panel.hidden, u = repoUrl();
-  panel.hidden = !show;
-  $("buildBtn").setAttribute("aria-expanded", String(show));
-  if (!show) return;
-  panel.innerHTML = `<span class="label">Build on this</span><ol>
-    <li>${u ? `<a href="${esc(u)}/fork" target="_blank" rel="noopener">Fork it on GitHub ↗</a> <span>copies the code to your GitHub account</span>`
-            : `<span>This project has no GitHub repo linked, so start from the walkthrough and code shown here.</span>`}</li>
-    <li><a href="?page=submit&fork=${encodeURIComponent(EX.slug)}" data-nav>When it works, submit it here →</a>
-      <span>it'll be linked as built on ${esc(EX.title)}</span></li></ol>`;
 }
 
 function renderMap() {
@@ -506,12 +486,13 @@ function renderUserBottom() {
   const people = (EX.builders || []).map((b) =>
     `<li><b>${esc(b.name)}</b>${b.show && b.contact ? `<br><span class="contact">${esc(b.contact)}</span>` : ""}</li>`).join("");
   const slides = safeUrl(v.slides);
-  setTimeout(() => { if ($("ctaBuild")) $("ctaBuild").onclick = () => { toggleBuild(true); $("buildBtn").scrollIntoView({ behavior: "smooth", block: "center" }); }; });
+  const repo = repoUrl();
   $("userBottom").innerHTML = `
     <div class="card"><span class="label">Builders</span><ul class="people">${people || "<li class='empty-note'>Not listed</li>"}</ul></div>
     <div class="card cta"><span class="label">Like it?</span><h3>Build on this</h3>
-      <p>Fork the code, make it your own, then submit it. Both projects' maps will link to each other.</p>
-      <button class="btn primary" id="ctaBuild">Build on this →</button></div>
+      ${repo ? `<p>Start from this version's code on GitHub.</p>
+      <a class="btn primary" href="${esc(repo)}" target="_blank" rel="noopener">Build on this · open the GitHub repo ↗</a>`
+             : `<p>This project has no GitHub repo linked yet.</p>`}</div>
     ${slides ? `<div class="card cta"><span class="label">Pitch deck</span><h3>Slides</h3><p>The slides from this version's demo.</p>
       <a class="btn ghost" href="${esc(slides)}" target="_blank" rel="noopener">Open slides ↗</a></div>` : ""}`;
 }
@@ -732,7 +713,6 @@ document.addEventListener("click", (e) => {
   if (a) { e.preventDefault(); navTop(a.getAttribute("href")); }
 });
 
-$("buildBtn").onclick = () => toggleBuild();
 renderHeader(); render();
 </script>
 </body>
