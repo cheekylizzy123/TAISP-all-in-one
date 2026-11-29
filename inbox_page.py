@@ -44,7 +44,6 @@ def show():
     ui.page_style()
     _claim_from_link()
     keys = ownership.poster_keys()
-    ui.top_bar(back=("Home", "./"), bell_count=0)  # opening the inbox marks everything seen
     st.html(CSS)
     st.html(f'<div class="hb"><div class="pagehead">{icon("bell")}<h2>Your invites</h2></div></div>')
     names = {o["slug"]: o["title"] for o in opportunities.list_all()} | {"other": "Other"}

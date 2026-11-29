@@ -7,6 +7,7 @@ import streamlit as st
 
 import exhibit_page
 import gallery
+import invites
 import home_page
 import inbox_page
 import mine_page
@@ -16,9 +17,13 @@ import submit_page
 import teammates_page
 import ui
 
-st.set_page_config(page_title="TAISP Archives", page_icon="🏛️", layout="wide")
+st.set_page_config(page_title=ui.APP_NAME, page_icon="🏛️", layout="wide")
 
 ui.global_style()
+_page = st.query_params.get("page")
+_current = "hall" if st.query_params.get("e") else ({"hall": "hall", "teammates": "teammates", "open": "open"}.get(_page) or (None if _page else "home"))
+ui.top_bar(current=_current, show_logo=_current != "home",
+           bell_count=0 if _page == "invite-inbox" else invites.unseen_count(ownership.poster_keys()))
 
 slug = st.query_params.get("e")
 page = st.query_params.get("page")

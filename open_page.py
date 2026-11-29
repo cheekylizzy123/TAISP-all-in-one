@@ -1,14 +1,11 @@
 """Open Projects (?page=open): placeholder until HOME_SPEC step 4 is built."""
 import streamlit as st
 
-import invites
-import ownership
 import ui
 
 
 def show():
     ui.page_style()
-    ui.top_bar(back=("Home", "./"), bell_count=invites.unseen_count(ownership.poster_keys()))
     st.html(f"""<div class="hb" style="margin-top:18px"><div class="hb-card band-teal" style="padding:28px">
       <span class="muted" style="font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.08em">OPEN PROJECTS</span>
       <h2 style="margin-top:6px">Coming soon</h2>

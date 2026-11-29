@@ -45,7 +45,6 @@ def _hack_names():
 
 def show():
     ui.page_style()
-    ui.top_bar(back=("Home", "./"), bell_count=invites.unseen_count(ownership.poster_keys()))
     st.html(CSS)
     names = _hack_names()
     hack = st.query_params.get("hack")

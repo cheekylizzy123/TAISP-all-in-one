@@ -6,6 +6,8 @@ Deadline: product done by **Mon 30 Nov 12:30**, then a 5-min live demo.
 
 ## What the app does today
 
+**Every page** starts with the same top bar (`ui.top_bar`, drawn once by `app.py`): TAISP logo + **TAISP Archives** (top left; the name comes from `ui.APP_NAME`, also the browser tab title), nav **Home · Find teammates · Hackathon Wins · Open Projects** (current page highlighted; exhibits count as Hackathon Wins), a peach **Submit a build** keycap, the invite bell, and "Account" with a placeholder avatar. The home page hides the small logo (the big one is in the hero). The logo is the official file `assets/taisp_logo.svg` or `.png` (never redrawn); until it's added a text placeholder "TAISP" is shown.
+
 | Page | URL | What you can do |
 |---|---|---|
 | **Home** | `/` | Top bar (app name; invite bell, "Account" + placeholder avatar). Left: **Opportunity feed** (rust): cards with type, posted time, title, one-line details, "Closes <date>", "<n> open invites", optional "Open in Telegram ↗", amber **Find teammates →**; sorted by closing date, closed ones hidden. Right: **Your activity** (unseen interest in your invites → inbox; comments on your exhibits in the last 7 days → Your submissions; unanswered WHYs → that exhibit; 0 = greyed out), then the doors **Open Invites** (amber) → Find teammates, **Hackathon Wins** (teal) → `?page=hall`, **Open Projects** (teal) → `?page=open`. Columns stack on narrow screens. |
@@ -94,6 +96,7 @@ Rules for the demo:
 - **Editing from another device or by teammates needs real login (roadmap).** Ownership is per browser: the submitting browser keeps a secret key in a cookie, so only it sees Edit / Your submissions / the invite bell. Real login would be Streamlit `st.login` with Microsoft/Google (NTU accounts), storing owner emails in the JSON; ~30–60 min plus app registration. Until then, an admin can recover access with `scripts/owner_link.py` (not mentioned anywhere in the UI).
 - No deleting a whole exhibit, no comment moderation/deleting, no builders' profiles.
 - Mock-made exhibits (`aigc-detector`, `module-mentor`) have sample content and "View on GitHub" links that 404.
+- **Branding:** `assets/taisp_logo.svg`/`.png` isn't in the repo yet (text placeholder shown). The README title is typed by hand (Markdown can't read `APP_NAME`).
 - **Home/teammates gaps:** the opportunity feed is 4 hand-written samples (HOME_SPEC step 3 Telegram sync not built); Open Projects is a "Coming soon" page (step 4); no Telegram bot notifications (the website bell is the only ping); the Account avatar is a placeholder ("TS"), no login; invites and the bell are per browser (see login above); TESTING.md section (HOME_SPEC step 8) not written.
 - Study Wing / profile not started (only after everything above).
 

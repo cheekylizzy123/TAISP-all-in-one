@@ -117,7 +117,6 @@ CSS = f"""<style>
 def show():
     ui.page_style()
     a = activity()
-    ui.top_bar(bell_count=a["interest"])
     st.html(CSS)
     left, right = st.columns([2.2, 1], gap="medium")
     with left:

@@ -4,7 +4,9 @@ st.html renders straight into the page (no iframe): <style> applies, <a href> li
 whole app, but <svg> and target= are stripped. So icons are stroke SVGs used as CSS masks: they take
 the colour of whatever section they sit in.
 """
+import base64
 from html import escape
+from pathlib import Path
 from urllib.parse import quote
 
 import streamlit as st
@@ -50,8 +52,18 @@ BASE_CSS = f"""
   /* top bar */
   .hb-top {{ background: {PURPLE}; color: #fff; border-radius: 16px; border: 2px solid {INK}; box-shadow: {SHADOW}; padding: 12px 18px; display: flex; align-items: center; gap: 14px; }}
   .hb-top .name {{ font-family: "Archivo Black", system-ui, sans-serif; font-weight: 400; font-size: 21px; }}
-  .hb-top .back {{ font-size: 14px; opacity: .9; }}
-  .hb-top .back:hover {{ opacity: 1; text-decoration: underline; }}
+  .hb-top {{ flex-wrap: wrap; row-gap: 10px; }}
+  .hb-top .brand {{ display: flex; align-items: center; gap: 10px; }}
+  .hb-top .logo {{ height: 32px; width: auto; display: block; }}
+  .logo-text {{ display: inline-grid; place-items: center; height: 32px; padding: 0 10px; border-radius: 10px; background: #fff; color: {INK};
+               border: 2px solid {INK}; font-family: "Archivo Black", system-ui, sans-serif; font-size: 15px; letter-spacing: .04em; }}
+  .hb-top .navs {{ display: flex; gap: 4px; flex-wrap: wrap; }}
+  .hb-top .nav {{ font-size: 14px; font-weight: 600; padding: 6px 12px; border-radius: 99px; opacity: .92; }}
+  .hb-top .nav:hover {{ background: rgba(255,255,255,.14); opacity: 1; }}
+  .hb-top .nav.on {{ background: #fff; color: {INK}; opacity: 1; }}
+  .hb-top .keycap {{ background: {PEACH}; color: {INK} !important; font-weight: 700; font-size: 14px; padding: 7px 14px; border-radius: 12px;
+                     border: 2px solid {INK}; box-shadow: 0 4px 0 {INK}; transition: transform .06s, box-shadow .06s; }}
+  .hb-top .keycap:active {{ transform: translateY(3px); box-shadow: 0 1px 0 {INK}; }}
   .hb-top .right {{ margin-left: auto; display: flex; align-items: center; gap: 14px; }}
   .hb-top .acct {{ font-size: 14px; opacity: .95; }}
   .hb-top .avatar {{ width: 36px; height: 36px; border-radius: 50%; background: {PURPLE}; border: 2px solid #fff; display: grid; place-items: center;
@@ -124,13 +136,31 @@ def page_style():
     st.html(BASE_CSS)
 
 
-def top_bar(back=None, bell_count=0):
-    """App name (links home) · optional back link · Account + placeholder avatar + invite bell."""
-    back_html = f'<a class="back" href="{esc(back[1])}">← {esc(back[0])}</a>' if back else ""
+APP_NAME = "TAISP Archives"   # the one place the platform name is set (page title, top bar)
+ASSETS = Path(__file__).resolve().parent / "assets"
+NAV = [("Home", "./", "home"), ("Find teammates", "?page=teammates", "teammates"),
+       ("Hackathon Wins", "?page=hall", "hall"), ("Open Projects", "?page=open", "open")]
+
+
+def logo_html(cls="logo"):
+    """The official TAISP logo from assets/ (taisp_logo.svg or .png), never redrawn; a text placeholder until it's added."""
+    for name, mime in (("taisp_logo.svg", "image/svg+xml"), ("taisp_logo.png", "image/png")):
+        f = ASSETS / name
+        if f.is_file():
+            return f'<img class="{cls}" src="data:{mime};base64,{base64.b64encode(f.read_bytes()).decode()}" alt="TAISP">'
+    return f'<span class="{cls} logo-text" aria-label="TAISP">TAISP</span>'
+
+
+def top_bar(current=None, bell_count=0, show_logo=True):
+    """Every page: logo + name (top left), nav, Submit a build keycap, bell, Account + placeholder avatar.
+    Home hides the small logo (the big one is in the hero)."""
     badge = f'<span class="n">{bell_count}</span>' if bell_count else ""
+    nav = "".join(f'<a class="nav{" on" if key == current else ""}" href="{href}">{esc(label)}</a>' for label, href, key in NAV)
     st.html(f"""<div class="hb"><div class="hb-top">
-      <a class="name" href="./">TAISP Archives</a>{back_html}
+      <a class="brand" href="./">{logo_html() if show_logo else ""}<span class="name">{esc(APP_NAME)}</span></a>
+      <nav class="navs">{nav}</nav>
       <div class="right">
+        <a class="keycap" href="?page=submit">Submit a build</a>
         <a class="bell" href="?page=invite-inbox" title="People interested in your invites">{icon("bell")}{badge}</a>
         <span class="acct">Account</span>
         <span class="avatar" title="Placeholder avatar">TS</span>
