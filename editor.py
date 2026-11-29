@@ -209,45 +209,150 @@ def _pin_label(p, pin):
 
 # ---------------------------------------------------------------- the editor
 
+STICKY_CSS = """<style>
+  /* Pin editor: image column stays in view while the right column scrolls. */
+  [data-testid="stHorizontalBlock"]:has(.pin-left-marker) { align-items: flex-start; }
+  [data-testid="stColumn"]:has(.pin-left-marker) { position: sticky; top: 16px; z-index: 2; }
+</style>"""
+
+
+def _why_open(w, p):
+    return not (st.session_state.get(f"{p}_why_{w['wid']}", w.get("draft", w.get("answer"))) or "").strip()
+
+
+def _pin_list_label(i, pin, p):
+    whys = pin.get("whys", [])
+    mark = ("  · WHY ?" if any(_why_open(w, p) for w in whys) else "  · WHY ✓") if whys else ""
+    return f"{i}. {pin.get('label') or '(no label yet)'}{mark}"
+
+
+def _sync_selected(es, p, pin):
+    """Copy the selected pin's widget values into the editor state, so they survive when another pin is shown
+    (Streamlit forgets the values of widgets it doesn't draw)."""
+    ss = st.session_state
+    k = lambda field: f"{p}_{field}_{pin['pid']}"
+    for field, attr in (("label", "label"), ("file", "file"), ("user", "user_text"), ("code", "code"), ("node", "node")):
+        if k(field) in ss:
+            pin[attr] = ss[k(field)] if ss[k(field)] is not None else ""
+    if k("start") in ss:
+        pin["start_line"] = int(ss[k("start")] or 1)
+    if k("hl") in ss:
+        pin["highlight"] = [int(x) for x in re.findall(r"\d+", ss[k("hl")] or "")]
+    if es.get("type") == "hardware" and k("pname") in ss:
+        pin["part"] = {"name": ss.get(k("pname"), ""), "model": ss.get(k("pmodel"), ""),
+                       "role": ss.get(k("prole"), ""), "datasheet": ss.get(k("pds"), "")}
+    for w in pin.get("whys", []):
+        key = f"{p}_why_{w['wid']}"
+        if key in ss:
+            w["draft"] = ss[key]
+
+
+def _pin_fields(es, p, pin, i, hw, be, node_ids, node_label):
+    k = lambda field: f"{p}_{field}_{pin['pid']}"
+    st.markdown(f"**Pin {i}**")
+    st.text_input("Label (what users see on screen)", pin.get("label", ""), key=k("label"))
+    st.text_area("What it does (for users)", pin.get("user_text", ""), key=k("user"), height=70)
+    if be:
+        st.selectbox("Diagram box (id)", node_ids, index=node_ids.index(pin["node"]) if pin.get("node") in node_ids else None, key=k("node"))
+        chosen = st.session_state.get(k("node"), pin.get("node"))
+        if chosen in node_label:
+            st.caption(f"Box: {node_label[chosen]}")
+    if hw:
+        pt = pin.get("part") or {}
+        c1, c2 = st.columns(2)
+        c1.text_input("Part name", pt.get("name", ""), key=k("pname"))
+        c2.text_input("Model", pt.get("model", ""), key=k("pmodel"))
+        st.text_input("Role (what this part does)", pt.get("role", ""), key=k("prole"))
+        st.text_input("Datasheet link (optional)", pt.get("datasheet", ""), key=k("pds"))
+    st.text_input("File" + (" (optional for hardware)" if hw else ""), pin.get("file", ""), key=k("file"))
+    c1, c2 = st.columns([1, 2])
+    c1.number_input("First line", min_value=1, value=int(pin.get("start_line") or 1), key=k("start"))
+    c2.text_input("Highlighted lines (comma-separated)", ", ".join(map(str, pin.get("highlight", []))), key=k("hl"))
+    with st.expander("Code excerpt", expanded=False):
+        st.text_area("Code excerpt", pin.get("code", ""), key=k("code"), height=200, label_visibility="collapsed")
+    for w in pin.get("whys", []):
+        key = f"{p}_why_{w['wid']}"
+        with st.container(border=True):
+            lines = (pin.get("code") or "").split("\n")
+            idx = int(w["line"]) - int(pin.get("start_line") or 1)
+            if 0 <= idx < len(lines) and lines[idx]:
+                st.code(f"{w['line']}  {lines[idx]}", language=None)
+            st.markdown(f"**WHY · {w['question']}**")
+            st.text_area("Your answer", w.get("draft", w.get("answer")) or "", key=key, height=80, label_visibility="collapsed")
+            sug = w.get("suggestion")
+            if sug and sug.get("text"):
+                st.caption(f"From commit {sug.get('commit', '')}: “{sug['text']}”")
+                st.button("Use this", key=f"{p}_use_{w['wid']}", on_click=_use_suggestion, args=(key, sug["text"]))
+            st.button("Not a real decision: remove", key=f"{p}_rmwhy_{w['wid']}", type="tertiary",
+                      on_click=_remove_why, args=(pin, w["wid"]))
+
+
+def _image_column(es, p, pins, be, diagram):
+    st.html('<div class="pin-left-marker"></div>')
+    if be:
+        if diagram["nodes"]:
+            st.graphviz_chart(_dot(diagram), width="stretch")
+        else:
+            st.info("Add boxes to the diagram (below) to see it here.")
+        return
+    if not es.get("image"):
+        st.info("No image yet.")
+        return
+    ev = streamlit_image_coordinates(_pinned_image(es["image"], pins, es.get("sel")), width="stretch",
+                                     click_and_drag=True, key=f"{p}_img_{es['round']}")
+    if ev and pins:
+        apply_pin_event(es, ev)
+        es["round"] += 1  # fresh widget so the same event isn't applied twice
+        st.rerun()
+    st.caption("Drag a pin to move it, or select a pin and click where it should go.")
+
+
 def render(es, p, rooms):
     """Render all editor widgets. Read the results back with collect(es, p)."""
     hw, be = es.get("type") == "hardware", es.get("type") == "backend"
+    diagram, node_ids, node_label = None, [], {}
     if be:
-        st.subheader("1 · Diagram")
+        diagram, _ = parse_diagram(st.session_state.get(f"{p}_nodes", es.get("nodes")), st.session_state.get(f"{p}_edges", es.get("edges")))
+        node_ids = [n["id"] for n in diagram["nodes"]]
+        node_label = {n["id"]: f"{n['label']}  ({n['id']})" for n in diagram["nodes"]}
+    pins = es["pins"]
+    pids = [x["pid"] for x in pins]
+    if pins and es.get("sel") not in pids:
+        es["sel"] = pids[0]
+
+    st.html(STICKY_CSS)
+    st.subheader("1 · Pins")
+    left, right = st.columns([1.15, 1], gap="large")
+    with left:
+        _image_column(es, p, pins, be, diagram)
+    with right:
+        whys = [w for x in pins for w in x.get("whys", [])]
+        if whys:
+            done = sum(1 for w in whys if not _why_open(w, p))
+            st.caption(f"WHY questions answered: **{done} of {len(whys)}**. Answer each one, or remove it if it isn't a real decision.")
+        if pins:
+            es["sel"] = st.radio("Pins", pids, index=pids.index(es["sel"]), key=f"{p}_sel_{es['round']}",
+                                 format_func=lambda pid: _pin_list_label(pids.index(pid) + 1, pins[pids.index(pid)], p))
+        a, b = st.columns(2)
+        a.button("＋ Add pin", key=f"{p}_add", on_click=_add_pin, args=(es,), width="stretch")
+        if pins:
+            sel = pins[pids.index(es["sel"])]
+            b.button("🗑 Delete pin", key=f"{p}_del", on_click=_delete_pin, args=(es, sel["pid"]), width="stretch")
+            if sel.get("comments"):
+                st.caption(f"Deleting this pin also deletes its {len(sel['comments'])} comment(s).")
+            _pin_fields(es, p, sel, pids.index(sel["pid"]) + 1, hw, be, node_ids, node_label)
+            _sync_selected(es, p, sel)
+        else:
+            st.info("No pins yet. Add one to point at a part of your project.")
+
+    if be:
+        st.subheader("Diagram")
         st.caption("Your project has no screen, so the exhibit shows this diagram instead. Each pin points at one box.")
         c1, c2 = st.columns(2)
         c1.text_area("Boxes (one per line: id | label)", es.get("nodes", ""), key=f"{p}_nodes", height=170)
         c2.text_area("Arrows (one per line: from -> to)", es.get("edges", ""), key=f"{p}_edges", height=170)
-        diagram, _ = parse_diagram(st.session_state.get(f"{p}_nodes", es.get("nodes")), st.session_state.get(f"{p}_edges", es.get("edges")))
-        if diagram["nodes"]:
-            st.graphviz_chart(_dot(diagram), width="stretch")
-    st.subheader("2 · Pins" if be else "1 · Pins")
-    st.caption(("Pick each pin's box under Pin details. " if be else "") + ("Pins go on the **photo**: one per part. " if hw else "") +
-               "Drag a pin to move it, or select a pin and click where it should go. Add your own pins, or delete ones that are wrong.")
-    pins = es["pins"]
-    a, b, _ = st.columns([1, 1, 3])
-    a.button("＋ Add a pin", key=f"{p}_add", on_click=_add_pin, args=(es,), width="stretch")
-    if pins:
-        pids = [x["pid"] for x in pins]
-        if es.get("sel") not in pids:
-            es["sel"] = pids[0]
-        es["sel"] = st.radio("Selected pin", pids, horizontal=True, index=pids.index(es["sel"]), key=f"{p}_sel_{es['round']}",
-                             format_func=lambda pid: f"{pids.index(pid) + 1}. {_pin_label(p, pins[pids.index(pid)])}")
-        sel = pins[pids.index(es["sel"])]
-        b.button(f"🗑 Delete pin {pids.index(es['sel']) + 1}", key=f"{p}_del", on_click=_delete_pin, args=(es, sel["pid"]), width="stretch")
-        if sel.get("comments"):
-            st.caption(f"Deleting this pin also deletes its {len(sel['comments'])} comment(s).")
-    else:
-        st.info("No pins yet. Add one to point at a part of your app.")
-    if es.get("image") and not be:
-        ev = streamlit_image_coordinates(_pinned_image(es["image"], pins, es.get("sel")), width="stretch",
-                                         click_and_drag=True, key=f"{p}_img_{es['round']}")
-        if ev and pins:
-            apply_pin_event(es, ev)
-            es["round"] += 1  # fresh widget so the same event isn't applied twice
-            st.rerun()
 
-    st.subheader("3 · Placard" if be else "2 · Placard")
+    st.subheader("2 · Placard")
     c1, c2, c3 = st.columns([2, 2, 1])
     c1.text_input("Title", es["title"], key=f"{p}_title")
     options = rooms + [NEW_ROOM]
@@ -291,70 +396,6 @@ def render(es, p, rooms):
             c4.button("✕", key=k("del"), on_click=_delete_builder, args=(es, b["bid"]), help="Remove this builder")
     st.button("＋ Add a builder", key=f"{p}_badd", on_click=lambda: es["builders"].append(_builder()))
 
-    _explain_decisions(es, p, "4" if be else "3")
-
-    st.subheader("5 · Pin details" if be else "4 · Pin details")
-    if be:
-        node_ids = [n["id"] for n in diagram["nodes"]]
-        node_label = {n["id"]: f"{n['label']}  ({n['id']})" for n in diagram["nodes"]}
-    if not pins:
-        st.caption("Add a pin above to fill in its details.")
-    for i, pin in enumerate(pins, 1):
-        k = lambda field: f"{p}_{field}_{pin['pid']}"
-        with st.expander(f"Pin {i}: {_pin_label(p, pin)}" + (f"  ·  {pin['file']}" if pin.get("file") else ""), expanded=pin["pid"] == es.get("sel")):
-            a, b = st.columns(2)
-            a.text_input("Label (what users see on screen)", pin["label"], key=k("label"))
-            b.text_input("File" + (" (optional for hardware)" if hw else ""), pin.get("file", ""), key=k("file"))
-            if be:
-                st.selectbox("Diagram box (id)", node_ids, index=node_ids.index(pin["node"]) if pin.get("node") in node_ids else None,
-                             key=k("node"))
-                chosen = st.session_state.get(k("node"), pin.get("node"))
-                if chosen in node_label:
-                    st.caption(f"Box: {node_label[chosen]}")
-            if hw:
-                pt = pin.get("part") or {}
-                c1, c2 = st.columns(2)
-                c1.text_input("Part name", pt.get("name", ""), key=k("pname"))
-                c2.text_input("Model", pt.get("model", ""), key=k("pmodel"))
-                c1, c2 = st.columns([3, 2])
-                c1.text_input("Role (what this part does)", pt.get("role", ""), key=k("prole"))
-                c2.text_input("Datasheet link (optional)", pt.get("datasheet", ""), key=k("pds"))
-            st.text_area("What it does (for users)", pin.get("user_text", ""), key=k("user"), height=70)
-            a, b = st.columns([1, 3])
-            a.number_input("First line number", min_value=1, value=int(pin.get("start_line") or 1), key=k("start"))
-            b.text_input("Highlighted lines (comma-separated)", ", ".join(map(str, pin.get("highlight", []))), key=k("hl"))
-            st.text_area("Code excerpt", pin.get("code", ""), key=k("code"), height=200)
-
-
-def _explain_decisions(es, p, num):
-    """Every WHY with its code line, the question, an answer box, and 'Use this' for a commit suggestion."""
-    items = [(i, pin, w) for i, pin in enumerate(es["pins"], 1) for w in pin.get("whys", [])]
-    st.subheader(f"{num} · Explain your decisions")
-    if not items:
-        st.caption("No WHY questions for this version.")
-        return
-    answered = sum(1 for _, _, w in items if (st.session_state.get(f"{p}_why_{w['wid']}", w.get("answer")) or "").strip())
-    st.caption(f"The agent flagged {len(items)} decision{'s' if len(items) != 1 else ''} only you can explain. Answer every one, "
-               f"or remove a flag that isn't a real decision. Answered so far: **{answered} of {len(items)}**.")
-    for i, pin, w in items:
-        key = f"{p}_why_{w['wid']}"
-        with st.container(border=True):
-            lines = (pin.get("code") or "").split("\n")
-            idx = int(w["line"]) - int(pin.get("start_line") or 1)
-            code_line = lines[idx] if 0 <= idx < len(lines) else ""
-            st.caption(f"Pin {i}: {pin['label']} · {pin.get('file', '')} line {w['line']}")
-            if code_line:
-                st.code(f"{w['line']}  {code_line}", language=None)
-            st.markdown(f"**{w['question']}**")
-            st.text_area("Your answer", w.get("answer") or "", key=key, height=80, label_visibility="collapsed")
-            sug = w.get("suggestion")
-            if sug and sug.get("text"):
-                c1, c2 = st.columns([5, 1], vertical_alignment="center")
-                c1.caption(f"From commit {sug.get('commit', '')}: “{sug['text']}”")
-                c2.button("Use this", key=f"{p}_use_{w['wid']}", on_click=_use_suggestion, args=(key, sug["text"]), width="stretch")
-            st.button("Not a real decision: remove", key=f"{p}_rmwhy_{w['wid']}", type="tertiary",
-                      on_click=_remove_why, args=(pin, w["wid"]))
-
 
 def collect(es, p, require_whys=False, answerer=None):
     """require_whys: the submit review needs every remaining WHY answered (or removed).
@@ -391,33 +432,32 @@ def collect(es, p, require_whys=False, answerer=None):
 
     pins = []
     for i, pin in enumerate(es["pins"], 1):
-        g = lambda field: ss.get(f"{p}_{field}_{pin['pid']}")
-        label = (g("label") or "").strip()
+        # Pins are read from the editor state: render() syncs the selected pin's widgets into it.
+        label = (pin.get("label") or "").strip()
         if not label:
             errors.append(f"Pin {i} needs a label.")
         kept = {k: v for k, v in pin.items() if k != "pid"}
         if be:
-            kept["node"] = g("node") or ""
+            kept["node"] = pin.get("node") or ""
             kept["x"] = kept["y"] = 0
             if kept["node"] not in node_ids:
                 errors.append(f"Pin {i}: pick which diagram box it belongs to.")
         if es.get("type") == "hardware":
-            part = {"name": (g("pname") or "").strip(), "model": (g("pmodel") or "").strip(),
-                    "role": (g("prole") or "").strip(), "datasheet": (g("pds") or "").strip()}
+            pt = pin.get("part") or {}
+            part = {f: (pt.get(f) or "").strip() for f in ("name", "model", "role", "datasheet")}
             if part["datasheet"] and not re.match(r"^https?://", part["datasheet"]):
                 errors.append(f"Pin {i}: the datasheet link should start with http(s)://")
             kept["part"] = part if any(part.values()) else None
         kept.update({
-            "n": i, "label": label, "file": (g("file") or "").strip(), "user_text": (g("user") or "").strip(),
-            "start_line": int(g("start") or 1),
-            "highlight": [int(x) for x in re.findall(r"\d+", g("hl") or "")], "code": g("code") or "",
+            "n": i, "label": label, "file": (pin.get("file") or "").strip(), "user_text": (pin.get("user_text") or "").strip(),
+            "start_line": int(pin.get("start_line") or 1), "highlight": list(pin.get("highlight") or []), "code": pin.get("code") or "",
         })
         for gone in ("notes", "ai_explanation", "ai_comments"):  # retired fields
             kept.pop(gone, None)
         kept.setdefault("comments", [])
         whys = []
         for w in pin.get("whys", []):
-            answer = (ss.get(f"{p}_why_{w['wid']}", w.get("answer")) or "").strip()
+            answer = (w.get("draft", w.get("answer")) or "").strip()
             sug = w.get("suggestion") or {}
             out = {"line": w["line"], "question": w["question"], "answer": answer,
                    "who": w.get("who") or "", "source": w.get("source"), "commit": w.get("commit")}
@@ -427,6 +467,9 @@ def collect(es, p, require_whys=False, answerer=None):
                            commit=sug.get("commit") if from_commit else None)
             whys.append(out)
         kept["whys"] = whys
+        for scratch in ("draft",):
+            for w in kept["whys"]:
+                w.pop(scratch, None)
         pins.append(kept)
 
     builders = []

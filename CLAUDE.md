@@ -58,11 +58,9 @@ Exhibit → scroll to **Join the discussion** → pick a thread (General, or a v
 
 **4. Submit a build (owner)**
 Gallery → **Submit your build** → pick the project type (App / Hardware / Backend; nothing preselected) → repo URL (optional for hardware), demo video link (optional), one screenshot (app) or photo + optional wiring diagram (hardware) or no image (backend), tick "I own or wrote this" → **Run the repo agent** (log streams: listing, reading files, placing pins) → review (shows **Cost of this submission**):
-1. **Pins:** drag to fix positions, or select + click; **Add a pin** (label it yourself); **Delete pin**.
-2. **Placard:** title, room (or new room), award, **year** (required) and **tracks** (AI/ML, Cybersecurity, Hardware, Web/App, Data, Education; the agent's suggestion is preselected), problem, how it works, stack, unfinished business, learning pointer, **key results (optional, self-reported) + source**, video link.
+1. **Pins (laid out like Builder mode):** image with numbered pins on the **left** (sticky, stays in view; backend: the diagram preview), pin editing on the **right**: the pin list (click to select; shows WHY ✓ / WHY ?), **＋ Add pin** / **🗑 Delete pin**, then the selected pin's fields: label, user text, (hardware: part name, model, role, datasheet; backend: diagram box), file + first line + highlighted lines, the code excerpt, and its **WHY** questions (answer box, **Use this** for a commit-message suggestion, **Not a real decision: remove**). **Every** WHY must be answered or removed to publish.
+2. **Below the two columns** (unchanged): **Placard:** title, room (or new room), award, **year** (required) and **tracks** (AI/ML, Cybersecurity, Hardware, Web/App, Data, Education; the agent's suggestion is preselected), problem, how it works, stack, unfinished business, learning pointer, **key results (optional, self-reported) + source**, video link.
 3. **Builders:** you first, then teammates (contact optional, "Show contact" to publish it).
-3b. **Explain your decisions:** each WHY with its code line, the question and an answer box; **Use this** fills in a commit-message suggestion. **Every** flagged WHY must be answered to publish, or removed with **Not a real decision: remove**.
-4. **Pin details:** label, user text, file, first line, highlighted lines, code. Hardware also: part name, model, role, datasheet link; the placard gets a parts list (`part | model | qty` per line). Backend: section 1 is the **Diagram** (boxes `id | label`, arrows `from -> to`, live preview); each pin picks its **Diagram box**; the placard gets an optional example input/output.
 → **Approve and publish** → exhibit opens with a **"Published!" box listing one edit link per builder** (copy buttons) → send each builder their link.
 
 **5. Edit later (owner)**
@@ -116,6 +114,7 @@ Rules for the demo:
 - **Naming:** the UI says **pins** everywhere. The JSON key is still `hotspots`.
 - Pin `x`/`y` are **percentages** of the screenshot's size.
 - **Media rules:** a screenshot (app) or photo (hardware) is required; backend has no image (`screenshot: null`); the demo video and the wiring diagram are optional, and nothing breaks without them.
+- **Editor state:** `editor.render` only draws the selected pin's widgets; `_sync_selected` copies them into the edit state each run (Streamlit forgets undrawn widgets), and `collect` reads pins from that state. WHY answers in progress live in `why["draft"]` until publish.
 - **Forms have no default inputs:** no placeholders, no preselected options. Fields only start filled with the agent's draft or the exhibit's saved content.
 - **Never execute code from submitted repos.** Only read text via the GitHub API.
 - Keep it simple and demo-safe. Prefer working over clever. Commit after each working block.
