@@ -49,6 +49,7 @@ Run the app (`.venv/bin/streamlit run app.py`; restart it after pulling new code
 - [ ] The map shows separate projects only: "Built on" parent → **This project** → "Built on this" children (e.g. Lecture Lens → Deadline Radar). No versions in it.
 - [ ] Clicking another project opens its own exhibit; it shows "← Back to <title>".
 - [ ] No parent and no children: no map.
+- [ ] An exhibit built on another (Deadline Radar) shows "Built on [Lecture Lens]" at the very top, above the title and placard; clicking the chip opens Lecture Lens. The same line shows on `?page=submit&fork=lecture-lens` and on Deadline Radar's edit screen.
 
 ## 6b. Scrolling
 - [ ] Opening an exhibit lands at the top; if you start scrolling straight away, the page is never pulled back up.

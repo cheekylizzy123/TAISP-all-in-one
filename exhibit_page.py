@@ -8,6 +8,7 @@ import ai_chat
 import code_files
 import editor
 import ownership
+import ui
 from exhibits import ROOT, TAGS, add_comment, add_reply, find_comment, list_exhibits, load_exhibit, render_exhibit_html, save_exhibit
 from gallery import _room_sort_key
 
@@ -223,6 +224,7 @@ def _stop_edit():
 
 
 def edit_screen(ex):
+    ui.built_on_line(ex.get("built_on"))
     st.title(f"Edit: {ex['title']}")
     versions = ex.get("versions", [])
     ids = [v["id"] for v in versions]

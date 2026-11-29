@@ -82,6 +82,13 @@ BASE_CSS = f"""
   .chip-deadline {{ background: {CHIP_BG}; color: {CHIP_TEXT}; }}
   .chip-sample {{ background: #ece6da; color: {MUTED}; }}
   .muted {{ color: {MUTED}; }}
+  .builton {{ display: flex; align-items: center; gap: 8px; font-family: "JetBrains Mono", monospace; font-size: 12px; font-weight: 600;
+              letter-spacing: .04em; color: {PURPLE}; text-transform: uppercase; margin: 2px 0 6px; }}
+  .builton .ico {{ width: 14px; height: 14px; transform: scaleX(-1); }}
+  .bchip {{ text-transform: none; letter-spacing: 0; font-family: Inter, system-ui, sans-serif; font-size: 14px; font-weight: 700; color: {INK} !important;
+            background: {LAVENDER}; border: 2px solid {INK}; border-radius: 99px; padding: 3px 12px; box-shadow: 2px 2px 0 {INK}; text-decoration: none; }}
+  a.bchip:hover {{ background: #d6cdee; }}
+  .bchip.off {{ box-shadow: none; color: {MUTED} !important; border-style: dashed; }}
   .diff {{ display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 600; color: {INK}; border: 1px solid;
            border-radius: 99px; padding: 2px 9px 2px 7px; line-height: 1.3; }}
   .diff img {{ display: block; }}
@@ -196,3 +203,16 @@ def top_bar(current=None, bell_count=0, show_logo=False):
         <span class="acct">Account</span>
         <span class="avatar" title="Your account">TS</span>
       </div></div></div>""")
+
+
+def built_on_line(built_on):
+    """'Built on <Project>' as a chip linking to that project's exhibit (no link if it was deleted). Nothing if
+    there's no parent. Same look as the line at the top of the exhibit page."""
+    b = built_on or {}
+    if not (b.get("title") or b.get("deleted")):
+        return
+    if b.get("slug") and not b.get("deleted"):
+        chip = f'<a class="bchip" href="?e={esc(b["slug"])}">{esc(b["title"])}</a>'
+    else:
+        chip = '<span class="bchip off">(deleted project)</span>' if b.get("deleted") else f'<span class="bchip off">{esc(b["title"])}</span>'
+    st.html(f"""<div class="hb builton">{icon("arrow")}<span>Built on</span>{chip}</div>""")

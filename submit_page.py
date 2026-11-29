@@ -10,6 +10,7 @@ import agent
 import editor
 import ownership
 import robot
+import ui
 from exhibits import EXHIBITS_DIR, ROOT, add_owner_key, list_exhibits, load_exhibit, save_exhibit
 from gallery import _room_sort_key
 from github_repo import RepoError, check_public, parse_repo_url
@@ -46,6 +47,7 @@ def show():
     if fork:
         s["fork"] = fork
     st.button("← Back to the Hall", on_click=_go, kwargs={"page": "hall"}, type="tertiary")
+    _built_on(s)
     st.title("Submit your build")
     if agent.use_mock():
         st.caption("🧪 Mock mode: the agent replays a recorded run, no API calls.")
@@ -71,10 +73,6 @@ def _normalise_image(data):
 
 def form(s):
     st.write(TAGLINE)
-    if s.get("fork"):
-        parent = load_exhibit(s["fork"])
-        if parent:
-            st.info(f"You're building on **{parent['title']}**. Both projects' maps will link to each other.")
 
     if s.get("block"):
         _blocked(s)
@@ -239,6 +237,14 @@ def _run(s, pending, readme=None):
 
 
 # ---------------------------------------------------------------- step 2: review
+
+def _built_on(s):
+    """Building on another project (?page=submit&fork=<slug>): the same 'Built on <Project>' line as the exhibit."""
+    parent = load_exhibit(s["fork"]) if s.get("fork") else None
+    if parent:
+        ui.built_on_line({"slug": parent["slug"], "title": parent["title"]})
+        st.caption("Both projects' maps will link to each other once you publish.")
+
 
 def review(s):
     notices = {"mock": "🧪 Mock mode: this is the recorded demo draft, not an analysis of your repo.",

@@ -27,6 +27,12 @@
   /* Header */
   header { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 14px; }
   .titlerow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .builton { display: flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 12px; font-weight: 600; letter-spacing: .04em;
+             color: var(--primary); text-transform: uppercase; margin: 0 0 10px; }
+  .bchip { text-transform: none; letter-spacing: 0; font: 700 14px var(--body); color: var(--ink); background: var(--soft); border: 2px solid var(--ink);
+           border-radius: 99px; padding: 3px 12px; box-shadow: 2px 2px 0 var(--ink); text-decoration: none; }
+  a.bchip:hover { background: #d6cdee; }
+  .bchip.off { box-shadow: none; color: var(--muted); border-style: dashed; }
   .versel { display: inline-flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: 12px; font-weight: 600; color: var(--primary); }
   .versel select { font: 600 13px var(--body); color: var(--ink); background: var(--card); border: 2px solid var(--ink); border-radius: 10px;
                    padding: 5px 8px; box-shadow: 2px 2px 0 var(--ink); cursor: pointer; }
@@ -279,6 +285,7 @@
 </head>
 <body>
 <div class="wrap">
+  <div class="builton" id="builtOn" hidden></div>
   <header>
     <div>
       <div class="label" id="room"></div>
@@ -379,11 +386,15 @@ function renderHeader() {
   $("title").textContent = EX.title || "";
   let chips = "";
   if (EX.award) chips += `<span class="chip award">${esc(EX.award)}</span>`;
-  if (EX.built_on && EX.built_on.title) {
-    const href = EX.built_on.slug ? `?e=${encodeURIComponent(EX.built_on.slug)}&from=${encodeURIComponent(EX.slug)}` : safeUrl(EX.built_on.url);
-    chips += href ? `<a class="chip" href="${esc(href)}" data-nav>Built on ${esc(EX.built_on.title)}</a>` : `<span class="chip">Built on ${esc(EX.built_on.title)}</span>`;
-  }
   $("meta").innerHTML = chips;
+  // "Built on <Project>" at the very top (above the title and placard); no link if that project was deleted.
+  const b = EX.built_on || {}, bo = $("builtOn");
+  bo.hidden = !(b.title || b.deleted);
+  if (!bo.hidden) {
+    const href = b.slug && !b.deleted ? projectHref(b.slug) : "";
+    const name = b.deleted ? "(deleted project)" : esc(b.title);
+    bo.innerHTML = `<span>Built on</span>` + (href ? `<a class="bchip" href="${esc(href)}" data-nav>${name}</a>` : `<span class="bchip off">${name}</span>`);
+  }
 }
 
 // Project map: separate projects, not versions. The project this one was built on (if any) -> this project
@@ -398,7 +409,8 @@ function repoUrl() {
 }
 
 function renderMap() {
-  const el = $("projectMap"), parent = EX.built_on && EX.built_on.title ? EX.built_on : null;
+  const el = $("projectMap"), b = EX.built_on || {};
+  const parent = b.deleted ? { title: "(deleted project)" } : (b.title ? b : null);
   const kids = (EX.built_on_by || []).filter((b) => b && b.title);
   el.hidden = !parent && !kids.length;
   if (el.hidden) return;
