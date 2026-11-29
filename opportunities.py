@@ -44,6 +44,12 @@ def closes_label(o):
     return d.strftime("%-d %b") if d else ""
 
 
+def closes_parts(o):
+    """("12", "DEC") for the card's date block; ("–", "") if there's no date."""
+    d = _closes(o)
+    return (str(d.day), d.strftime("%b").upper()) if d else ("–", "")
+
+
 def ago(iso, now=None):
     """'3 days ago' style label for an ISO timestamp."""
     try:

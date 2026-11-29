@@ -3,15 +3,17 @@
 Run the app (`.venv/bin/streamlit run app.py`; restart it after pulling new code) and work through the sections that touch what you changed. Mock mode (`USE_MOCK=true`, the default without an API key) is enough for everything except the live-agent checks. For ownership/privacy checks, use a second browser or a private window as "someone else". Automated sanity check for data: `.venv/bin/python scripts/check_exhibits.py`.
 
 ## 1. Home page
-- [ ] `/` shows the top bar (TAISP Archives, bell, Account + "TS" avatar).
-- [ ] Right column order: Your activity, Open Invites (amber), Hackathon Wins (teal), Open Projects (teal, "Coming soon").
+- [ ] `/` shows the top bar (TAISP Archives, bell, Account + "TS" avatar) without the small logo.
+- [ ] Hero: big logo, "Everything TAISP, in one place.", three step pills: 01 scrolls to the feed, 02 opens Find teammates, 03 opens Hackathon Wins.
+- [ ] Clicking the robot cycles BEEP BOOP → TRUST THE PROCESS (sunglasses) → TAKE A BREAK (closed eyes) → THE ADVENTURE STARTS NOW! (grin) without reloading; it's reachable with Tab + Enter; with "reduce motion" on it doesn't move.
+- [ ] Right column order: Your activity (two rows: Invites, Comments), Open Invites (peach keycap), Hackathon Wins (purple keycap), Open Projects (white keycap, "Coming soon"); keycaps press down on click.
 - [ ] Each door opens the right page (`?page=teammates`, `?page=hall`, `?page=open`).
-- [ ] Activity rows with 0 are greyed out and not clickable; non-zero rows open the inbox / Your submissions / the exhibit with an open WHY.
+- [ ] Activity rows with 0 are greyed out and not clickable; non-zero rows open the inbox / Your submissions.
 - [ ] On a narrow window the two columns stack.
 
 ## 2. Opportunity feed
 - [ ] Cards are sorted by closing date; closed ones are hidden.
-- [ ] Each card shows type (External or TAISP Event), posted time, title, details, "Closes <date>", "<n> open invites", and "Find teammates →".
+- [ ] Each card shows the date block (CLOSES / day / MON), type (External or TAISP Event), posted time, title, details, "<n> open invites", and "Find teammates →" (opens Find teammates filtered to that hackathon).
 - [ ] "Open in Telegram ↗" appears only when the opportunity has a post link.
 
 ## 3. Hackathon Wins (gallery)
