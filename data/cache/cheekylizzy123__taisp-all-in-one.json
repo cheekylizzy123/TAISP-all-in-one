@@ -1,0 +1,130 @@
+{
+  "title": "TAISP Archives (Hall of Builds)",
+  "problem": "Student hackathon projects are hard to learn from once the demo is over. This app turns each project into an interactive exhibit, so younger students can see what it does and how it was built.",
+  "how": "You browse a gallery of exhibits or submit your own GitHub repo. An AI agent reads the repo and drafts a description plus 3-4 code hotspots. The builder places pins on a screenshot, answers \"why\" questions and publishes. Visitors can switch between User mode and Builder mode and join discussions.",
+  "stack": [
+    "Python",
+    "Streamlit",
+    "Anthropic Claude API (Sonnet and Haiku models)",
+    "GitHub REST API",
+    "Pillow",
+    "requests",
+    "python-dotenv",
+    "HTML/JS exhibit template"
+  ],
+  "unfinished": [
+    "The live agent has not yet been tested against the real API. The README says it mostly runs in mock mode.",
+    "The seed exhibits still use placeholder screenshots, videos and names.",
+    "The Study Wing and profile pages are not built yet."
+  ],
+  "hotspots": [
+    {
+      "n": 1,
+      "label": "Page Router",
+      "x": 92.9,
+      "y": 2.3,
+      "timestamp": null,
+      "user_text": "The app picks which screen to show, such as the home page, the gallery, an exhibit or the submit form, from the web address.",
+      "file": "app.py",
+      "code": "slug = st.query_params.get(\"e\")\npage = st.query_params.get(\"page\")\n\nif slug:\n    exhibit_page.show(slug)\nelif page == \"submit\":\n    submit_page.show()\nelif page == \"mine\":\n    mine_page.show()\nelif page == \"hall\":\n    gallery.show()\nelif page == \"open\":\n    open_page.show()\nelif page == \"teammates\":\n    teammates_page.show()\nelif page == \"invite-inbox\":\n    inbox_page.show()\nelse:\n    home_page.show()",
+      "start_line": 20,
+      "highlight": [
+        23,
+        25
+      ],
+      "comments": [],
+      "whys": []
+    },
+    {
+      "n": 2,
+      "label": "Safe Repo Reader",
+      "x": 19.6,
+      "y": 33.6,
+      "timestamp": null,
+      "user_text": "When you submit a repo, the app reads its files through GitHub without running any of the student's code. Files over a size limit are cut off.",
+      "file": "github_repo.py",
+      "code": "    def fetch_text(self, path):\n        \"\"\"Full text of a file (cached). Raises RepoError for folders and binary files.\"\"\"\n        path = _clean_path(path)\n        if path in self.files:\n            return self.files[path]\n        r = self.session.get(f\"{API}/repos/{self.owner}/{self.name}/contents/{path}\",\n                             params={\"ref\": self.branch}, headers={\"Accept\": \"application/vnd.github.raw+json\"}, timeout=GITHUB_TIMEOUT)\n        if r.status_code == 404:\n            raise RepoError(f\"No file at {path}\")\n        r.raise_for_status()\n        raw = r.content[:MAX_FILE_BYTES]\n        if b\"\\x00\" in raw[:4000]:\n            raise RepoError(f\"{path} is a binary file\")\n        text = raw.decode(\"utf-8\", errors=\"replace\")\n        self.files[path] = text\n        return text\n\n    def read_file(self, path):\n        \"\"\"Text with line numbers, so the agent can point at exact lines.\"\"\"\n        text = self.fetch_text(path)\n        numbered = \"\\n\".join(f\"{i:>5}| {line}\" for i, line in enumerate(text.split(\"\\n\"), 1))\n        if len(text.encode()) >= MAX_FILE_BYTES:\n            numbered += \"\\n[file truncated]\"\n        return numbered",
+      "start_line": 94,
+      "highlight": [
+        104,
+        105
+      ],
+      "comments": [],
+      "whys": [
+        {
+          "line": 104,
+          "question": "Why cap files at 60,000 bytes and cut them off instead of reading the whole file?",
+          "answer": "",
+          "who": "",
+          "source": null,
+          "commit": null
+        }
+      ]
+    },
+    {
+      "n": 3,
+      "label": "AI Agent Loop",
+      "x": 19.6,
+      "y": 54.3,
+      "timestamp": null,
+      "user_text": "The AI explores your repo, reading a limited number of files, and then drafts the exhibit description and hotspots.",
+      "file": "agent.py",
+      "code": "def _live_draft(repo, usage, system=None, schema=None, extra=\"\"):\n    \"\"\"Generator: yields step events, returns the raw draft. Adds token usage into `usage`.\"\"\"\n    system, schema = system or AGENT_SYSTEM, schema or DRAFT_SCHEMA\n    client = _client()\n    reads = 0\n    messages = [{\"role\": \"user\", \"content\": f\"Repo: github.com/{repo.slug} (branch {repo.branch}). \"\n                 f\"Description: {repo.description or 'none'}. {extra}Explore it and draft the exhibit.\"}]\n    for _turn in range(MAX_READS + 4):\n        out_of_reads = reads >= MAX_READS\n        response = _create(\n            client, max_tokens=16000, system=system, tools=TOOLS, messages=messages,\n            tool_choice={\"type\": \"none\"} if out_of_reads else {\"type\": \"auto\"},\n            output_config={\"effort\": \"medium\", \"format\": {\"type\": \"json_schema\", \"schema\": schema}},\n        )\n        _add_usage(usage, response.usage)\n        if response.stop_reason == \"refusal\":\n            raise RuntimeError(\"The model declined this request.\")\n        if response.stop_reason == \"max_tokens\":\n            raise RuntimeError(\"The agent ran out of output tokens.\")\n        calls = [b for b in response.content if b.type == \"tool_use\"]\n        if not calls:\n            return _final_json(response)\n\n        messages.append({\"role\": \"assistant\", \"content\": response.content})\n        results = []\n        for call in calls:\n            path = (call.input or {}).get(\"path\", \"\")\n            if reads >= MAX_READS:\n                results.append({\"type\": \"tool_result\", \"tool_use_id\": call.id, \"is_error\": True,\n                                \"content\": \"Read limit reached. Write the exhibit JSON now from what you have read.\"})\n                continue\n            _check_clock()\n            reads += 1\n            yield {\"type\": \"step\", \"text\": f\"Listing {path or 'the repo root'}...\" if call.name == \"list_files\" else f\"Reading {path}...\"}\n            try:\n                content = repo.list_files(path) if call.name == \"list_files\" else repo.read_file(path)\n                results.append({\"type\": \"tool_result\", \"tool_use_id\": call.id, \"content\": content})\n            except Exception as e:  # a bad path shouldn't end the run\n                results.append({\"type\": \"tool_result\", \"tool_use_id\": call.id, \"is_error\": True, \"content\": f\"Error: {e}\"})\n        messages.append({\"role\": \"user\", \"content\": results})",
+      "start_line": 244,
+      "highlight": [
+        251,
+        253,
+        256
+      ],
+      "comments": [],
+      "whys": [
+        {
+          "line": 251,
+          "question": "Why limit the agent to 8 reads (plus 4 extra turns) in this loop?",
+          "answer": "",
+          "who": "",
+          "source": null,
+          "commit": null
+        }
+      ]
+    },
+    {
+      "n": 4,
+      "label": "Real Code Excerpts",
+      "x": 65.1,
+      "y": 59.4,
+      "timestamp": null,
+      "user_text": "The code shown on each hotspot is cut from the real file rather than written by the AI. Each pin also gets a starting position on the screenshot.",
+      "file": "agent.py",
+      "code": "def _finish_draft(raw, repo):\n    \"\"\"Turn the agent's JSON into exhibit-ready hotspots. Code excerpts are cut from the real file.\"\"\"\n    hotspots = []\n    for i, h in enumerate(raw.get(\"hotspots\", [])[:4], 1):\n        try:\n            code, start, end = repo.excerpt(h[\"file\"], h[\"start_line\"], h[\"end_line\"])\n        except Exception:\n            code, start, end = \"\", 1, 1\n        x, y = DEFAULT_PINS[(i - 1) % 4]\n        hotspots.append({\n            \"n\": i, \"label\": h[\"label\"], \"x\": x, \"y\": y, \"timestamp\": None, \"user_text\": h[\"user_text\"],\n            \"file\": h[\"file\"], \"code\": code, \"start_line\": start,\n            \"highlight\": [n for n in h.get(\"highlight\", []) if start <= n <= end],\n            \"comments\": [],\n            **line_notes(h, code, start, end),\n        })\n    key_results = (raw.get(\"key_results\") or \"\").strip() or None  # \"\" from the model means \"nothing reported\"\n    source = (raw.get(\"key_results_source\") or \"\").strip() or None\n    return {\"title\": raw[\"title\"], \"problem\": raw[\"problem\"], \"how\": raw[\"how\"], \"stack\": raw[\"stack\"],\n            \"unfinished\": raw[\"unfinished\"], \"hotspots\": hotspots,\n            \"tracks\": [t for t in raw.get(\"tracks\", []) if t in TRACKS][:3],\n            \"key_results\": key_results, \"key_results_source\": source if key_results else None, \"commit\": repo.commit, \"repo\": f\"https://github.com/{repo.slug}\"}",
+      "start_line": 353,
+      "highlight": [
+        358,
+        361
+      ],
+      "comments": [],
+      "whys": []
+    }
+  ],
+  "tracks": [
+    "Education",
+    "AI/ML",
+    "Web/App"
+  ],
+  "key_results": null,
+  "key_results_source": null,
+  "commit": "71d80d2",
+  "repo": "https://github.com/cheekylizzy123/TAISP-all-in-one",
+  "agent": {
+    "model": "claude-sonnet-5-5",
+    "pin_model": "claude-haiku-5-5",
+    "time": "2026-11-29T23:24:16",
+    "usage": {
+      "input_tokens": 34541,
+      "output_tokens": 1104,
+      "cache_read_input_tokens": 0,
+      "cache_creation_input_tokens": 0
+    },
+    "run_id": "68f666d3be84"
+  }
+}

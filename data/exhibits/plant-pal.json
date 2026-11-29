@@ -114,7 +114,16 @@
             4,
             7
           ],
-          "comments": [],
+          "comments": [
+            {
+              "id": "e5c0c0cf31",
+              "who": "hz",
+              "tag": "Question",
+              "text": "hi",
+              "time": "2026-11-29T16:19",
+              "replies": []
+            }
+          ],
           "whys": [
             {
               "line": 4,
@@ -198,9 +207,9 @@
             }
           ],
           "ai_explanation": {
-            "text": "This updates the small OLED screen. It clears it, sets a larger text size, and prints the current moisture percentage so you can check the plant at a glance.",
+            "text": "This chunk is a small helper function that draws the current moisture level on the OLED screen. It clears the display, sets a large text size, moves the cursor partway down the screen, and prints the word \"Moisture\" with the percentage underneath it. The final call pushes that drawing to the actual screen, since the Adafruit library builds the image in memory first. This matters for Plant Pal because the screen is how a student can glance at the plant and see whether it needs water without checking the soil by hand.",
             "code_sha1": "9c8a5b220041",
-            "model": "seed"
+            "model": "claude-haiku-5-5"
           }
         },
         {

@@ -16,5 +16,13 @@
   "full": false,
   "posted": "2026-11-27T20:15",
   "poster_key_sha256": "facece2898d3cc2c952cb3993bcc7768afb476fee65567f21d9b78bf0959c300",
-  "interested": []
+  "interested": [
+    {
+      "name": "hong zheng",
+      "telegram": "hong_zheng",
+      "message": "hello, im interested",
+      "time": "2026-11-29T23:42",
+      "seen": false
+    }
+  ]
 }

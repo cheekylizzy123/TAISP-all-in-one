@@ -114,9 +114,9 @@
             }
           ],
           "ai_explanation": {
-            "text": "This function takes the photo Grandma uploads and gets it ready for the AI. It rotates it the right way up using the phone's EXIF data, shrinks it to at most 1024 pixels on its longest side, and saves it as a JPEG. A smaller image uploads faster and costs less to send to Claude, while still being clear enough to ask about.",
+            "text": "This chunk handles the photo upload step. The load_photo function opens the uploaded image, rotates it to match how it was taken (using EXIF data so sideways phone photos display correctly), shrinks it to fit within 1024 by 1024 pixels, and re-saves it as a compressed JPEG in memory. The file uploader below it lets the senior pick a jpg, jpeg, or png, and once a photo is chosen it is stored in the session so the app can use it later. This matters for the project because the photo is what Claude looks at before asking its one gentle question, so it needs to be a reasonable size and format for the vision API. From this code alone, I can't tell how the photo is sent to Claude, but the resizing step suggests it is meant to keep requests small and fast.",
             "code_sha1": "5e8dd9c9414b",
-            "model": "seed"
+            "model": "claude-haiku-5-5"
           }
         },
         {
@@ -179,9 +179,9 @@
             }
           ],
           "ai_explanation": {
-            "text": "This is the instruction that shapes every question the app asks. It tells Claude to ask exactly one warm question under 15 words, based on what it sees in the photo, and to avoid sad topics like illness or money. The function below sends the photo and the conversation so far to Claude and returns the next question.",
+            "text": "This chunk defines the instructions Claude follows when it talks to the senior: ask exactly one warm, specific question of fewer than 15 words, and never ask about illness, death, or money. The function `next_question` sends the photo and the conversation so far to the Claude API, asks for a reply of at most 60 tokens, and returns the text of that reply with extra whitespace removed. This matters because the project depends on the blank-box problem being solved: the senior gets one small, focused prompt rather than an open-ended \"tell me about your life.\" The chunk doesn't show where `MODEL` or `build_messages` are defined, so I can't tell which Claude model is used or exactly how the photo and history are formatted.",
             "code_sha1": "ae0a547ce033",
-            "model": "seed"
+            "model": "claude-haiku-5-5"
           }
         },
         {
@@ -235,9 +235,9 @@
             }
           ],
           "ai_explanation": {
-            "text": "This code saves each story as its own small JSON file inside a folder for that user. Keeping one file per story means saving one never overwrites another, and the timeline can just read every file in the folder. ensure_ascii=False keeps Chinese and Malay text readable in the files.",
+            "text": "This chunk saves and loads a senior's stories as JSON files, with one file per story stored in a folder named after the user. `save_story` creates that folder if it doesn't exist yet, then writes the story to a file named by its ID. `timeline` reads every story file for a user and sorts them by year, so stories with no year go to the end. This is what makes the timeline possible, since the family's read-only link would show whatever this function returns. The chunk doesn't show where the story's ID or year comes from, or the imports at the top of the file, so I can't tell from this code how those are set.",
             "code_sha1": "3542ddee9943",
-            "model": "seed"
+            "model": "claude-haiku-5-5"
           }
         },
         {
@@ -299,9 +299,9 @@
             }
           ],
           "ai_explanation": {
-            "text": "This creates the read-only link that family members open. It makes a long random token that can't be guessed, remembers which user it belongs to, and builds a URL with it. When someone opens the link, the app looks up the token and shows that user's timeline without asking them to log in.",
+            "text": "This chunk creates and checks share links for a senior's timeline. The `make_share_link` function generates a random, hard-to-guess token, stores it alongside the senior's user ID, saves the mapping, and returns a URL containing that token. When someone opens the app with a `view` value in the address, the second part looks up that token, and if it matches a saved link, it shows the timeline in read-only mode and stops the rest of the page from running. This is what lets family members see a grandparent's stories without logging in. From this code alone, I can't tell how `save_links` stores the data, what `show_timeline` displays, or how `BASE_URL` is set.",
             "code_sha1": "0bf3211e5e13",
-            "model": "seed"
+            "model": "claude-haiku-5-5"
           }
         }
       ],
