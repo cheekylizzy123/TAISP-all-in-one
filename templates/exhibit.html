@@ -189,6 +189,9 @@
   .comment .who { font-weight: 600; }
   .comment .time { margin-left: auto; font-family: var(--mono); font-size: 11px; color: var(--muted); }
   .comment p { margin: 0; line-height: 1.5; }
+  .comment .reply { display: inline-block; margin-top: 4px; font-size: 12px; color: var(--primary); }
+  .replyc { margin: 10px 0 0 18px; padding: 8px 12px; border-left: 3px solid var(--soft); background: #f7fafb; border-radius: 0 8px 8px 0; }
+  .replyc p { margin: 2px 0 0; }
   .tag { font-family: var(--mono); font-size: 11px; padding: 2px 8px; border-radius: 99px; font-weight: 600; }
   .tag-Pro { background: var(--accent); color: var(--on-accent); }
   .tag-Con { background: #f2d3cc; color: #6e2a1e; }
@@ -443,7 +446,7 @@ function diagramHtml(v, selNode, builder) {
     const p = L.pos[n.id], i = pinOf[n.id], has = i !== undefined, on = n.id === selNode;
     const label = String(n.label || n.id);
     const short = label.length > 22 ? label.slice(0, 21) + "…" : label;
-    const c = has ? (hs[i].comments || []).length : 0;
+    const c = has ? threadCount(hs[i].comments) : 0;
     return `<g class="dnode${on ? " on" : ""}${!builder && selNode && !on ? " dim" : ""}${has ? " has" : ""}" data-node="${esc(n.id)}" ${has ? `data-i="${i}"` : ""}>
       <rect x="${p.x}" y="${p.y}" width="${L.bw}" height="${L.bh}" rx="10"/>
       <text x="${p.x + L.bw / 2}" y="${p.y + L.bh / 2 + 5}" text-anchor="middle"><title>${esc(label)}</title>${esc(short)}</text>
@@ -531,7 +534,7 @@ function renderBuilderShot() {
     return;
   }
   $("builderShot").innerHTML = shotHtml(v) + (showingWiring() ? [] : hs).map((h, i) => {
-    const c = (h.comments || []).length;
+    const c = threadCount(h.comments);
     return `<button class="pin${i === state.sel ? " on" : ""}" data-i="${i}" style="left:${+h.x}%;top:${+h.y}%" title="${esc(h.label)}">${esc(h.n ?? i + 1)}${c ? `<span class="cnt">💬${c}</span>` : ""}</button>`;
   }).join("");
   renderPinList();
@@ -540,7 +543,7 @@ function renderBuilderShot() {
 function renderPinList() {
   const hs = HS();
   $("hsList").innerHTML = hs.map((h, i) =>
-    `<li data-i="${i}" class="${i === state.sel ? "on" : ""}"><span class="num">${esc(h.n ?? i + 1)}</span>${esc(h.label)}<span class="file">${esc(h.file || (h.part || {}).model || "")} · 💬${(h.comments || []).length}</span></li>`).join("");
+    `<li data-i="${i}" class="${i === state.sel ? "on" : ""}"><span class="num">${esc(h.n ?? i + 1)}</span>${esc(h.label)}<span class="file">${esc(h.file || (h.part || {}).model || "")} · 💬${threadCount(h.comments)}</span></li>`).join("");
   document.querySelectorAll("#builderShot [data-i], #hsList [data-i]").forEach((el) =>
     el.onclick = () => { state.sel = +el.dataset.i; state.thread = "hotspot"; renderBuilder(true); });
 }
@@ -643,20 +646,27 @@ function renderCode(scroll) {
   if (row) box.scrollTo({ top: Math.max(0, row.offsetTop - 28), behavior: scroll ? "smooth" : "auto" });
 }
 
+const threadCount = (list) => (list || []).reduce((n, c) => n + 1 + (c.replies || []).length, 0);
+
 function renderDiscussion() {
   const h = HS()[state.sel];
   const general = EX.comments || [];
   const isGen = state.thread === "general" || !h;
   const list = isGen ? general : (h.comments || []);
-  const tabs = (h ? `<button data-t="hotspot" class="${!isGen ? "on" : ""}">Pin ${esc(h.n)}: ${esc(h.label)} (${(h.comments || []).length})</button>` : "")
-    + `<button data-t="general" class="${isGen ? "on" : ""}">General (${general.length})</button>`;
+  const tabs = (h ? `<button data-t="hotspot" class="${!isGen ? "on" : ""}">Pin ${esc(h.n)}: ${esc(h.label)} (${threadCount(h.comments)})</button>` : "")
+    + `<button data-t="general" class="${isGen ? "on" : ""}">General (${threadCount(general)})</button>`;
   $("discussion").innerHTML = `
     <span class="label">Discussion</span>
     <div class="thread-tabs">${tabs}</div>
-    <div class="comments">${list.length ? list.map((c) => `
-      <div class="comment"><div class="top"><span class="who">${esc(c.who)}</span>
+    <div class="comments">${list.length ? list.map((c) => {
+      const reply = c.id ? `<a class="reply" data-nav href="?e=${encodeURIComponent(EX.slug)}&reply=${encodeURIComponent(isGen ? "general" : V().id)}${isGen ? "" : `&rp=${encodeURIComponent(h.n)}`}&rc=${encodeURIComponent(c.id)}">Reply</a>` : "";
+      const replies = (c.replies || []).map((r) => `
+        <div class="replyc"><div class="top"><span class="who">${esc(r.who)}</span><span class="time">${fmtTime(r.time)}</span></div>
+          <p>${esc(r.text)}</p>${reply}</div>`).join("");
+      return `<div class="comment"><div class="top"><span class="who">${esc(c.who)}</span>
         <span class="tag tag-${esc(["Pro","Con","Question","Idea"].includes(c.tag) ? c.tag : "Question")}">${esc(c.tag)}</span>
-        <span class="time">${fmtTime(c.time)}</span></div><p>${esc(c.text)}</p></div>`).join("")
+        <span class="time">${fmtTime(c.time)}</span></div><p>${esc(c.text)}</p>${reply}${replies}</div>`;
+    }).join("")
       : `<p class="empty-note">No comments in this thread yet. Start it with the form below the exhibit.</p>`}</div>`;
   $("discussion").querySelectorAll("[data-t]").forEach((b) => b.onclick = () => { state.thread = b.dataset.t; renderDiscussion(); });
 }

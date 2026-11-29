@@ -23,7 +23,7 @@ Deadline: product done by **Mon 30 Nov 12:30**, then a 5-min live demo.
 - **Builder mode = "how it's built":** side by side (stacked on narrow screens): screenshot with numbered pins + comment counts and the pin list on the left; on the right the **code panel shows the entire file** (scrollable, max 620px tall, line numbers, file tabs when the pins use several files, numbered pin badges in the gutter). Clicking a pin (screenshot, list, gutter badge or diagram box) switches to its file, smooth-scrolls to its lines, shades its range and highlights its key lines. Files over ~1500 lines show the 200 lines around each pin with **Load full file**. Without a GitHub repo/commit (all placeholder seeds) the panel stitches the pins' excerpts together with "⋯ N lines" gaps. **View on GitHub ↗** stays, and **WHY cards** between the lines: "WHY · answered by <builder>" (plus "from commit <sha>" when the answer came from the commit history). No AI explanations or AI line comments. (Older exhibits may still have an unanswered WHY: it shows "WHY · not answered yet" with **Ask in the discussion →**.) Below: the discussion thread for that pin, plus a General tab.
 - **Placard** (top of the page, both modes): problem, how it works (followed by the version's **key results** in brackets, e.g. "(Key results: 91% accuracy on 200 questions. source)", only if set), tech stack, the version's **learning pointer**, unfinished business, and the **demo video as a link**. The video is optional everywhere: with no video, visitors see no video cell at all, and owners see an **＋ Add a demo video** hint that opens the editor (`?e=<slug>&edit=1`, owners only).
 - **Project map** (bottom, above the discussion): this project's versions as a linked list `[v1] → [v2] → [v3]` (current one highlighted, "Viewing"); its parent on the left (dashed "Built on" node) if it was built on another project; projects built on it branching off below ("Built on this"). Versions switch in place (screenshot, pins, code, learning pointer, video link) and scroll back up; other projects open their exhibit with `&from=<this slug>`. Hidden when there's one version and no parent/children. (`what_changed` is still stored per version but not shown.)
-- **Discussion:** a thread per pin + one general thread. Comments have author, tag (Pro / Con / Question / Idea), text, time. Posting reopens the exhibit in Builder mode on that thread. Seeds carry placeholder mock discussion.
+- **Discussion:** a thread per pin + one general thread. Comments have author, tag (Pro / Con / Question / Idea), text, time, and a **Reply** button. Replies (name + text, no tag) show indented under the comment, one level deep: replying to a reply attaches to the same comment. Counts (pin badges, thread tabs, Your submissions, home activity) include replies. Posting a comment or reply reopens the exhibit in Builder mode on that thread. Seeds carry placeholder mock discussion.
 - The **"Built on X"** chip at the top links back to the parent (with `&from=`).
 - **Hardware exhibits** (`type: "hardware"`): the image is a **Photo**; if there's a wiring diagram, a **Photo / Wiring** switch sits above it (pins only on the photo). Each pin can carry a **part card** (name, model, role, datasheet link) shown above the code panel and under the step title; code is optional ("No code for this part"). The placard shows a **Parts** list. Gallery cards get a 🔧 Hardware badge.
 - **Backend exhibits** (`type: "backend"`, no screen): no image. The version's **diagram** (4–7 boxes, arrows for data flow) is drawn where the screenshot normally is: boxes laid out in columns by flow order, max 3 per row, wrapping onto new rows. Pins attach to boxes (`hotspot.node`) instead of x/y; clicking a box selects its pin (Builder) or step (User). User mode adds an **Example: input → output** box when the version has one. Gallery cards show a diagram preview and a 🧩 Backend badge.
@@ -54,7 +54,7 @@ Home → **Find teammates →** on a feed card (filtered to that hackathon) or t
 Find teammates → **＋ Post an open invite** → hackathon (or Other), name, year/course, I bring, Looking for, spots open 1–4 (all required, nothing preselected) → **Post invite** → the private inbox link is shown once (keep it for other devices). When someone is interested, the **bell** in the top bar shows a count and **Your activity** shows it on home → bell → **Your invites** inbox: their @telegram links to t.me; message them there. **Mark full** hides the I'm interested button; **Delete** removes the invite and every username shared with you. Your invites are also listed on Your submissions.
 
 **3. Discuss**
-Exhibit → scroll to **Join the discussion** → pick a thread (General, or a version's pin), your name, a tag, a comment (all required) → **Post comment** → page reopens in Builder mode on that thread with the comment shown.
+Exhibit → scroll to **Join the discussion** → pick a thread (General, or a version's pin), your name, a tag, a comment (all required) → **Post comment** → page reopens in Builder mode on that thread with the comment shown. To answer someone, click **Reply** under their comment (or under any reply to it) → a reply form opens at the top with the comment quoted → your name + reply → **Post reply** → back on that thread with your reply indented under the comment.
 
 **4. Submit a build (owner)**
 Gallery → **Submit your build** → pick the project type (App / Hardware / Backend; nothing preselected) → repo URL (optional for hardware), demo video link (optional), one screenshot (app) or photo + optional wiring diagram (hardware) or no image (backend), tick "I own or wrote this" → **Run the repo agent** (log streams: listing, reading files, placing pins) → review (shows **Cost of this submission**):
@@ -170,7 +170,8 @@ Rules for the demo:
   "owner_keys": [{"who": "Alice", "sha256": "..."}],
   "built_on": {"slug": "", "title": ""},
   "built_on_by": [{"title": "", "slug": "", "url": ""}],
-  "comments": [{"who": "", "tag": "Question", "text": "", "time": "2026-11-29T10:00"}],
+  "comments": [{"id": "a1b2c3d4e5", "who": "", "tag": "Question", "text": "", "time": "2026-11-29T10:00",
+                "replies": [{"id": "f6e5d4c3b2", "who": "", "text": "", "time": ""}]}],
   "versions": [{
     "id": "v1", "label": "v1 · Mini Hack", "video": "https://youtu.be/...", "slides": "", "repo": "(optional: this version's own repo)",
     "screenshot": "data/screenshots/senior-memory-v1.png", "wiring": "data/screenshots/x-v1-wiring.png", "commit": "a1b2c3d",
@@ -185,12 +186,12 @@ Rules for the demo:
       "node": "api",
       "whys": [{"line": 15, "question": "Why shrink to 1024px?", "answer": "", "who": "Alice",
                 "source": "builder", "commit": null}],
-      "comments": [{"who": "", "tag": "Pro", "text": "", "time": ""}]
+      "comments": [{"id": "...", "who": "", "tag": "Pro", "text": "", "time": "", "replies": []}]
     }]
   }]
 }
 ```
-- `comments` at the top level is the general thread; each pin (`hotspots[]` entry) has its own.
+- `comments` at the top level is the general thread; each pin (`hotspots[]` entry) has its own. Every comment has a unique `id` (within its thread) and a flat `replies` list `[{id, who, text, time}]` (`exhibits.add_reply`; the checker enforces ids and one level). Reply links go to `?e=<slug>&reply=<version id | general>&rp=<pin n>&rc=<comment id>` (`exhibit_page.reply_form`).
 - `highlight` and `whys[].line` are real file line numbers inside the excerpt (it starts at `start_line`).
 - `whys`: `answer` empty = not answered yet (`who`/`source`/`commit` empty). `source` is `"builder"` (typed) or `"commit"` (accepted from the commit history, with `commit` = short SHA). There are no `notes` any more; `comments` stays the pin's discussion thread.
 - `lesson` is the version's learning pointer (shown in the placard). `built_on` is optional.

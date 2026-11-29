@@ -7,6 +7,7 @@ import invites
 import opportunities
 import ownership
 import ui
+from exhibits import all_comment_times
 from ui import esc, icon
 
 
@@ -14,9 +15,7 @@ def activity():
     """Real counts for this browser: unseen interest in your invites, recent comments and open WHYs on your exhibits."""
     mine = ownership.my_exhibits()
     week_ago = (datetime.now() - timedelta(days=7)).isoformat(timespec="minutes")
-    comments = sum(1 for ex in mine for c in ex.get("comments", []) if c.get("time", "") >= week_ago)
-    comments += sum(1 for ex in mine for v in ex.get("versions", []) for h in v.get("hotspots", [])
-                    for c in h.get("comments", []) if c.get("time", "") >= week_ago)
+    comments = sum(1 for ex in mine for t in all_comment_times(ex) if t >= week_ago)  # comments + replies
     open_whys = [(ex, w) for ex in mine for v in ex.get("versions", []) for h in v.get("hotspots", [])
                  for w in h.get("whys", []) if not str(w.get("answer") or "").strip()]
     return {

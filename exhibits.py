@@ -87,18 +87,51 @@ def pin_line_range(h):
     return start, start + max(0, len((h.get("code") or "").split("\n")) - 1)
 
 
+def _thread(ex, version_id, hotspot_n):
+    if hotspot_n is None:
+        return ex.setdefault("comments", [])
+    version = next(v for v in ex["versions"] if v["id"] == version_id)
+    hotspot = next(h for h in version["hotspots"] if h["n"] == hotspot_n)
+    return hotspot.setdefault("comments", [])
+
+
 def add_comment(slug, version_id, hotspot_n, who, tag, text):
     """hotspot_n=None posts to the exhibit's general thread."""
     ex = load_exhibit(slug)
-    comment = {"who": who, "tag": tag if tag in TAGS else "Question", "text": text,
-               "time": datetime.now().isoformat(timespec="minutes")}
-    if hotspot_n is None:
-        ex.setdefault("comments", []).append(comment)
-    else:
-        version = next(v for v in ex["versions"] if v["id"] == version_id)
-        hotspot = next(h for h in version["hotspots"] if h["n"] == hotspot_n)
-        hotspot.setdefault("comments", []).append(comment)
+    _thread(ex, version_id, hotspot_n).append({
+        "id": secrets.token_hex(5), "who": who, "tag": tag if tag in TAGS else "Question", "text": text,
+        "time": datetime.now().isoformat(timespec="minutes"), "replies": []})
     save_exhibit(ex)
+
+
+def find_comment(ex, version_id, hotspot_n, comment_id):
+    try:
+        return next((c for c in _thread(ex, version_id, hotspot_n) if c.get("id") == comment_id), None)
+    except StopIteration:
+        return None
+
+
+def add_reply(slug, version_id, hotspot_n, comment_id, who, text):
+    """One level deep: replies always attach to the top-level comment. Returns False if it's gone."""
+    ex = load_exhibit(slug)
+    c = find_comment(ex, version_id, hotspot_n, comment_id)
+    if c is None:
+        return False
+    c.setdefault("replies", []).append({"id": secrets.token_hex(5), "who": who, "text": text,
+                                        "time": datetime.now().isoformat(timespec="minutes")})
+    save_exhibit(ex)
+    return True
+
+
+def thread_count(comments):
+    """Comments plus their replies."""
+    return sum(1 + len(c.get("replies", [])) for c in comments or [])
+
+
+def all_comment_times(ex):
+    """Timestamps of every comment and reply on an exhibit (for 'new comments' counts)."""
+    threads = [ex.get("comments", [])] + [h.get("comments", []) for v in ex.get("versions", []) for h in v.get("hotspots", [])]
+    return [x.get("time", "") for t in threads for c in t for x in [c] + c.get("replies", [])]
 
 
 def latest_version(ex):

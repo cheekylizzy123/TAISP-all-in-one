@@ -7,7 +7,7 @@ from PIL import Image
 import code_files
 import editor
 import ownership
-from exhibits import ROOT, TAGS, add_comment, add_owner_key, list_exhibits, load_exhibit, render_exhibit_html, save_exhibit
+from exhibits import ROOT, TAGS, add_comment, add_owner_key, add_reply, find_comment, list_exhibits, load_exhibit, render_exhibit_html, save_exhibit
 from gallery import _room_sort_key
 
 P = "ed"  # widget-key prefix for the edit screen
@@ -70,6 +70,8 @@ def show(slug):
 
     if st.query_params.get("ask"):
         ask_form(ex)
+    if st.query_params.get("reply"):
+        reply_form(ex)
 
     # After posting, reopen the exhibit on the thread that was just posted to.
     init = st.session_state.pop("exhibit_init", None) if st.session_state.get("exhibit_init_slug") == slug else None
@@ -131,6 +133,49 @@ def ask_form(ex):
             st.session_state.exhibit_init = {"mode": "builder", "version": vid, "hotspot": pin["n"], "thread": "hotspot"}
             _close_ask()
             st.toast("Question posted", icon="✅")
+            st.rerun()
+
+
+# ---------------------------------------------------------------- replies
+
+def _close_reply():
+    for k in ("reply", "rp", "rc"):
+        st.query_params.pop(k, None)
+
+
+def reply_form(ex):
+    """?reply=<version id | general>&rp=<pin n>&rc=<comment id>: name + text, attached to that comment."""
+    where, pin_n, cid = st.query_params.get("reply"), st.query_params.get("rp"), st.query_params.get("rc")
+    general = where == "general"
+    pin_n = None if general else (int(pin_n) if str(pin_n).isdigit() else -1)
+    comment = find_comment(ex, None if general else where, pin_n, cid)
+    if comment is None:
+        st.warning("That comment doesn't exist any more.")
+        st.button("Back to the exhibit", on_click=_close_reply)
+        return
+    with st.container(border=True):
+        st.subheader("Reply", anchor=False)
+        st.caption(f"To {comment['who']} ({comment.get('tag', '')}):")
+        st.markdown("> " + comment["text"].replace("\n", "\n> "))
+        with st.form("reply"):
+            who = st.text_input("Your name", max_chars=60)
+            text = st.text_area("Reply", max_chars=1000)
+            a, b, _ = st.columns([1, 1, 4])
+            post = a.form_submit_button("Post reply", type="primary", width="stretch")
+            cancel = b.form_submit_button("Cancel", width="stretch")
+        if cancel:
+            _close_reply()
+            st.rerun()
+        if post:
+            if not who.strip() or not text.strip():
+                st.warning("Add your name and a reply.")
+                return
+            add_reply(ex["slug"], None if general else where, pin_n, cid, who.strip(), text.strip())
+            st.session_state.exhibit_init_slug = ex["slug"]
+            st.session_state.exhibit_init = {"mode": "builder", "version": None if general else where, "hotspot": pin_n,
+                                             "thread": "general" if general else "hotspot"}
+            _close_reply()
+            st.toast("Reply posted", icon="✅")
             st.rerun()
 
 

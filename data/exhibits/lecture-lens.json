@@ -38,13 +38,17 @@
       "who": "Placeholder Junior A",
       "tag": "Question",
       "text": "How long did it take to process a full module's PDFs the first time?",
-      "time": "2026-10-03T10:00"
+      "time": "2026-10-03T10:00",
+      "id": "c3c3fbce78",
+      "replies": []
     },
     {
       "who": "Placeholder Builder C",
       "tag": "Idea",
       "text": "About 40 seconds for 12 lectures. Cache the extracted text to a JSON file so you only pay that once.",
-      "time": "2026-10-03T12:31"
+      "time": "2026-10-03T12:31",
+      "id": "4fa38a1a30",
+      "replies": []
     }
   ],
   "versions": [
@@ -76,7 +80,9 @@
               "who": "Placeholder Junior B",
               "tag": "Pro",
               "text": "The ±2 slides trick is so simple. Stealing this for my notes bot.",
-              "time": "2026-10-04T16:20"
+              "time": "2026-10-04T16:20",
+              "id": "7172341ac7",
+              "replies": []
             }
           ],
           "whys": [
@@ -109,13 +115,17 @@
               "who": "Placeholder Junior",
               "tag": "Question",
               "text": "Did you check that the cited slide number is actually right?",
-              "time": "2026-10-02T21:10"
+              "time": "2026-10-02T21:10",
+              "id": "2e66526346",
+              "replies": []
             },
             {
               "who": "Placeholder Builder C",
               "tag": "Con",
               "text": "Honest answer: no, we didn't check the slide numbers. It's right most of the time but not always.",
-              "time": "2026-10-03T08:15"
+              "time": "2026-10-03T08:15",
+              "id": "b7b0c97685",
+              "replies": []
             }
           ],
           "whys": [
@@ -149,7 +159,9 @@
               "who": "Placeholder Junior C",
               "tag": "Idea",
               "text": "Structured outputs would remove the json.loads failure completely instead of try/except.",
-              "time": "2026-10-05T14:02"
+              "time": "2026-10-05T14:02",
+              "id": "0e81f9c8e5",
+              "replies": []
             }
           ],
           "whys": [

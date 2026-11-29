@@ -5,7 +5,7 @@ import editor
 import invites
 import opportunities
 import ownership
-from exhibits import ROOT, latest_version
+from exhibits import ROOT, all_comment_times, latest_version
 
 
 def _go(**params):
@@ -63,8 +63,7 @@ def show():
 
 def _card(ex):
     v = latest_version(ex)
-    n_comments = len(ex.get("comments", [])) + sum(len(h.get("comments", [])) for ver in ex.get("versions", [])
-                                                  for h in ver.get("hotspots", []))
+    n_comments = len(all_comment_times(ex))
     with st.container(border=True):
         shot = ROOT / (v.get("screenshot") or "")
         if v.get("screenshot") and shot.is_file():

@@ -68,13 +68,17 @@
       "who": "Placeholder Junior",
       "tag": "Question",
       "text": "Why a capacitive sensor and not the cheap resistive fork?",
-      "time": "2026-10-20T10:00"
+      "time": "2026-10-20T10:00",
+      "id": "c3694d2240",
+      "replies": []
     },
     {
       "who": "Placeholder Builder H",
       "tag": "Pro",
       "text": "Resistive forks corrode in about two weeks of being wet. Capacitive ones have no exposed metal.",
-      "time": "2026-10-20T12:30"
+      "time": "2026-10-20T12:30",
+      "id": "ce3f23b969",
+      "replies": []
     }
   ],
   "versions": [
@@ -208,7 +212,9 @@
               "who": "Placeholder Junior",
               "tag": "Idea",
               "text": "Could you check that moisture actually rose after watering, and stop if it didn't?",
-              "time": "2026-10-21T09:00"
+              "time": "2026-10-21T09:00",
+              "id": "752e6a2c7a",
+              "replies": []
             }
           ],
           "whys": [

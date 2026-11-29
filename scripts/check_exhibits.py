@@ -9,6 +9,15 @@ problems = []
 TYPES = {"app", "hardware", "backend"}
 for ex in list_exhibits():
     kind = ex.get("type") or "app"
+    threads = [("general", ex.get("comments", []))] + [(f"{v.get('id')} pin {h.get('n')}", h.get("comments", []))
+                                                       for v in ex.get("versions", []) for h in v.get("hotspots", [])]
+    for label, thread in threads:
+        ids = [c.get("id") for c in thread]
+        if None in ids or len(set(ids)) != len(ids):
+            problems.append(f"{ex['slug']} {label}: every comment needs a unique id")
+        for c in thread:
+            if not isinstance(c.get("replies", []), list) or any("replies" in r for r in c.get("replies", [])):
+                problems.append(f"{ex['slug']} {label}: replies must be a flat list (one level deep)")
     if "year" in ex and not isinstance(ex["year"], int):
         problems.append(f"{ex['slug']}: year must be an integer")
     bad_tracks = [t for t in ex.get("tracks", []) if t not in TRACKS]

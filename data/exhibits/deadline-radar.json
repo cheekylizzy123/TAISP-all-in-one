@@ -41,13 +41,17 @@
       "who": "Placeholder Junior A",
       "tag": "Pro",
       "text": "Great example of 'built on'. You can actually see which Lecture Lens code you reused.",
-      "time": "2026-11-28T09:15"
+      "time": "2026-11-28T09:15",
+      "id": "a7bc25e43b",
+      "replies": []
     },
     {
       "who": "Placeholder Junior C",
       "tag": "Question",
       "text": "Did NTULearn ever block you for making too many requests?",
-      "time": "2026-11-28T10:40"
+      "time": "2026-11-28T10:40",
+      "id": "63fe5e8ec4",
+      "replies": []
     }
   ],
   "versions": [
@@ -80,7 +84,9 @@
               "who": "Placeholder Junior B",
               "tag": "Idea",
               "text": "Cache the last sync and only refetch every 30 minutes, so the button can't hammer the server.",
-              "time": "2026-11-27T21:05"
+              "time": "2026-11-27T21:05",
+              "id": "39726868e7",
+              "replies": []
             }
           ],
           "whys": [
@@ -121,7 +127,9 @@
               "who": "Placeholder Junior",
               "tag": "Con",
               "text": "Python's hash() of a string changes between runs unless PYTHONHASHSEED is set, so the directions aren't actually stable across restarts.",
-              "time": "2026-11-27T10:44"
+              "time": "2026-11-27T10:44",
+              "id": "45dd20d2db",
+              "replies": []
             }
           ],
           "whys": [
@@ -153,13 +161,17 @@
               "who": "Placeholder Junior A",
               "tag": "Question",
               "text": "Where does effort_hours come from? Do students type it in?",
-              "time": "2026-11-28T08:30"
+              "time": "2026-11-28T08:30",
+              "id": "f8923a10f9",
+              "replies": []
             },
             {
               "who": "Placeholder Builder D",
               "tag": "Pro",
               "text": "We guess it from the assignment type and let you correct it. Most people never do, so the guess matters.",
-              "time": "2026-11-28T09:50"
+              "time": "2026-11-28T09:50",
+              "id": "63ae4ff6ef",
+              "replies": []
             }
           ],
           "whys": [

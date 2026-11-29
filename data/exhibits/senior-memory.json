@@ -39,19 +39,25 @@
       "who": "Placeholder Junior",
       "tag": "Question",
       "text": "Did you test with real seniors during the hackathon, or only afterwards?",
-      "time": "2026-11-20T14:05"
+      "time": "2026-11-20T14:05",
+      "id": "34dfaed404",
+      "replies": []
     },
     {
       "who": "Placeholder Builder A",
       "tag": "Idea",
       "text": "Day 1 we tested with our own grandparents over video call. Do that in the first 6 hours; it changed our whole design.",
-      "time": "2026-11-20T15:30"
+      "time": "2026-11-20T15:30",
+      "id": "fdd0ff663c",
+      "replies": []
     },
     {
       "who": "Placeholder Junior C",
       "tag": "Pro",
       "text": "The v1 → v2 story is the most useful part for me. Seeing what you fixed after real users tried it beats any tutorial.",
-      "time": "2026-11-26T09:40"
+      "time": "2026-11-26T09:40",
+      "id": "c25804d0a8",
+      "replies": []
     }
   ],
   "versions": [
@@ -84,7 +90,9 @@
               "who": "Placeholder Junior",
               "tag": "Pro",
               "text": "The exif_transpose tip saved me an hour on my own project. Didn't know phones did that.",
-              "time": "2026-11-21T09:12"
+              "time": "2026-11-21T09:12",
+              "id": "20d3b1a2e3",
+              "replies": []
             }
           ],
           "whys": [
@@ -126,13 +134,17 @@
               "who": "Placeholder Junior",
               "tag": "Pro",
               "text": "Tried this prompt pattern for our study-buddy bot. The '15 words' rule works way better than 'be concise'.",
-              "time": "2026-11-22T20:40"
+              "time": "2026-11-22T20:40",
+              "id": "734f0fc031",
+              "replies": []
             },
             {
               "who": "Placeholder Junior 2",
               "tag": "Con",
               "text": "max_tokens=60 can cut a question off mid-word in Chinese, since it uses more tokens per word.",
-              "time": "2026-11-23T11:02"
+              "time": "2026-11-23T11:02",
+              "id": "e88949be4e",
+              "replies": []
             }
           ],
           "whys": [
@@ -181,13 +193,17 @@
               "who": "Placeholder Junior",
               "tag": "Idea",
               "text": "If you outgrow JSON files, SQLite is one import away. But for a 2-day hack this was the right call.",
-              "time": "2026-11-24T16:15"
+              "time": "2026-11-24T16:15",
+              "id": "2df7112bd6",
+              "replies": []
             },
             {
               "who": "Placeholder Junior B",
               "tag": "Con",
               "text": "Reading every JSON file on each page load will get slow once someone has hundreds of stories.",
-              "time": "2026-11-25T10:12"
+              "time": "2026-11-25T10:12",
+              "id": "366803c864",
+              "replies": []
             }
           ],
           "whys": [
@@ -228,13 +244,17 @@
               "who": "Placeholder Junior B",
               "tag": "Question",
               "text": "Isn't an unguessable link basically a password in the URL? What happens if someone forwards it?",
-              "time": "2026-11-22T13:05"
+              "time": "2026-11-22T13:05",
+              "id": "acbe4d02a0",
+              "replies": []
             },
             {
               "who": "Placeholder Builder A",
               "tag": "Pro",
               "text": "Yes, exactly that risk. That's why v2 makes them expire after 7 days. For a 2-day hack it was the right trade-off.",
-              "time": "2026-11-22T15:47"
+              "time": "2026-11-22T15:47",
+              "id": "34f530b919",
+              "replies": []
             }
           ],
           "whys": [
@@ -297,13 +317,17 @@
               "who": "Placeholder Junior",
               "tag": "Question",
               "text": "How did you transcribe Hokkien speech? Whisper doesn't list it as a language.",
-              "time": "2026-11-25T13:20"
+              "time": "2026-11-25T13:20",
+              "id": "f6cb80557c",
+              "replies": []
             },
             {
               "who": "Placeholder Builder A",
               "tag": "Pro",
               "text": "We transcribe as Mandarin, then ask Claude to rewrite it into Tai-lo. Not perfect, but testers understood it.",
-              "time": "2026-11-25T18:02"
+              "time": "2026-11-25T18:02",
+              "id": "222a27c470",
+              "replies": []
             }
           ],
           "whys": [
@@ -343,7 +367,9 @@
               "who": "Placeholder Junior A",
               "tag": "Pro",
               "text": "Love that you credited the junior who spotted the token bug. Makes me want to comment more.",
-              "time": "2026-11-26T19:30"
+              "time": "2026-11-26T19:30",
+              "id": "075eef2d7d",
+              "replies": []
             }
           ],
           "whys": [
@@ -377,7 +403,9 @@
               "who": "Placeholder Junior C",
               "tag": "Idea",
               "text": "You could show the history list as an 'undo' button instead of only keeping it in the file.",
-              "time": "2026-11-27T08:55"
+              "time": "2026-11-27T08:55",
+              "id": "f4118a4199",
+              "replies": []
             }
           ],
           "whys": [
@@ -410,7 +438,9 @@
               "who": "Placeholder Junior B",
               "tag": "Question",
               "text": "Do expired links show a friendly message, or just an empty page?",
-              "time": "2026-11-27T11:20"
+              "time": "2026-11-27T11:20",
+              "id": "672e3c38ef",
+              "replies": []
             }
           ],
           "whys": [
