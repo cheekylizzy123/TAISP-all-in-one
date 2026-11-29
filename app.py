@@ -15,7 +15,7 @@ import ownership
 import submit_page
 import teammates_page
 
-st.set_page_config(page_title="TAISP All in One", page_icon="🏛️", layout="wide")
+st.set_page_config(page_title="TAISP Archives", page_icon="🏛️", layout="wide")
 
 slug = st.query_params.get("e")
 page = st.query_params.get("page")

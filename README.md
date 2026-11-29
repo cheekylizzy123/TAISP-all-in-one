@@ -1,4 +1,4 @@
-# TAISP All in One
+# TAISP Archives
 
 **Hall of Builds**: every TAISP student project as an interactive exhibit: see what it does (User mode), see how it's built (Builder mode), discuss it, and build on it. The full spec, decisions and build order are in [CLAUDE.md](CLAUDE.md).
 

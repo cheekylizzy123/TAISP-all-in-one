@@ -90,7 +90,7 @@ def top_bar(back=None, bell_count=0):
     back_html = f'<a class="back" href="{esc(back[1])}">← {esc(back[0])}</a>' if back else ""
     badge = f'<span class="n">{bell_count}</span>' if bell_count else ""
     st.html(f"""<div class="hb"><div class="hb-top">
-      <a class="name" href="./">TAISP All in One</a>{back_html}
+      <a class="name" href="./">TAISP Archives</a>{back_html}
       <div class="right">
         <a class="bell" href="?page=invite-inbox" title="People interested in your invites">{icon("bell")}{badge}</a>
         <span class="acct">Account</span>
