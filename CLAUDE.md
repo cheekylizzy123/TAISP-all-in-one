@@ -48,7 +48,7 @@ Exhibit → **Builder mode** → click a pin (on the screenshot or in the list) 
 Exhibit → **Builder mode** → an unanswered WHY → **Ask in the discussion →** → the page reloads with an "Ask the builders" form at the top, already set to that pin's thread with the question prefilled (a deliberate exception to "no default inputs") → your name → **Post question** → back in Builder mode on that pin's thread (tag: Question).
 
 **2c. Find teammates**
-Home → **Find teammates →** on a feed card (filtered to that hackathon) or the **Open Invites** door (all) → filter by skill → **I'm interested** on a card → your name, Telegram username (a leading @ is fine; 5–32 letters/numbers/underscores), optional one-line message, tick "Your Telegram username will be shared only with the person who posted this invite." → **Send** → "Sent! <poster> will see your Telegram username and can message you." The button becomes "Sent ✓" (no second send from this browser; the same username can't be sent twice either).
+Home → **Find teammates →** on a feed card (filtered to that hackathon) or the **Open Invites** door (all) → filter by skill → **I'm interested** on a card → your name, Telegram username (a leading @ is fine; 5–32 letters/numbers/underscores), optional one-line message → **Send** (the line "Your Telegram username will be shared only with the person who posted this invite." sits directly above it; no checkbox) → "Sent! <poster> will see your Telegram username and can message you." The button becomes "Sent ✓" (no second send from this browser; the same username can't be sent twice either).
 
 **2d. Post an invite and see who's interested**
 Find teammates → **＋ Post an open invite** → hackathon (or Other), name, year/course, I bring, Looking for, spots open 1–4 (all required, nothing preselected) → **Post invite** → the private inbox link is shown once (keep it for other devices). When someone is interested, the **bell** in the top bar shows a count and **Your activity** shows it on home → bell → **Your invites** inbox: their @telegram links to t.me; message them there. **Mark full** hides the I'm interested button; **Delete** removes the invite and every username shared with you. Your invites are also listed on Your submissions.
@@ -117,7 +117,7 @@ Rules for the demo:
 
 ## Privacy (invites)
 - Telegram usernames live only in the invite's `interested` list and are shown only in the poster's inbox, after the poster key checks out (`invites.for_poster`). Every other page reads `invites.public()` (no usernames, no key hash). Deleting an invite deletes them.
-- Find teammates shows "We only share your Telegram username with the poster you choose."; sending needs an explicit consent tick.
+- Find teammates shows "We only share your Telegram username with the poster you choose."; the I'm interested form shows "Your Telegram username will be shared only with the person who posted this invite." directly above Send (no consent checkbox).
 - All user text is escaped (`ui.esc` in `st.html`; Streamlit widgets escape on their own).
 
 ## Ownership
@@ -207,5 +207,6 @@ Rules for the demo:
 - Pins are numbered circles; the selected one is accent green
 
 ## Checks
+- `TESTING.md`: manual test checklist by feature (section 16 = I'm interested).
 - `.venv/bin/python scripts/check_exhibits.py`: line refs inside excerpts, pins inside 0–100, screenshots exist.
 - `.venv/bin/python scripts/make_placeholder.py`: redraws the placeholder screenshots.

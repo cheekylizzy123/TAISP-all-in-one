@@ -129,7 +129,7 @@ def interest_form(inv):
         name = st.text_input("Your name", max_chars=60)
         tg = st.text_input("Your Telegram username", max_chars=33)
         msg = st.text_input("One-line message (optional)", max_chars=140)
-        ok = st.checkbox("Your Telegram username will be shared only with the person who posted this invite.")
+        st.caption("Your Telegram username will be shared only with the person who posted this invite.")
         a, b = st.columns(2)
         send = a.form_submit_button("Send", type="primary", width="stretch")
         cancel = b.form_submit_button("Cancel", width="stretch")
@@ -140,8 +140,6 @@ def interest_form(inv):
         _, err = invites.clean_telegram(tg)
         if not name.strip():
             err = "Add your name."
-        elif not err and not ok:
-            err = "Tick the box to agree to share your Telegram username with the poster."
         if not err:
             err = invites.add_interest(inv["id"], name, tg, msg)
         if err:

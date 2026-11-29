@@ -1,0 +1,91 @@
+# Manual test checklist
+
+Run the app (`.venv/bin/streamlit run app.py`; restart it after pulling new code) and work through the sections that touch what you changed. Mock mode (`USE_MOCK=true`, the default without an API key) is enough for everything except the live-agent checks. For ownership/privacy checks, use a second browser or a private window as "someone else". Automated sanity check for data: `.venv/bin/python scripts/check_exhibits.py`.
+
+## 1. Home page
+- [ ] `/` shows the top bar (TAISP Archives, bell, Account + "TS" avatar).
+- [ ] Right column order: Your activity, Open Invites (amber), Hackathon Wins (teal), Open Projects (teal, "Coming soon").
+- [ ] Each door opens the right page (`?page=teammates`, `?page=hall`, `?page=open`).
+- [ ] Activity rows with 0 are greyed out and not clickable; non-zero rows open the inbox / Your submissions / the exhibit with an open WHY.
+- [ ] On a narrow window the two columns stack.
+
+## 2. Opportunity feed
+- [ ] Cards are sorted by closing date; closed ones are hidden.
+- [ ] Each card shows type (External or TAISP Event), posted time, title, details, "Closes <date>", "<n> open invites", and "Find teammates →".
+- [ ] "Open in Telegram ↗" appears only when the opportunity has a post link.
+
+## 3. Hackathon Wins (gallery)
+- [ ] `?page=hall` shows one card grid (no room tabs); each card shows the hackathon name + year.
+- [ ] Search matches title, problem, how it works, stack, builder names and hackathon name (press Enter).
+- [ ] Year and Track chips: several in one row = any of them; both rows = must match both. Clear resets everything.
+
+## 4. Exhibit: User mode
+- [ ] Placard on top, then screenshot next to the walkthrough; Back/Next and arrow keys step through pins.
+- [ ] No video: visitors see no video cell; owners see "＋ Add a demo video".
+- [ ] Key results (if set) appear in brackets after "How it works", with a "source" link.
+
+## 5. Exhibit: Builder mode
+- [ ] Screenshot with pins on the left, the code panel (whole file or stitched excerpts) on the right.
+- [ ] Clicking a pin (screenshot, list, gutter badge, diagram box) switches file, scrolls to its lines and highlights them.
+- [ ] Answered WHY cards show "WHY · answered by <name>" between code lines; no AI explanations or AI comments anywhere.
+- [ ] Big files (> ~1500 lines): 200 lines around each pin + "Load full file".
+
+## 6. Project map and back navigation
+- [ ] Versions switch in place; the current one is highlighted.
+- [ ] Parent ("Built on") and branch nodes open their exhibit; the new page shows "← Back to <title>".
+- [ ] The "Built on X" chip links back to the parent.
+
+## 7. GitHub links
+- [ ] "GitHub repo ↗" next to the title opens the current version's repo in a new tab (hidden without a repo).
+- [ ] The bottom "Build on this · open the GitHub repo ↗" card opens the same repo in a new tab; without a repo it says so.
+
+## 8. Discussion and replies
+- [ ] Posting needs thread, name, tag and text; afterwards the exhibit reopens in Builder mode on that thread.
+- [ ] "Reply" under a comment (or under a reply) opens the reply form with the comment quoted; the reply appears indented under the comment.
+- [ ] Counts (pin badges, thread tabs, Your submissions) include replies.
+- [ ] Text like `<script>` shows as plain text.
+
+## 9. Ask about a decision
+- [ ] An unanswered WHY (older exhibits) shows "Ask in the discussion →", which opens a prefilled question for that pin's thread.
+
+## 10. Submit: form and agent
+- [ ] Project type must be picked first; the form changes for App / Hardware / Backend.
+- [ ] Mock mode: the agent log streams and the review screen shows "Cost of this submission: $0.0000 (mock mode)".
+
+## 11. Submit: review and pin editor
+- [ ] Image with pins on the left (stays in view while scrolling), pin list + selected pin's fields on the right.
+- [ ] Dragging a pin is smooth and it stays where you drop it; clicking empty space moves the selected pin; arrow keys nudge it.
+- [ ] Switching pins keeps edits made to other pins.
+- [ ] Publishing needs every WHY answered or removed; "Use this" fills a commit suggestion.
+
+## 12. Publish and ownership
+- [ ] After publishing, the exhibit opens with a simple "Published!" message; no keys or links are shown anywhere.
+- [ ] The same browser sees "Edit this exhibit" and the exhibit under Your submissions; a second browser doesn't.
+
+## 13. Edit an exhibit
+- [ ] Edit screen uses the same two-column pin editor; Save keeps comments posted meanwhile.
+
+## 14. Your submissions
+- [ ] Lists this browser's exhibits with View / Edit, plus "Your invites"; no link buttons or paste box.
+
+## 15. Find teammates
+- [ ] From a feed card: only that hackathon's invites, with "Showing invites for <name> · Show all".
+- [ ] Skill chips filter the cards; "＋ Post an open invite" requires every field.
+
+## 16. "I'm interested"
+- [ ] The form has name, Telegram username and an optional message, and **no checkbox**.
+- [ ] The notice line "Your Telegram username will be shared only with the person who posted this invite." shows directly above Send.
+- [ ] Usernames are validated (a leading @ is fine; 5–32 letters, numbers, underscores); bad ones show a friendly error.
+- [ ] After sending: "Sent! …", the button becomes "Sent ✓"; the same browser can't send again, and the same username can't be sent twice.
+- [ ] Full invites show "Team full" and no button.
+
+## 17. Bell and invite inbox
+- [ ] The poster's bell shows the number of unseen interests; the inbox lists them with @telegram links to t.me and marks them seen.
+- [ ] Mark full / Reopen and two-step Delete work; deleting removes the shared usernames too.
+
+## 18. Privacy
+- [ ] In a second browser, no Telegram username appears on Find teammates, home or anywhere else.
+
+## 19. Hardware and backend exhibits
+- [ ] Hardware: Photo/Wiring switch, part cards, parts list, "No code for this part".
+- [ ] Backend: diagram instead of a screenshot; clicking a box selects its pin; Example box in User mode.
