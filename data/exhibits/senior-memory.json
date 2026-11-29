@@ -395,6 +395,90 @@
           ]
         }
       ]
+    },
+    {
+      "id": "v3",
+      "label": "v3 · Placeholder",
+      "video": "",
+      "slides": "",
+      "screenshot": "data/screenshots/senior-memory-v2.png",
+      "commit": "",
+      "what_changed": "Placeholder: describe what changed in v3.",
+      "lesson": "Placeholder: what should juniors take away from v3? (This version reuses v2's screenshot and pins as an example.)",
+      "hotspots": [
+        {
+          "n": 1,
+          "label": "Language picker",
+          "x": 65,
+          "y": 5,
+          "timestamp": 6,
+          "user_text": "Pick the language Grandma is most comfortable in. Questions are asked in it, and she can answer in it too.",
+          "file": "i18n.py",
+          "start_line": 8,
+          "code": "LANGS = {\n    \"en\": \"English\",\n    \"zh\": \"Mandarin\",\n    \"nan\": \"Hokkien (romanised, Tai-lo)\",\n    \"ms\": \"Malay\",\n}\n\ndef question_prompt(lang):\n    return SYSTEM + f\"\\nAsk the question in {LANGS[lang]}.\" + (\n        \"\\nAdd an English translation in brackets.\" if lang != \"en\" else \"\"\n    )",
+          "highlight": [
+            11,
+            17
+          ],
+          "ai_explanation": "A table of supported languages, and a helper that adds a 'reply in this language' line to the system prompt. Non-English questions also get an English translation so family members can follow.",
+          "notes": [],
+          "comments": []
+        },
+        {
+          "n": 2,
+          "label": "Question in dialect",
+          "x": 66,
+          "y": 21,
+          "timestamp": 24,
+          "user_text": "The question now appears in the chosen language, with an English translation underneath for the family.",
+          "file": "prompts.py",
+          "start_line": 6,
+          "code": "def next_question(client, photo_b64, history, lang):\n    msg = client.messages.create(\n        model=MODEL,\n        max_tokens=120,\n        system=question_prompt(lang),\n        messages=build_messages(photo_b64, history),\n    )\n    return msg.content[0].text.strip()",
+          "highlight": [
+            9
+          ],
+          "ai_explanation": "Same call as v1, but the system prompt now depends on the chosen language, and max_tokens doubled to fit the question plus its translation.",
+          "notes": [],
+          "comments": []
+        },
+        {
+          "n": 3,
+          "label": "Edit a story",
+          "x": 55,
+          "y": 83,
+          "timestamp": 51,
+          "user_text": "Stories can now be fixed after saving: wrong year, misheard name, or a detail remembered later.",
+          "file": "storage.py",
+          "start_line": 14,
+          "code": "def update_story(user_id, story_id, changes):\n    path = STORIES / user_id / f\"{story_id}.json\"\n    story = json.loads(path.read_text())\n    story.setdefault(\"history\", []).append(\n        {k: story.get(k) for k in changes}\n    )\n    story.update(changes)\n    path.write_text(json.dumps(story, ensure_ascii=False))",
+          "highlight": [
+            17,
+            18,
+            19
+          ],
+          "ai_explanation": "Loads a saved story, stores the old values of the changed fields in a history list, then applies the edits and saves. Nothing is ever lost.",
+          "notes": [],
+          "comments": []
+        },
+        {
+          "n": 4,
+          "label": "Expiring share links",
+          "x": 80,
+          "y": 5,
+          "timestamp": 70,
+          "user_text": "Share links now last 7 days, so an old forwarded link can't be used forever.",
+          "file": "share.py",
+          "start_line": 20,
+          "code": "def make_share_link(user_id, days=7):\n    token = secrets.token_urlsafe(16)\n    LINKS[token] = {\"user\": user_id, \"expires\": time.time() + days * 86400}\n    save_links(LINKS)\n    return f\"{BASE_URL}/?view={token}\"\n\nlink = LINKS.get(st.query_params.get(\"view\", \"\"))\nif link and link[\"expires\"] > time.time():\n    show_timeline(link[\"user\"], read_only=True)\n    st.stop()",
+          "highlight": [
+            22,
+            27
+          ],
+          "ai_explanation": "Each share token now stores an expiry time 7 days ahead. A link only works if the token exists and hasn't expired yet.",
+          "notes": [],
+          "comments": []
+        }
+      ]
     }
   ]
 }

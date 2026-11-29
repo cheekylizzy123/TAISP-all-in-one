@@ -37,11 +37,22 @@
   .modes button span { font-size: 12px; }
   .modes button.on { background: var(--primary); color: #fff; }
 
-  /* Version tabs */
-  .tabs { display: flex; gap: 6px; flex-wrap: wrap; border-bottom: 2px solid var(--soft); margin-bottom: 18px; }
-  .tabs button { border: 0; background: none; padding: 9px 16px; border-radius: 10px 10px 0 0; cursor: pointer; font-family: var(--mono); font-size: 13px; color: var(--muted); }
-  .tabs button:hover { color: var(--ink); background: #e6edf2; }
-  .tabs button.on { background: var(--soft); color: var(--ink); font-weight: 600; }
+  /* Version chain (linked list of versions) */
+  #userView, #builderView { scroll-margin-top: 76px; }  /* clear Streamlit's top bar when a version node scrolls up */
+  .chain-card { margin-top: 18px; }
+  .chain { display: flex; align-items: center; gap: 0; overflow-x: auto; padding: 10px 2px 4px; }
+  .node { flex: none; min-width: 170px; text-align: left; border: 2px solid var(--soft); background: var(--card); border-radius: 12px;
+          padding: 10px 14px; cursor: pointer; color: var(--ink); transition: transform .12s, border-color .12s; }
+  .node:hover { border-color: var(--primary); transform: translateY(-2px); }
+  .node b { display: block; font-family: var(--mono); font-size: 18px; }
+  .node span { display: block; font-size: 14px; font-weight: 600; margin-top: 2px; }
+  .node small { display: block; font-family: var(--mono); font-size: 11px; color: var(--muted); margin-top: 4px; }
+  .node.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .node.on small { color: var(--on-accent); }
+  .node .here { font-family: var(--mono); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; }
+  .link { flex: none; display: flex; align-items: center; width: 56px; color: var(--primary); }
+  .link::before { content: ""; flex: 1; height: 2px; background: var(--primary); }
+  .link::after { content: ""; border: 7px solid transparent; border-left: 10px solid var(--primary); margin-right: -6px; }
 
   /* Layout */
   .split { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 18px; align-items: start; }
@@ -128,7 +139,7 @@
   .empty-note { color: var(--muted); font-size: 14px; }
 
   /* Placard + built on by */
-  .placard { margin-top: 18px; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px 26px; }
+  .placard { margin: 0 0 18px; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px 26px; }
   .placard h3 { font-family: var(--head); font-size: 24px; margin: 0; grid-column: 1 / -1; }
   .placard p, .placard ul { margin: 6px 0 0; line-height: 1.55; }
   .placard ul { padding-left: 18px; }
@@ -153,7 +164,7 @@
     </div>
   </header>
 
-  <nav class="tabs" id="tabs"></nav>
+  <section class="card placard" id="placard"></section>
 
   <!-- USER MODE: what it does -->
   <section id="userView">
@@ -176,7 +187,7 @@
     <div class="card" style="margin-top:18px" id="discussion"></div>
   </section>
 
-  <section class="card placard" id="placard"></section>
+  <nav class="card chain-card" id="chain" aria-label="Versions"></nav>
   <div class="builton" id="builtOnBy"></div>
 </div>
 
@@ -233,12 +244,24 @@ function renderHeader() {
   $("meta").innerHTML = chips;
 }
 
-function renderTabs() {
-  // One version: nothing to switch between, so no tab strip.
-  $("tabs").hidden = versions.length < 2;
-  $("tabs").innerHTML = versions.map((v, i) =>
-    `<button data-v="${i}" class="${i === state.v ? "on" : ""}">${esc(v.label || v.id || `v${i + 1}`)}</button>`).join("");
-  $("tabs").querySelectorAll("button").forEach((b) => b.onclick = () => { state.v = +b.dataset.v; state.sel = 0; render(); });
+// Versions as a linked list: v1 → v2 → v3. Click a node to switch; the page scrolls back up to that version.
+function renderChain() {
+  const el = $("chain");
+  el.hidden = versions.length < 2;  // one version: nothing to link
+  if (el.hidden) return;
+  el.innerHTML = `<span class="label">Versions · click one to see that version</span><div class="chain">` +
+    versions.map((v, i) => {
+      const name = String(v.label || "").replace(/^\s*v\d+\s*·\s*/i, "") || v.id;
+      const pins = (v.hotspots || []).length;
+      return (i ? `<span class="link" aria-hidden="true"></span>` : "") +
+        `<button class="node${i === state.v ? " on" : ""}" data-v="${i}" aria-current="${i === state.v}">
+           <b>${esc(v.id || `v${i + 1}`)}</b><span>${esc(name)}</span>
+           <small>${i === state.v ? '<span class="here">Viewing · </span>' : ""}${pins} pin${pins === 1 ? "" : "s"}</small></button>`;
+    }).join("") + `</div>`;
+  el.querySelectorAll(".node").forEach((b) => b.onclick = () => {
+    state.v = +b.dataset.v; state.sel = 0; render();
+    $(state.mode === "user" ? "userView" : "builderView").scrollIntoView({ behavior: "smooth", block: "start" });
+  });
 }
 
 function shotHtml(v) {
@@ -385,7 +408,7 @@ function renderBuiltOnBy() {
 }
 
 function render() {
-  renderTabs(); renderMode(); renderPlacard();
+  renderChain(); renderMode(); renderPlacard();
   if (state.mode === "user") { renderUserShot(); renderStep(); renderUserBottom(); }
   else renderBuilder();
 }

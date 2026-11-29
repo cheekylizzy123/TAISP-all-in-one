@@ -9,7 +9,7 @@ Deadline: product done by **Mon 30 Nov 12:30**, then a 5-min live demo.
 | Page | URL | What you can do |
 |---|---|---|
 | **Gallery** (home) | `/` | Browse exhibits in **rooms** (tabs per hackathon, newest first). Cards show screenshot, title, award, version count, stack. Top right: **Submit your build**, with **Your submissions** (with count) under it. |
-| **Exhibit** | `?e=<slug>` | Version tabs (only when >1 version), **User mode** / **Builder mode**, placard, "Built on by", discussion form. Owners also see **Edit this exhibit**. |
+| **Exhibit** | `?e=<slug>` | Placard on top, then **User mode** / **Builder mode**, then the **version chain** (v1 → v2 → …, only when >1 version), "Built on by", discussion form. Owners also see **Edit this exhibit**. |
 | **Submit** | `?page=submit` | Repo URL + video link + screenshot + ownership tick → **repo agent** drafts the exhibit (log streams live) → **review** (pins, placard, builders) → **publish** → one **edit link per builder**. |
 | **Your submissions** | `?page=mine` | Every exhibit this browser can edit: **View**, **Edit**, **🔗 Link** (your edit link). Paste an edit link from a teammate or another device to add one. |
 | **Edit** (owner only) | exhibit page → Edit | Same editor as the submit review, plus replace screenshot, pick which version to edit, and **Team edit links**. |
@@ -17,17 +17,17 @@ Deadline: product done by **Mon 30 Nov 12:30**, then a 5-min live demo.
 **Exhibit page in detail**
 - **User mode = "what it does":** screenshot with the current pin spotlighted, next to a walkthrough step card ("Step 2 of 4", title, plain-English text, Back/Next, arrow keys). Below: builders (contact only if they opted in), **Build on this**, slides link if any.
 - **Builder mode = "how it's built":** screenshot with numbered pins + comment counts, pin list, and a code panel for the selected pin: file, **View on GitHub ↗** (the file at that version's commit, scrolled to the lines), "AI EXPLANATION", code with real line numbers, highlighted lines, and **senior notes** between lines ("SENIOR NOTE · name · title"). Below: the discussion thread for that pin, plus a General tab.
-- **Placard** (both modes): problem, how it works, tech stack, the version's **learning pointer**, unfinished business, and the **demo video as a link**.
-- **Version tabs** swap screenshot, pins, code, learning pointer and video link. One-version exhibits show no tabs. (`what_changed` is still stored per version but no longer shown or edited.)
+- **Placard** (top of the page, both modes): problem, how it works, tech stack, the version's **learning pointer**, unfinished business, and the **demo video as a link**.
+- **Version chain** (bottom of the page): versions drawn as a linked list, `[v1 · Mini Hack] → [v2 · Sem 2] → [v3 · …]`, current one highlighted. Clicking a node swaps screenshot, pins, code, learning pointer and video link, and scrolls back up to the screenshot. One-version exhibits show no chain. (`what_changed` is still stored per version but no longer shown or edited.)
 - **Discussion:** a thread per pin + one general thread. Comments have author, tag (Pro / Con / Question / Idea), text, time. Posting reopens the exhibit in Builder mode on that thread. Seeds carry placeholder mock discussion.
 - **Built on by:** links to exhibits that were submitted via this one's **Build on this**; the child shows a "Built on X" chip.
 
-**Seed content** (all placeholder names/text, drawn placeholder screenshots, no videos): Senior Memory (2 versions, Mini Hack Nov 2026), Lecture Lens (AI for Education Hack Sep 2026), Deadline Radar (built on Lecture Lens). `aigc-detector` and `module-mentor` are local test submissions made in **mock mode**, so they hold the sample draft, not their real repo (not committed).
+**Seed content** (all placeholder names/text, drawn placeholder screenshots, no videos): Senior Memory (v1, v2, and a **v3 · Placeholder** that reuses v2's screenshot/pins to show a longer version chain; delete it when real versions exist; Mini Hack Nov 2026), Lecture Lens (AI for Education Hack Sep 2026), Deadline Radar (built on Lecture Lens). `aigc-detector` and `module-mentor` are local test submissions made in **mock mode**, so they hold the sample draft, not their real repo (not committed).
 
 ## Standard workflows
 
 **1. Browse and learn (any visitor)**
-Gallery → pick a room tab → **Open exhibit** → User mode: Next through the steps → read the placard (learning pointer, unfinished business) → click **Demo video** if there is one → switch version tabs to see how it evolved.
+Gallery → pick a room tab → **Open exhibit** → read the placard at the top (learning pointer, unfinished business, **Demo video** link) → User mode: Next through the steps → at the bottom, click the next node in the **version chain** to see how it evolved.
 
 **2. Study the code (junior builder)**
 Exhibit → **Builder mode** → click a pin (on the screenshot or in the list) → read the AI explanation and senior notes between the code lines → **View on GitHub ↗** for the full file at that commit → read that pin's discussion.
@@ -58,7 +58,7 @@ Exhibit (User mode) → **Build on this** (or "Be the first →" in Built on by)
 ## Demo plan (5 min)
 Suggested order, each step maps to a workflow above:
 1. **Gallery** (10s): rooms, cards. (Workflow 1)
-2. **Senior Memory, User mode** (60s): step through pins; switch v1 → v2 to show evolution; learning pointer in the placard. (1)
+2. **Senior Memory, User mode** (60s): placard, step through pins; click v1 → v2 in the version chain to show evolution and the new learning pointer. (1)
 3. **Builder mode** (60s): pin 2, senior notes between lines, AI explanation, a Con comment and how v2 fixed it. (2, 3)
 4. **Submit** (90s): prepared repo + screenshot → agent log streams → **drag-fix one pin** → add builders → publish → show per-builder links. (4)
 5. **Your submissions** (20s): the new exhibit is there with Edit / Link. (5, 6)
@@ -83,7 +83,7 @@ Rules for the demo:
 - **No database:** one JSON file per exhibit in `data/exhibits/<slug>.json`, screenshots in `data/screenshots/`.
 - `app.py` routes by query param: `?e=<slug>` exhibit, `?page=submit` submit flow, `?page=mine` your submissions, otherwise the gallery.
 - Files: `gallery.py`, `exhibit_page.py` (exhibit + discussion form + owner edit screen), `templates/exhibit.html` (the exhibit, all JS), `submit_page.py`, `editor.py` (shared editor: pins, placard, builders), `mine_page.py` + `ownership.py` (owner keys, cookie), `agent.py` + `github_repo.py` (repo agent), `exhibits.py` (load/save/render, comments, owner keys).
-- The exhibit view is ONE self-contained HTML/CSS/JS template rendered with `st.iframe`. Version tabs, mode toggle, steps, pin clicks and code switching run in JS (no Streamlit rerun). Streamlit handles forms only.
+- The exhibit view is ONE self-contained HTML/CSS/JS template rendered with `st.iframe`. Version chain, mode toggle, steps, pin clicks and code switching run in JS (no Streamlit rerun). Streamlit handles forms only.
 - **Page changes scroll to the top** (opening an exhibit, publishing, finishing an edit): `app.py` injects a scroll script when the route changes. Same-page reruns (posting a comment) keep their position.
 - Exhibit content goes into the template as escaped JSON data, never as raw HTML. Links must be `http(s)`. Owner key hashes are stripped before rendering.
 - Streamlit's iframe sandbox blocks `target="_top"` links. Internal links in the template use `data-nav` and navigate through a function created in the parent page (`navTop`). The same trick writes the owner-keys cookie (`ownership.sync()`).
