@@ -8,7 +8,7 @@ from PIL import Image
 import agent
 import editor
 import ownership
-from exhibits import EXHIBITS_DIR, ROOT, list_exhibits, load_exhibit, save_exhibit, set_owner_key
+from exhibits import EXHIBITS_DIR, ROOT, add_owner_key, list_exhibits, load_exhibit, save_exhibit
 from gallery import _room_sort_key
 from github_repo import RepoError, parse_repo_url
 
@@ -147,9 +147,9 @@ def review(s):
             for e in errors:
                 st.error(e)
             return
-        slug, key = publish(s, values)
-        ownership.remember(slug, key)
-        st.session_state.just_published = slug
+        slug, keys = publish(s, values)
+        ownership.remember(slug, keys[0][1])  # the first builder is the person submitting
+        st.session_state.just_published = {"slug": slug, "links": [(who, ownership.edit_link(slug, k)) for who, k in keys]}
         _reset()
         _go(e=slug)
         st.rerun()
@@ -167,13 +167,13 @@ def _unique_slug(title):
 
 
 def publish(s, values):
-    """Save the new exhibit. Returns (slug, owner_key)."""
+    """Save the new exhibit. Returns (slug, [(builder name, edit key), ...]) with the submitter first."""
     slug = _unique_slug(values["title"])
     shot_rel = f"data/screenshots/{slug}-v1.png"
     (ROOT / shot_rel).write_bytes(s["es"]["image"])
     ex = {
         "slug": slug, "title": values["title"], "room": values["room"], "award": values["award"], "repo": s["repo"],
-        "placard": values["placard"], "builders": [], "built_on_by": [], "comments": [],
+        "placard": values["placard"], "builders": values["builders"], "built_on_by": [], "comments": [],
         "versions": [{
             "id": "v1", "label": "v1 · First build", "video": values["video"], "slides": "", "screenshot": shot_rel,
             "commit": s["draft"].get("commit", ""), "what_changed": values["what_changed"], "lesson": values["lesson"],
@@ -181,11 +181,11 @@ def publish(s, values):
             "agent": {"mode": s["mode"], **(s["draft"].get("agent") or {})},
         }],
     }
-    key = set_owner_key(ex)
+    keys = [(b["name"], add_owner_key(ex, b["name"])) for b in values["builders"]]
     parent = load_exhibit(s["fork"]) if s.get("fork") else None
     if parent:
         ex["built_on"] = {"slug": parent["slug"], "title": parent["title"]}
         parent.setdefault("built_on_by", []).append({"title": values["title"], "slug": slug})
         save_exhibit(parent)
     save_exhibit(ex)
-    return slug, key
+    return slug, keys

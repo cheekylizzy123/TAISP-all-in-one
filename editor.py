@@ -34,7 +34,12 @@ def state_from_draft(draft, image, video):
     return {"title": draft.get("title", ""), "room": None, "award": "", "problem": draft.get("problem", ""),
             "how": draft.get("how", ""), "stack": draft.get("stack", []), "unfinished": draft.get("unfinished", []),
             "lesson": "", "what_changed": "", "video": video, "image": image, "pins": pins,
-            "sel": pins[0]["pid"] if pins else None, "round": 0}
+            "sel": pins[0]["pid"] if pins else None, "round": 0, "builders": [_builder()]}
+
+
+def _builder(b=None):
+    b = b or {}
+    return {"bid": new_pid(), "name": b.get("name", ""), "contact": b.get("contact", ""), "show": bool(b.get("show"))}
 
 
 def state_from_exhibit(ex, version_id):
@@ -46,7 +51,8 @@ def state_from_exhibit(ex, version_id):
             "problem": p.get("problem", ""), "how": p.get("how", ""), "stack": p.get("stack", []),
             "unfinished": p.get("unfinished", []), "lesson": v.get("lesson", ""), "what_changed": v.get("what_changed", ""),
             "video": v.get("video", ""), "image": shot.read_bytes() if v.get("screenshot") and shot.is_file() else None,
-            "pins": pins, "sel": pins[0]["pid"] if pins else None, "round": 0, "version_id": version_id}
+            "pins": pins, "sel": pins[0]["pid"] if pins else None, "round": 0, "version_id": version_id,
+            "builders": [_builder(b) for b in ex.get("builders", [])] or [_builder()]}
 
 
 # ---------------------------------------------------------------- pins on the screenshot
@@ -101,6 +107,10 @@ def _delete_pin(es, pid):
     es["round"] += 1
 
 
+def _delete_builder(es, bid):
+    es["builders"] = [b for b in es["builders"] if b["bid"] != bid]
+
+
 def _pin_label(p, pin):
     return st.session_state.get(f"{p}_label_{pin['pid']}", pin["label"]) or "(no label yet)"
 
@@ -153,6 +163,19 @@ def render(es, p, rooms):
     c2.text_area("What changed in this version (optional)", es["what_changed"], key=f"{p}_what_changed", height=90)
     st.text_input("Demo video link (optional)", es["video"], key=f"{p}_video")
 
+    st.markdown("**Builders**")
+    st.caption("Everyone who built this. Each builder gets their own private edit link when you publish. "
+               "Contact details only show on the exhibit if you tick the box.")
+    for i, b in enumerate(es["builders"]):
+        k = lambda field: f"{p}_b{field}_{b['bid']}"
+        c1, c2, c3, c4 = st.columns([3, 3, 1.4, 0.8], vertical_alignment="bottom")
+        c1.text_input("Name (you)" if i == 0 else "Name", b["name"], key=k("name"))
+        c2.text_input("Contact (optional)", b["contact"], key=k("contact"))
+        c3.checkbox("Show contact", b["show"], key=k("show"))
+        if len(es["builders"]) > 1:
+            c4.button("✕", key=k("del"), on_click=_delete_builder, args=(es, b["bid"]), help="Remove this builder")
+    st.button("＋ Add a builder", key=f"{p}_badd", on_click=lambda: es["builders"].append(_builder()))
+
     st.subheader("3 · Pin details")
     if not pins:
         st.caption("Add a pin above to fill in its details.")
@@ -202,7 +225,19 @@ def collect(es, p):
         kept.setdefault("comments", [])
         pins.append(kept)
 
+    builders = []
+    for b in es["builders"]:
+        name = (ss.get(f"{p}_bname_{b['bid']}") or "").strip()
+        if name:
+            builders.append({"name": name, "contact": (ss.get(f"{p}_bcontact_{b['bid']}") or "").strip(),
+                             "show": bool(ss.get(f"{p}_bshow_{b['bid']}"))})
+    if not builders:
+        errors.append("Add at least one builder (you).")
+    if len({b["name"].lower() for b in builders}) < len(builders):
+        errors.append("Two builders have the same name. Make each name unique so each gets their own edit link.")
+
     values = {
+        "builders": builders,
         "title": title, "room": room, "award": (ss.get(f"{p}_award") or "").strip(), "video": video,
         "placard": {"problem": (ss.get(f"{p}_problem") or "").strip(), "how": (ss.get(f"{p}_how") or "").strip(),
                     "stack": [x.strip() for x in (ss.get(f"{p}_stack") or "").split(",") if x.strip()],

@@ -7,11 +7,11 @@ cookie from a 1px iframe through the parent page. Only keys that verify against 
 exhibit's stored hash are ever used.
 """
 import json
-from urllib.parse import unquote
+from urllib.parse import quote, unquote
 
 import streamlit as st
 
-from exhibits import is_owner, list_exhibits, load_exhibit
+from exhibits import is_owner, key_owner, list_exhibits, load_exhibit
 
 COOKIE = "hall_keys"
 
@@ -33,6 +33,16 @@ def keys():
         st.session_state.owner_keys = merged
         st.session_state._owner_cookie_loaded = True
     return st.session_state.owner_keys
+
+
+def edit_link(slug, key):
+    base = str(getattr(st.context, "url", "") or "").split("?")[0] or "http://localhost:8501/"
+    return f"{base}?e={quote(slug)}&key={quote(key)}"
+
+
+def who_am_i(ex):
+    """Which builder this browser's key belongs to (None if not an owner)."""
+    return key_owner(ex, keys().get(ex["slug"])) if ex else None
 
 
 def remember(slug, key):

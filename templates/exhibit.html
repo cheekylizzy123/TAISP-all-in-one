@@ -42,10 +42,10 @@
   .tabs button { border: 0; background: none; padding: 9px 16px; border-radius: 10px 10px 0 0; cursor: pointer; font-family: var(--mono); font-size: 13px; color: var(--muted); }
   .tabs button:hover { color: var(--ink); background: #e6edf2; }
   .tabs button.on { background: var(--soft); color: var(--ink); font-weight: 600; }
-  .banner { background: var(--card); border: 1px solid var(--line); border-top: 0; border-radius: 0 0 14px 14px; padding: 14px 16px; display: grid; grid-template-columns: 1fr auto; gap: 18px; margin-bottom: 18px; }
+  .banner { background: var(--card); border: 1px solid var(--line); border-top: 0; border-radius: 0 0 14px 14px; padding: 14px 16px; display: grid; gap: 18px; margin-bottom: 18px; }
   .banner p { margin: 4px 0 0; line-height: 1.5; }
+  .banner.solo { border-top: 1px solid var(--line); border-radius: 14px; }
   .banner .lesson { border-left: 3px solid var(--accent); padding-left: 12px; }
-  .banner .commit { font-family: var(--mono); font-size: 12px; color: var(--muted); white-space: nowrap; }
   @media (max-width: 800px) { .banner { grid-template-columns: 1fr; } }
 
   /* Layout */
@@ -103,6 +103,7 @@
   .code-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
   .code-head h2 { font-family: var(--head); font-size: 22px; margin: 2px 0 0; color: #fff; }
   .path { font-family: var(--mono); font-size: 12px; color: var(--soft); }
+  .path a.gh { color: var(--accent); }
   .ai { background: var(--soft); color: var(--ink); border-radius: 8px; padding: 10px 12px; margin-bottom: 10px; line-height: 1.5; font-size: 13.5px; }
   .ai .label { color: var(--primary); display: block; margin-bottom: 3px; }
   .code { background: #173238; border-radius: 10px; padding: 10px 0; overflow-x: auto; font-family: var(--mono); font-size: 13px; line-height: 1.6; }
@@ -239,16 +240,16 @@ function renderHeader() {
 }
 
 function renderTabs() {
+  // One version: nothing to switch between, so no tab strip.
+  $("tabs").hidden = versions.length < 2;
+  $("banner").classList.toggle("solo", versions.length < 2);
   $("tabs").innerHTML = versions.map((v, i) =>
     `<button data-v="${i}" class="${i === state.v ? "on" : ""}">${esc(v.label || v.id || `v${i + 1}`)}</button>`).join("");
   $("tabs").querySelectorAll("button").forEach((b) => b.onclick = () => { state.v = +b.dataset.v; state.sel = 0; render(); });
   const v = V();
-  const repo = safeUrl(EX.repo).replace(/\/+$/, "");
-  const commit = v.commit ? (repo ? `<a href="${esc(repo)}/commit/${esc(v.commit)}" target="_blank" rel="noopener">${esc(v.commit)}</a>` : esc(v.commit)) : "";
-  $("banner").hidden = !v.what_changed && !commit;
-  $("banner").innerHTML = `
-    <div>${v.what_changed ? `<span class="label">What changed</span><p>${esc(v.what_changed)}</p>` : ""}</div>
-    <div class="commit">${commit ? "commit " + commit : ""}</div>`;
+  // Only "what changed" here; the commit lives in Builder mode's code panel, where it means something.
+  $("banner").hidden = !v.what_changed;
+  $("banner").innerHTML = v.what_changed ? `<div><span class="label">What changed</span><p>${esc(v.what_changed)}</p></div>` : "";
 }
 
 function shotHtml(v) {
@@ -318,6 +319,15 @@ function renderBuilderShot() {
     el.onclick = () => { state.sel = +el.dataset.i; state.thread = "hotspot"; renderBuilder(); });
 }
 
+// "View on GitHub": the file at the exact commit this version's code was taken from, scrolled to the excerpt.
+function sourceLink(h) {
+  const repo = safeUrl(EX.repo).replace(/\/+$/, ""), commit = V().commit;
+  if (!repo || !commit || !h.file || !/^https:\/\/github\.com\//.test(repo)) return "";
+  const start = Number(h.start_line) || 1, end = start + Math.max(0, (h.code || "").split("\n").length - 1);
+  const href = `${repo}/blob/${encodeURIComponent(commit)}/${h.file.split("/").map(encodeURIComponent).join("/")}#L${start}-L${end}`;
+  return ` · <a class="gh" href="${esc(href)}" target="_blank" rel="noopener" title="Opens this file on GitHub at the version (commit ${esc(commit)}) these pins were made from">View on GitHub ↗</a>`;
+}
+
 function renderCode() {
   const hs = HS(), h = hs[state.sel];
   if (!h) { $("codePanel").innerHTML = `<p>No pins yet.</p>`; return; }
@@ -335,7 +345,7 @@ function renderCode() {
   $("codePanel").innerHTML = `
     <div class="code-head">
       <div><span class="label">Pin ${esc(h.n ?? state.sel + 1)} of ${hs.length}</span><h2>${esc(h.label)}</h2></div>
-      <div class="path">${esc(h.file)}${V().commit ? ` @ ${esc(V().commit)}` : ""}</div>
+      <div class="path">${esc(h.file)}${sourceLink(h)}</div>
     </div>
     ${h.ai_explanation ? `<div class="ai"><span class="label">AI explanation</span>${esc(h.ai_explanation)}</div>` : ""}
     <div class="code">${lines}</div>`;

@@ -30,7 +30,7 @@ Open http://localhost:8501. The terminal stays busy while the app runs; stop it 
 | `github_repo.py` | Read-only GitHub API client (nothing from a repo is ever executed) |
 | `data/exhibits/*.json` | One file per exhibit (shape in CLAUDE.md) |
 | `data/mock/` | Recorded agent run + result + sample screenshot for mock mode / demo fallback |
-| `scripts/owner_link.py` | Make the private edit link for an exhibit: `.venv/bin/python scripts/owner_link.py <slug>` |
+| `scripts/owner_link.py` | Make a private edit link for one builder: `.venv/bin/python scripts/owner_link.py <slug> "Name"` |
 | `scripts/check_exhibits.py` | Sanity check: line refs, pin ranges, screenshots |
 | `scripts/make_placeholder.py` | Redraws the placeholder screenshots |
 

@@ -23,20 +23,19 @@ def show():
     st.button("← Back to the Hall", on_click=_go, type="tertiary")
     left, right = st.columns([4, 1], vertical_alignment="bottom")
     left.title("Your submissions")
-    left.caption("Exhibits you can edit from this browser. Your edit links are remembered here; "
-                 "on another device, paste an edit link below.")
+    left.caption("Everything you've submitted from this browser, plus any exhibit you've added with an edit link.")
     right.button("Submit a build →", type="primary", on_click=_go, kwargs={"page": "submit"}, width="stretch")
 
     mine = ownership.my_exhibits()
     if not mine:
-        st.info("No submissions in this browser yet. Submit a build, or paste an edit link below to add one you own.")
+        st.info("No submissions here yet. Submit a build, or paste an edit link a teammate sent you below.")
     else:
         cols = st.columns(3)
         for i, ex in enumerate(mine):
             with cols[i % 3]:
                 _card(ex)
 
-    with st.expander("Add a submission with its edit link", expanded=not mine):
+    with st.expander("Got an edit link from a teammate, or submitted on another device? Paste it here", expanded=not mine):
         link = st.text_input("Edit link", key="claim_link")
         if st.button("Add", key="claim_btn"):
             ex = ownership.claim_from_link(link)
@@ -59,6 +58,13 @@ def _card(ex):
         st.subheader(ex["title"], anchor=False)
         n_v, n_p = len(ex.get("versions", [])), len(v.get("hotspots", []))
         st.caption(f"{ex.get('room', '')}  ·  {n_v} version{'s' if n_v != 1 else ''}  ·  {n_p} pins  ·  💬 {n_comments}")
-        a, b = st.columns(2)
+        who = ownership.who_am_i(ex)
+        if who and who != "owner":
+            st.caption(f"You're editing as **{who}**")
+        a, b, c = st.columns(3)
         a.button("View", key=f"view-{ex['slug']}", on_click=_go, kwargs={"e": ex["slug"]}, width="stretch")
         b.button("✏️ Edit", key=f"edit-{ex['slug']}", on_click=_edit, args=(ex["slug"],), type="primary", width="stretch")
+        with c.popover("🔗 Link", width="stretch"):
+            st.caption("Your private edit link. Open it on another device to edit there. "
+                       "For teammates' links: Edit → Team edit links.")
+            st.code(ownership.edit_link(ex["slug"], ownership.keys()[ex["slug"]]), language=None)
