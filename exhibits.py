@@ -2,6 +2,7 @@
 import base64
 import json
 import mimetypes
+from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -26,6 +27,23 @@ def save_exhibit(ex):
     tmp = path.with_suffix(".json.tmp")
     tmp.write_text(json.dumps(ex, indent=2, ensure_ascii=False), encoding="utf-8")
     tmp.replace(path)  # atomic, so a crash mid-write can't corrupt the exhibit
+
+
+TAGS = ["Pro", "Con", "Question", "Idea"]
+
+
+def add_comment(slug, version_id, hotspot_n, who, tag, text):
+    """hotspot_n=None posts to the exhibit's general thread."""
+    ex = load_exhibit(slug)
+    comment = {"who": who, "tag": tag if tag in TAGS else "Question", "text": text,
+               "time": datetime.now().isoformat(timespec="minutes")}
+    if hotspot_n is None:
+        ex.setdefault("comments", []).append(comment)
+    else:
+        version = next(v for v in ex["versions"] if v["id"] == version_id)
+        hotspot = next(h for h in version["hotspots"] if h["n"] == hotspot_n)
+        hotspot.setdefault("comments", []).append(comment)
+    save_exhibit(ex)
 
 
 def latest_version(ex):
