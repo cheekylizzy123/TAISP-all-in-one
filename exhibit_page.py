@@ -189,7 +189,8 @@ def edit_screen(ex):
         es["slug"] = ex["slug"]
         st.session_state.edit_es = es
 
-    new_shot = st.file_uploader("Replace the screenshot (optional)", type=["png", "jpg", "jpeg", "webp"], key=f"{P}_shot")
+    hw = (ex.get("type") or "app") == "hardware"
+    new_shot = st.file_uploader("Replace the photo (optional)" if hw else "Replace the screenshot (optional)", type=["png", "jpg", "jpeg", "webp"], key=f"{P}_shot")
     if new_shot is not None:
         try:
             img = Image.open(io.BytesIO(new_shot.getvalue()))
@@ -199,6 +200,18 @@ def edit_screen(ex):
             es["new_image"] = es["image"] = buf.getvalue()
         except Exception:
             st.error("That file couldn't be opened as an image.")
+
+    if hw:
+        new_wiring = st.file_uploader("Replace or add the wiring diagram (optional)", type=["png", "jpg", "jpeg", "webp"], key=f"{P}_wiring")
+        if new_wiring is not None:
+            try:
+                img = Image.open(io.BytesIO(new_wiring.getvalue()))
+                img.load()
+                buf = io.BytesIO()
+                img.convert("RGB").save(buf, "PNG", optimize=True)
+                es["new_wiring"] = buf.getvalue()
+            except Exception:
+                st.error("The wiring diagram couldn't be opened as an image.")
 
     rooms = sorted({e.get("room") for e in list_exhibits() if e.get("room")}, key=_room_sort_key)
     editor.render(es, P, rooms)
@@ -260,6 +273,10 @@ def save_edits(slug, es, values):
         if original_n.get(pin["pid"]) in latest:
             saved["comments"] = latest[original_n[pin["pid"]]]
     v["hotspots"] = values["pins"]
+    if es.get("new_wiring"):
+        rel = f"data/screenshots/{slug}-{v['id']}-wiring.png"
+        (ROOT / rel).write_bytes(es["new_wiring"])
+        v["wiring"] = rel
     if es.get("new_image"):
         rel = f"data/screenshots/{slug}-{v['id']}.png"
         (ROOT / rel).write_bytes(es["new_image"])

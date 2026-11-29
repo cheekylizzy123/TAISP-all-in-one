@@ -10,7 +10,7 @@ Deadline: product done by **Mon 30 Nov 12:30**, then a 5-min live demo.
 |---|---|---|
 | **Gallery** (home) | `/` | Browse exhibits in **rooms** (tabs per hackathon, newest first). Cards show screenshot, title, award, version count, stack. Top right: **Submit your build**, with **Your submissions** (with count) under it. |
 | **Exhibit** | `?e=<slug>` | Placard on top, then **User mode** / **Builder mode**, then the **version chain** (v1 → v2 → …, only when >1 version), "Built on by", discussion form. Owners also see **Edit this exhibit**. |
-| **Submit** | `?page=submit` | Repo URL + video link + screenshot + ownership tick → **repo agent** drafts the exhibit (log streams live) → **review** (pins, placard, builders) → **publish** → one **edit link per builder**. |
+| **Submit** | `?page=submit` | Project type (App / Hardware) → repo URL (optional for hardware) + video link + screenshot or photo (+ optional wiring diagram for hardware) + ownership tick → **repo agent** drafts the exhibit (log streams live) → **review** (pins, placard, builders) → **publish** → one **edit link per builder**. |
 | **Your submissions** | `?page=mine` | Every exhibit this browser can edit: **View**, **Edit**, **🔗 Link** (your edit link). Paste an edit link from a teammate or another device to add one. |
 | **Edit** (owner only) | exhibit page → Edit | Same editor as the submit review, plus replace screenshot, pick which version to edit, and **Team edit links**. |
 
@@ -21,8 +21,9 @@ Deadline: product done by **Mon 30 Nov 12:30**, then a 5-min live demo.
 - **Version chain** (bottom of the page): versions drawn as a linked list, `[v1 · Mini Hack] → [v2 · Sem 2] → [v3 · …]`, current one highlighted. Clicking a node swaps screenshot, pins, code, learning pointer and video link, and scrolls back up to the screenshot. One-version exhibits show no chain. (`what_changed` is still stored per version but no longer shown or edited.)
 - **Discussion:** a thread per pin + one general thread. Comments have author, tag (Pro / Con / Question / Idea), text, time. Posting reopens the exhibit in Builder mode on that thread. Seeds carry placeholder mock discussion.
 - **Built on by:** links to exhibits that were submitted via this one's **Build on this**; the child shows a "Built on X" chip.
+- **Hardware exhibits** (`type: "hardware"`): the image is a **Photo**; if there's a wiring diagram, a **Photo / Wiring** switch sits above it (pins only on the photo). Each pin can carry a **part card** (name, model, role, datasheet link) shown above the code panel and under the step title; code is optional ("No code for this part"). The placard shows a **Parts** list. Gallery cards get a 🔧 Hardware badge.
 
-**Seed content** (all placeholder names/text, drawn placeholder screenshots, no videos): Senior Memory (v1, v2, and a **v3 · Placeholder** that reuses v2's screenshot/pins to show a longer version chain; delete it when real versions exist; Mini Hack Nov 2026), Lecture Lens (AI for Education Hack Sep 2026), Deadline Radar (built on Lecture Lens). `aigc-detector` and `module-mentor` are local test submissions made in **mock mode**, so they hold the sample draft, not their real repo (not committed).
+**Seed content** (all placeholder names/text, drawn placeholder screenshots, no videos): **Plant Pal** (hardware, Hardware Hack Oct 2026: photo + wiring, 5 pins with part cards, one with no code, parts list); Senior Memory (v1, v2, and a **v3 · Placeholder** that reuses v2's screenshot/pins to show a longer version chain; delete it when real versions exist; Mini Hack Nov 2026), Lecture Lens (AI for Education Hack Sep 2026), Deadline Radar (built on Lecture Lens). `aigc-detector` and `module-mentor` are local test submissions made in **mock mode**, so they hold the sample draft, not their real repo (not committed).
 
 ## Standard workflows
 
@@ -39,15 +40,15 @@ Exhibit → **Builder mode** → select a pin → **＋ Add a senior note** (und
 Exhibit → scroll to **Join the discussion** → pick a thread (General, or a version's pin), your name, a tag, a comment (all required) → **Post comment** → page reopens in Builder mode on that thread with the comment shown.
 
 **4. Submit a build (owner)**
-Gallery → **Submit your build** → repo URL, demo video link (optional), one screenshot, tick "I own or wrote this" → **Run the repo agent** (log streams: listing, reading files, placing pins) → review (shows **Cost of this submission**):
+Gallery → **Submit your build** → pick the project type (App / Hardware; nothing preselected) → repo URL (optional for hardware), demo video link (optional), one screenshot (app) or photo + optional wiring diagram (hardware), tick "I own or wrote this" → **Run the repo agent** (log streams: listing, reading files, placing pins) → review (shows **Cost of this submission**):
 1. **Pins:** drag to fix positions, or select + click; **Add a pin** (label it yourself); **Delete pin**.
 2. **Placard:** title, room (or new room), award, problem, how it works, stack, unfinished business, learning pointer, **key results (optional, self-reported) + source**, video link.
 3. **Builders:** you first, then teammates (contact optional, "Show contact" to publish it).
-4. **Pin details:** label, user text, AI explanation, file, first line, highlighted lines, code.
+4. **Pin details:** label, user text, AI explanation, file, first line, highlighted lines, code. Hardware also: part name, model, role, datasheet link; the placard gets a parts list (`part | model | qty` per line).
 → **Approve and publish** → exhibit opens with a **"Published!" box listing one edit link per builder** (copy buttons) → send each builder their link.
 
 **5. Edit later (owner)**
-Gallery → **Your submissions** → **✏️ Edit** (or exhibit → **Edit this exhibit**) → optionally pick a version, replace the screenshot → change anything in the editor → **Save changes**. Comments posted while you edit are kept; deleting a pin deletes its comments.
+Gallery → **Your submissions** → **✏️ Edit** (or exhibit → **Edit this exhibit**) → optionally pick a version, replace the screenshot/photo (hardware: replace or add the wiring diagram) → change anything in the editor → **Save changes**. Comments posted while you edit are kept; deleting a pin deletes its comments.
 
 **6. Teammate / another device**
 Teammate opens their edit link, or pastes it into **Your submissions → "Got an edit link…? Paste it here" → Add**. Their card then says "You're editing as <name>". Links are remembered in that browser for a year (cookie).
@@ -110,15 +111,17 @@ Rules for the demo:
 - **The model never writes the code excerpt.** It names `file` + line range; `_finish_draft` cuts the excerpt from the real file, so exhibit code can't be invented.
 - Server-side refusal fallback is on (`fallbacks: "default"`).
 - **Pin placement:** screenshot + pin labels to Claude (vision) for `x`/`y` suggestions; the builder fixes them in review.
-- **Mock mode** (default while there's no key): replays `data/mock/agent_log.json` with realistic delays and loads `data/mock/result.json`. `USE_MOCK` in `.env`; the real agent runs only when `ANTHROPIC_API_KEY` is set and `USE_MOCK=false`.
+- **Hardware agent** (`agent._run_hardware`): one vision call on the photo (`identify_parts`, Sonnet: label, name, model only if readable, role, x/y for 3–6 components). If a repo is given, the repo loop runs with `HW_SYSTEM`/`HW_DRAFT_SCHEMA` and returns, per component, where it appears in the firmware (pin definition/setup) plus the placard and a parts list; excerpts are still cut from the real files. No repo → pins with part cards, no code. Hardware drafts aren't cached (they depend on the photo).
+- **Mock mode** (default while there's no key): replays `data/mock/agent_log.json` with realistic delays and loads `data/mock/result.json`. Hardware: `agent_log_hardware.json` + `result_hardware.json` ("Desk Buddy", matches `data/mock/photo.png` / `wiring.png`). `USE_MOCK` in `.env`; the real agent runs only when `ANTHROPIC_API_KEY` is set and `USE_MOCK=false`.
 - The key comes from `.env` only (`.env.example` lists the variables). Results are cached per repo (`data/cache/`) and in the exhibit JSON. Token usage goes to `data/usage.jsonl` (one row per API call, with `model` and a `run_id` per submission). The submit page shows total spend; the review screen shows **"Cost of this submission: $X"** (`agent.run_cost(run_id)`; $0 in mock mode or when a cached draft is reused).
 
 ## Exhibit JSON shape
 ```json
 {
-  "slug": "senior-memory", "title": "Senior Memory", "room": "Mini Hack Nov 2026",
+  "slug": "senior-memory", "title": "Senior Memory", "type": "app", "room": "Mini Hack Nov 2026",
   "award": "1st place", "repo": "https://github.com/...",
-  "placard": {"problem": "", "how": "", "stack": [], "unfinished": []},
+  "placard": {"problem": "", "how": "", "stack": [], "unfinished": [],
+              "parts": [{"part": "ESP32 dev board", "model": "ESP32-DevKitC V4", "qty": 1}]},
   "builders": [{"name": "", "contact": "", "show": false}],
   "owner_keys": [{"who": "Alice", "sha256": "..."}],
   "built_on": {"slug": "", "title": ""},
@@ -126,12 +129,13 @@ Rules for the demo:
   "comments": [{"who": "", "tag": "Question", "text": "", "time": "2026-11-29T10:00"}],
   "versions": [{
     "id": "v1", "label": "v1 · Mini Hack", "video": "https://youtu.be/...", "slides": "",
-    "screenshot": "data/screenshots/senior-memory-v1.png", "commit": "a1b2c3d",
+    "screenshot": "data/screenshots/senior-memory-v1.png", "wiring": "data/screenshots/x-v1-wiring.png", "commit": "a1b2c3d",
     "what_changed": "", "lesson": "",
     "key_results": "91% answer accuracy on 200 student questions", "key_results_source": "results.md",
     "hotspots": [{
       "n": 1, "label": "", "x": 22, "y": 80, "user_text": "",
       "file": "app.py", "code": "", "start_line": 12, "highlight": [14, 15], "ai_explanation": "",
+      "part": {"name": "", "model": "", "role": "", "datasheet": "https://..."},
       "notes": [{"line": 15, "who": "", "title": "", "text": ""}],
       "comments": [{"who": "", "tag": "Pro", "text": "", "time": ""}]
     }]
@@ -141,6 +145,7 @@ Rules for the demo:
 - `comments` at the top level is the general thread; each pin (`hotspots[]` entry) has its own.
 - `highlight` and note `line` are real file line numbers (the code excerpt starts at `start_line`).
 - `lesson` is the version's learning pointer (shown in the placard). `built_on` is optional.
+- `type`: `"app"` (default when missing) or `"hardware"`. Hardware only: `version.wiring` (optional image), `hotspot.part` (optional card), `placard.parts` (optional list). For hardware pins `code`/`file` may be empty.
 - `key_results` (optional, ~25 words max, `null` when none) and `key_results_source` (repo file path, linked to the file at the version's commit, or a URL) are per version.
 
 ## Look

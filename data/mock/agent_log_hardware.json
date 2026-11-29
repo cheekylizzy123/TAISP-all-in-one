@@ -1,0 +1,34 @@
+[
+  {
+    "text": "Looking at your photo to identify the components...",
+    "delay": 2.0
+  },
+  {
+    "text": "Found: Distance sensor, ESP32 board, Temp & humidity sensor, Buzzer, Posture screen.",
+    "delay": 0.8
+  },
+  {
+    "text": "Connected to github.com/{repo} (branch main, commit 7c1d2e9).",
+    "delay": 0.9
+  },
+  {
+    "text": "Listing the repo root...",
+    "delay": 1.1
+  },
+  {
+    "text": "Reading README.md...",
+    "delay": 1.5
+  },
+  {
+    "text": "Reading firmware/DeskBuddy.ino...",
+    "delay": 1.8
+  },
+  {
+    "text": "Reading firmware/pins.h...",
+    "delay": 1.4
+  },
+  {
+    "text": "Linking each part to the firmware. Cutting code excerpts from the real files...",
+    "delay": 2.2
+  }
+]

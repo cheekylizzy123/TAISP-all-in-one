@@ -29,12 +29,30 @@ def _pin(h):
     return pin
 
 
-def state_from_draft(draft, image, video):
+def _parts_text(parts):
+    return "\n".join(f"{pt.get('part', '')} | {pt.get('model') or ''} | {pt.get('qty') or 1}" for pt in parts or [])
+
+
+def parse_parts(text):
+    """'part | model | qty' per line -> [{part, model, qty}] (model and qty optional)."""
+    parts = []
+    for line in (text or "").splitlines():
+        cells = [c.strip() for c in line.split("|")]
+        if not cells or not cells[0]:
+            continue
+        qty = cells[2] if len(cells) > 2 else ""
+        parts.append({"part": cells[0], "model": cells[1] if len(cells) > 1 else "",
+                      "qty": int(qty) if qty.isdigit() else (qty or 1)})
+    return parts
+
+
+def state_from_draft(draft, image, video, kind="app", wiring=None):
     pins = [_pin(h) for h in draft.get("hotspots", [])]
     return {"title": draft.get("title", ""), "room": None, "award": "", "problem": draft.get("problem", ""),
             "how": draft.get("how", ""), "stack": draft.get("stack", []), "unfinished": draft.get("unfinished", []),
             "lesson": "", "what_changed": "", "video": video, "image": image, "pins": pins,
             "key_results": draft.get("key_results") or "", "key_results_source": draft.get("key_results_source") or "",
+            "type": kind, "wiring": wiring, "parts": _parts_text(draft.get("parts")),
             "sel": pins[0]["pid"] if pins else None, "round": 0, "builders": [_builder()]}
 
 
@@ -54,6 +72,7 @@ def state_from_exhibit(ex, version_id):
             "video": v.get("video", ""), "image": shot.read_bytes() if v.get("screenshot") and shot.is_file() else None,
             "pins": pins, "sel": pins[0]["pid"] if pins else None, "round": 0, "version_id": version_id,
             "key_results": v.get("key_results") or "", "key_results_source": v.get("key_results_source") or "",
+            "type": ex.get("type") or "app", "parts": _parts_text(p.get("parts")),
             "builders": [_builder(b) for b in ex.get("builders", [])] or [_builder()]}
 
 
@@ -121,8 +140,10 @@ def _pin_label(p, pin):
 
 def render(es, p, rooms):
     """Render all editor widgets. Read the results back with collect(es, p)."""
+    hw = es.get("type") == "hardware"
     st.subheader("1 · Pins")
-    st.caption("Drag a pin to move it, or select a pin and click where it should go. Add your own pins, or delete ones that are wrong.")
+    st.caption(("Pins go on the **photo**: one per part. " if hw else "") +
+               "Drag a pin to move it, or select a pin and click where it should go. Add your own pins, or delete ones that are wrong.")
     pins = es["pins"]
     a, b, _ = st.columns([1, 1, 3])
     a.button("＋ Add a pin", key=f"{p}_add", on_click=_add_pin, args=(es,), width="stretch")
@@ -160,6 +181,8 @@ def render(es, p, rooms):
     c1, c2 = st.columns(2)
     c1.text_input("Tech stack (comma-separated)", ", ".join(es["stack"]), key=f"{p}_stack")
     c2.text_area("Unfinished business (one per line)", "\n".join(es["unfinished"]), key=f"{p}_unfinished", height=90)
+    if hw:
+        st.text_area("Parts list (optional, one per line: part | model | qty)", es.get("parts", ""), key=f"{p}_parts", height=120)
     st.text_area("Learning pointer: what should juniors take away?", es["lesson"], key=f"{p}_lesson", height=90)
     c1, c2 = st.columns([3, 2])
     c1.text_input("Key results (optional, self-reported)", es.get("key_results", ""), key=f"{p}_kr",
@@ -189,7 +212,15 @@ def render(es, p, rooms):
         with st.expander(f"Pin {i}: {_pin_label(p, pin)}" + (f"  ·  {pin['file']}" if pin.get("file") else ""), expanded=pin["pid"] == es.get("sel")):
             a, b = st.columns(2)
             a.text_input("Label (what users see on screen)", pin["label"], key=k("label"))
-            b.text_input("File", pin.get("file", ""), key=k("file"))
+            b.text_input("File" + (" (optional for hardware)" if hw else ""), pin.get("file", ""), key=k("file"))
+            if hw:
+                pt = pin.get("part") or {}
+                c1, c2 = st.columns(2)
+                c1.text_input("Part name", pt.get("name", ""), key=k("pname"))
+                c2.text_input("Model", pt.get("model", ""), key=k("pmodel"))
+                c1, c2 = st.columns([3, 2])
+                c1.text_input("Role (what this part does)", pt.get("role", ""), key=k("prole"))
+                c2.text_input("Datasheet link (optional)", pt.get("datasheet", ""), key=k("pds"))
             st.text_area("What it does (for users)", pin.get("user_text", ""), key=k("user"), height=70)
             st.text_area("AI explanation (for builders)", pin.get("ai_explanation", ""), key=k("ai"), height=90)
             a, b = st.columns([1, 3])
@@ -226,6 +257,12 @@ def collect(es, p):
         if not label:
             errors.append(f"Pin {i} needs a label.")
         kept = {k: v for k, v in pin.items() if k != "pid"}
+        if es.get("type") == "hardware":
+            part = {"name": (g("pname") or "").strip(), "model": (g("pmodel") or "").strip(),
+                    "role": (g("prole") or "").strip(), "datasheet": (g("pds") or "").strip()}
+            if part["datasheet"] and not re.match(r"^https?://", part["datasheet"]):
+                errors.append(f"Pin {i}: the datasheet link should start with http(s)://")
+            kept["part"] = part if any(part.values()) else None
         kept.update({
             "n": i, "label": label, "file": (g("file") or "").strip(), "user_text": (g("user") or "").strip(),
             "ai_explanation": (g("ai") or "").strip(), "start_line": int(g("start") or 1),
@@ -251,7 +288,8 @@ def collect(es, p):
         "title": title, "room": room, "award": (ss.get(f"{p}_award") or "").strip(), "video": video,
         "placard": {"problem": (ss.get(f"{p}_problem") or "").strip(), "how": (ss.get(f"{p}_how") or "").strip(),
                     "stack": [x.strip() for x in (ss.get(f"{p}_stack") or "").split(",") if x.strip()],
-                    "unfinished": [x.strip() for x in (ss.get(f"{p}_unfinished") or "").splitlines() if x.strip()]},
+                    "unfinished": [x.strip() for x in (ss.get(f"{p}_unfinished") or "").splitlines() if x.strip()],
+                    **({"parts": parse_parts(ss.get(f"{p}_parts"))} if es.get("type") == "hardware" else {})},
         "key_results": key_results or None, "key_results_source": (kr_source or None) if key_results else None,
         "lesson": (ss.get(f"{p}_lesson") or "").strip(), "what_changed": es.get("what_changed", ""),
         "pins": pins,

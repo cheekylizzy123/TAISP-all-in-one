@@ -14,6 +14,7 @@ from github_repo import RepoError, parse_repo_url
 
 TAGLINE = "Paste your repo, a demo video and one screenshot. The repo agent reads your code and drafts the exhibit; you fix anything it got wrong."
 P = "rv"  # widget-key prefix for the review editor
+TYPES = {"app": "App (web, mobile, desktop)", "hardware": "Hardware"}
 
 
 def _state():
@@ -23,7 +24,7 @@ def _state():
 def _reset():
     st.session_state.sub = {"stage": "form"}
     editor.clear_widgets(P)
-    for k in ("in_repo", "in_video", "in_own"):
+    for k in ("in_repo", "in_video", "in_own", "in_type"):
         st.session_state.pop(k, None)
 
 
@@ -74,32 +75,46 @@ def form(s):
         if parent:
             st.info(f"You're building on **{parent['title']}**. Your exhibit will be linked under its \"Built on by\" row.")
 
+    kind = st.radio("What kind of project is it?", list(TYPES), index=None, horizontal=True, key="in_type",
+                    format_func=TYPES.get)
+    if kind is None:
+        return
+    hw = kind == "hardware"
+    image_word = "photo" if hw else "screenshot"
+
     with st.form("submit"):
-        repo = st.text_input("GitHub repo URL", key="in_repo")
-        video = st.text_input("Demo video link", key="in_video")
-        shot = st.file_uploader("One screenshot of your app", type=["png", "jpg", "jpeg", "webp"])
+        repo = st.text_input("GitHub repo URL" + (" (optional: links each part to your firmware)" if hw else ""), key="in_repo")
+        video = st.text_input("Demo video link (optional)", key="in_video")
+        shot = st.file_uploader("A photo of your hardware" if hw else "One screenshot of your app", type=["png", "jpg", "jpeg", "webp"])
+        wiring = st.file_uploader("Wiring diagram (optional)", type=["png", "jpg", "jpeg", "webp"]) if hw else None
         own = st.checkbox("I own or wrote this project, and I'm happy for its code to be shown in the Hall.", key="in_own")
         go = st.form_submit_button("Run the repo agent →", type="primary")
 
     if not go:
         return
     problems = []
-    try:
-        parse_repo_url(repo)
-    except RepoError as e:
-        problems.append(str(e))
+    if repo or not hw:
+        try:
+            parse_repo_url(repo)
+        except RepoError as e:
+            problems.append(str(e))
     if video and not re.match(r"^https?://", video.strip()):
         problems.append("The video link should start with http(s)://")
     if shot is None:
-        problems.append("Add a screenshot.")
+        problems.append(f"Add a {image_word}.")
     if not own:
         problems.append("Tick the box to confirm you own or wrote this project.")
-    image = None
+    image = wiring_image = None
     if not problems:
         try:
             image = _normalise_image(shot.getvalue())
         except Exception:
-            problems.append("That screenshot couldn't be opened as an image.")
+            problems.append(f"That {image_word} couldn't be opened as an image.")
+        if wiring is not None:
+            try:
+                wiring_image = _normalise_image(wiring.getvalue())
+            except Exception:
+                problems.append("The wiring diagram couldn't be opened as an image.")
     if problems:
         for p in problems:
             st.error(p)
@@ -107,7 +122,7 @@ def form(s):
 
     log, result = [], None
     with st.status("The repo agent is reading your code...", expanded=True) as status:
-        for event in agent.run_agent(repo, image_bytes=image):
+        for event in agent.run_agent(repo, image_bytes=image, kind=kind):
             if event["type"] == "step":
                 log.append(event["text"])
                 st.write(event["text"])
@@ -122,7 +137,7 @@ def form(s):
     editor.clear_widgets(P)
     s.update(stage="review", draft=result["draft"], mode=result["mode"], log=log, repo=repo.strip(),
              run_id=result.get("run_id"),
-             es=editor.state_from_draft(result["draft"], image, video.strip()))
+             type=kind, es=editor.state_from_draft(result["draft"], image, video.strip(), kind, wiring_image))
     st.rerun()
 
 
@@ -176,11 +191,16 @@ def publish(s, values):
     slug = _unique_slug(values["title"])
     shot_rel = f"data/screenshots/{slug}-v1.png"
     (ROOT / shot_rel).write_bytes(s["es"]["image"])
+    wiring_rel = None
+    if s["es"].get("wiring"):
+        wiring_rel = f"data/screenshots/{slug}-v1-wiring.png"
+        (ROOT / wiring_rel).write_bytes(s["es"]["wiring"])
     ex = {
-        "slug": slug, "title": values["title"], "room": values["room"], "award": values["award"], "repo": s["repo"],
+        "slug": slug, "title": values["title"], "type": s.get("type", "app"), "room": values["room"], "award": values["award"], "repo": s["repo"],
         "placard": values["placard"], "builders": values["builders"], "built_on_by": [], "comments": [],
         "versions": [{
             "id": "v1", "label": "v1 · First build", "video": values["video"], "slides": "", "screenshot": shot_rel,
+            **({"wiring": wiring_rel} if wiring_rel else {}),
             "commit": s["draft"].get("commit", ""), "what_changed": values["what_changed"], "lesson": values["lesson"],
             "key_results": values["key_results"], "key_results_source": values["key_results_source"],
             "hotspots": values["pins"],

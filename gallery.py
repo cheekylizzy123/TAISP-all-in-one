@@ -71,6 +71,8 @@ def _card(ex):
         badges = []
         if ex.get("award"):
             badges.append(f":green-badge[🏆 {ex['award']}]")
+        if ex.get("type") == "hardware":
+            badges.append(":orange-badge[🔧 Hardware]")
         n = len(ex.get("versions", []))
         badges.append(f":blue-badge[{n} version{'s' if n != 1 else ''}]")
         if ex.get("built_on", {}).get("title"):

@@ -119,6 +119,18 @@
   .ln.hl .no { color: var(--accent); }
   .tk-kw { color: #f0a6ca; } .tk-str { color: #b8e2a0; } .tk-com { color: #7fa3ad; font-style: italic; } .tk-num { color: #f7c08a; } .tk-fn { color: #9cd3ff; }
   .note { margin: 6px 14px 8px 62px; background: var(--card); color: var(--ink); border-radius: 8px; padding: 10px 12px; font-family: var(--body); white-space: normal; line-height: 1.45; font-size: 13.5px; border-left: 4px solid var(--accent); }
+  .viewsw { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .viewsw .sw { display: inline-flex; background: var(--page); border: 1px solid var(--line); border-radius: 10px; padding: 3px; }
+  .viewsw button { border: 0; background: none; padding: 6px 14px; border-radius: 8px; cursor: pointer; font-family: var(--mono); font-size: 12px; color: var(--muted); }
+  .viewsw button.on { background: var(--primary); color: #fff; }
+  .sw-note { font-size: 12px; color: var(--muted); }
+  .partline { font-family: var(--mono); font-size: 13px; color: var(--primary); margin: -4px 0 10px; }
+  .partline span, .model { color: var(--muted); font-family: var(--mono); font-size: 12px; }
+  .part { background: #fff; color: var(--ink); border-radius: 8px; padding: 10px 12px; margin-bottom: 10px; border-left: 4px solid var(--accent); }
+  .part .label { display: block; margin-bottom: 3px; color: var(--primary); }
+  .part p { margin: 4px 0 0; font-size: 13.5px; line-height: 1.45; }
+  .part a { display: inline-block; margin-top: 6px; font-size: 13px; }
+  .nocode { color: var(--soft); font-family: var(--mono); font-size: 12px; margin: 6px 0 0; }
   .add-note { display: inline-block; margin-top: 10px; color: var(--accent); font-family: var(--mono); font-size: 12px; }
   .note .label { display: block; margin-bottom: 4px; color: var(--primary); }
 
@@ -171,7 +183,7 @@
   <!-- USER MODE: what it does -->
   <section id="userView">
     <div class="split">
-      <div class="card"><div class="shot" id="userShot"></div></div>
+      <div class="card"><div class="viewsw" id="userSw"></div><div class="shot" id="userShot"></div></div>
       <div class="card step" id="stepCard"></div>
     </div>
     <div class="bottom-row" id="userBottom"></div>
@@ -181,6 +193,7 @@
   <section id="builderView">
     <div class="split">
       <div class="card">
+        <div class="viewsw" id="builderSw"></div>
         <div class="shot" id="builderShot"></div>
         <ul class="hs-list" id="hsList"></ul>
       </div>
@@ -200,6 +213,7 @@ const versions = EX.versions || [];
 const state = {
   v: Math.max(0, versions.findIndex((v) => v.id === INIT.version)),
   mode: INIT.mode === "builder" ? "builder" : "user",
+  view: "photo",  // hardware: "photo" (with pins) or "wiring"
   sel: 0,
   thread: INIT.thread === "general" ? "general" : "hotspot",
 };
@@ -266,8 +280,29 @@ function renderChain() {
   });
 }
 
+const IS_HW = EX.type === "hardware";
+const showingWiring = () => IS_HW && state.view === "wiring" && !!V().wiring_src;
+
 function shotHtml(v) {
-  return v.screenshot_src ? `<img src="${v.screenshot_src}" alt="Screenshot of ${esc(EX.title)} ${esc(v.label)}">` : `<div class="empty">no screenshot yet</div>`;
+  if (showingWiring()) return `<img src="${v.wiring_src}" alt="Wiring diagram of ${esc(EX.title)} ${esc(v.label)}">`;
+  const what = IS_HW ? "Photo" : "Screenshot";
+  return v.screenshot_src ? `<img src="${v.screenshot_src}" alt="${what} of ${esc(EX.title)} ${esc(v.label)}">` : `<div class="empty">no ${what.toLowerCase()} yet</div>`;
+}
+
+// Hardware with a wiring image: a Photo / Wiring switch above the image. Pins live on the photo.
+function renderViewSwitch(id) {
+  const el = $(id), has = IS_HW && !!V().wiring_src;
+  el.hidden = !has;
+  if (!has) return;
+  el.innerHTML = `<div class="sw">${["photo", "wiring"].map((k) =>
+      `<button data-view="${k}" class="${state.view === k ? "on" : ""}">${k === "photo" ? "Photo" : "Wiring"}</button>`).join("")}</div>` +
+    (state.view === "wiring" ? `<span class="sw-note">Pins are on the Photo.</span>` : "");
+  el.querySelectorAll("[data-view]").forEach((b) => b.onclick = () => { state.view = b.dataset.view; render(); });
+}
+
+function partLine(h) {
+  const pt = h.part || {};
+  return pt.name || pt.model ? `<div class="partline">${esc(pt.name || "")}${pt.model ? ` · <span>${esc(pt.model)}</span>` : ""}</div>` : "";
 }
 
 function renderMode() {
@@ -279,7 +314,8 @@ function renderMode() {
 /* ---------- user mode ---------- */
 function renderUserShot() {
   const v = V(), h = HS()[state.sel];
-  $("userShot").innerHTML = shotHtml(v) + (h && v.screenshot_src
+  renderViewSwitch("userSw");
+  $("userShot").innerHTML = shotHtml(v) + (h && v.screenshot_src && !showingWiring()
     ? `<div class="spot" style="left:${+h.x}%;top:${+h.y}%"><div class="spot-n">${esc(h.n ?? state.sel + 1)}</div></div>` : "");
 }
 
@@ -290,7 +326,8 @@ function renderStep() {
     <span class="label">Step ${state.sel + 1} of ${hs.length}</span>
     <div class="dots">${hs.map((_, i) => `<i class="${i <= state.sel ? "on" : ""}"></i>`).join("")}</div>
     <h2>${esc(h.label)}</h2>
-    <p>${esc(h.user_text || h.ai_explanation || "")}</p>
+    ${partLine(h)}
+    <p>${esc(h.user_text || h.ai_explanation || (h.part || {}).role || "")}</p>
     <div class="step-nav">
       <button class="btn ghost" id="back" ${state.sel === 0 ? "disabled" : ""}>← Back</button>
       <button class="btn primary" id="next" ${state.sel === hs.length - 1 ? "disabled" : ""}>Next →</button>
@@ -323,12 +360,13 @@ function goStep(i) {
 /* ---------- builder mode ---------- */
 function renderBuilderShot() {
   const v = V(), hs = HS();
-  $("builderShot").innerHTML = shotHtml(v) + hs.map((h, i) => {
+  renderViewSwitch("builderSw");
+  $("builderShot").innerHTML = shotHtml(v) + (showingWiring() ? [] : hs).map((h, i) => {
     const c = (h.comments || []).length;
     return `<button class="pin${i === state.sel ? " on" : ""}" data-i="${i}" style="left:${+h.x}%;top:${+h.y}%" title="${esc(h.label)}">${esc(h.n ?? i + 1)}${c ? `<span class="cnt">💬${c}</span>` : ""}</button>`;
   }).join("");
   $("hsList").innerHTML = hs.map((h, i) =>
-    `<li data-i="${i}" class="${i === state.sel ? "on" : ""}"><span class="num">${esc(h.n ?? i + 1)}</span>${esc(h.label)}<span class="file">${esc(h.file)} · 💬${(h.comments || []).length}</span></li>`).join("");
+    `<li data-i="${i}" class="${i === state.sel ? "on" : ""}"><span class="num">${esc(h.n ?? i + 1)}</span>${esc(h.label)}<span class="file">${esc(h.file || (h.part || {}).model || "")} · 💬${(h.comments || []).length}</span></li>`).join("");
   document.querySelectorAll("#builderShot [data-i], #hsList [data-i]").forEach((el) =>
     el.onclick = () => { state.sel = +el.dataset.i; state.thread = "hotspot"; renderBuilder(); });
 }
@@ -340,6 +378,17 @@ function sourceLink(h) {
   const start = Number(h.start_line) || 1, end = start + Math.max(0, (h.code || "").split("\n").length - 1);
   const href = `${repo}/blob/${encodeURIComponent(commit)}/${h.file.split("/").map(encodeURIComponent).join("/")}#L${start}-L${end}`;
   return ` · <a class="gh" href="${esc(href)}" target="_blank" rel="noopener" title="Opens this file on GitHub at the version (commit ${esc(commit)}) these pins were made from">View on GitHub ↗</a>`;
+}
+
+// Hardware: {name, model, role, datasheet} for the selected pin, above the code.
+function partCard(h) {
+  const pt = h.part || {};
+  if (!(pt.name || pt.model || pt.role)) return "";
+  const ds = safeUrl(pt.datasheet);
+  return `<div class="part"><span class="label">Part</span>
+    <div><b>${esc(pt.name || "")}</b>${pt.model ? ` <span class="model">${esc(pt.model)}</span>` : ""}</div>
+    ${pt.role ? `<p>${esc(pt.role)}</p>` : ""}
+    ${ds ? `<a href="${esc(ds)}" target="_blank" rel="noopener">Datasheet ↗</a>` : ""}</div>`;
 }
 
 function renderCode() {
@@ -359,11 +408,12 @@ function renderCode() {
   $("codePanel").innerHTML = `
     <div class="code-head">
       <div><span class="label">Pin ${esc(h.n ?? state.sel + 1)} of ${hs.length}</span><h2>${esc(h.label)}</h2></div>
-      <div class="path">${esc(h.file)}${sourceLink(h)}</div>
+      <div class="path">${esc(h.file)}${h.file ? sourceLink(h) : ""}</div>
     </div>
+    ${partCard(h)}
     ${h.ai_explanation ? `<div class="ai"><span class="label">AI explanation</span>${esc(h.ai_explanation)}</div>` : ""}
-    <div class="code">${lines}</div>
-    ${INIT.owner ? `<a class="add-note" data-nav href="?e=${encodeURIComponent(EX.slug)}&nv=${encodeURIComponent(V().id)}&np=${encodeURIComponent(h.n)}">＋ Add a senior note</a>` : ""}`;
+    ${h.code ? `<div class="code">${lines}</div>` : `<p class="nocode">No code for this ${IS_HW ? "part" : "pin"}.</p>`}
+    ${INIT.owner && h.code ? `<a class="add-note" data-nav href="?e=${encodeURIComponent(EX.slug)}&nv=${encodeURIComponent(V().id)}&np=${encodeURIComponent(h.n)}">＋ Add a senior note</a>` : ""}`;
 }
 
 function renderDiscussion() {
@@ -407,6 +457,8 @@ function renderPlacard() {
     <h3>The placard</h3>
     <div><span class="label">The problem</span><p>${esc(p.problem)}</p></div>
     <div><span class="label">How it works</span><p>${esc(p.how)}${keyResults(v)}</p></div>
+    ${(p.parts || []).length ? `<div><span class="label">Parts</span><ul>${p.parts.map((x) =>
+        `<li>${x.qty ? `${esc(x.qty)} × ` : ""}${esc(x.part)}${x.model ? ` <span class="model">(${esc(x.model)})</span>` : ""}</li>`).join("")}</ul></div>` : ""}
     <div><span class="label">Tech stack</span><div class="tags">${(p.stack || []).map((s) => `<span>${esc(s)}</span>`).join("")}</div></div>
     <div class="pointer"><span class="label">Learning pointer · ${esc(v.label || v.id || "")}</span><p>${esc(v.lesson) || "<span class='empty-note'>Not written yet.</span>"}</p></div>
     <div><span class="label">Unfinished business</span><ul>${unfinished || "<li class='empty-note'>None listed</li>"}</ul></div>

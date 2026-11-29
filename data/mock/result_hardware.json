@@ -1,0 +1,165 @@
+{
+  "title": "Desk Buddy",
+  "problem": "Students hunch over laptops for hours in the library and only notice when their back hurts.",
+  "how": "A distance sensor on the monitor notices when you lean in too close and beeps gently. A small screen shows your distance plus the room's temperature and humidity.",
+  "stack": [
+    "ESP32",
+    "Arduino C++",
+    "NewPing",
+    "DHT sensor library"
+  ],
+  "unfinished": [
+    "Beeps can't be snoozed yet",
+    "Distance threshold is fixed at 40 cm"
+  ],
+  "parts": [
+    {
+      "part": "ESP32 dev board",
+      "model": "ESP32-DevKitC",
+      "qty": 1
+    },
+    {
+      "part": "Ultrasonic distance sensor",
+      "model": "HC-SR04",
+      "qty": 1
+    },
+    {
+      "part": "Temperature & humidity sensor",
+      "model": "DHT22",
+      "qty": 1
+    },
+    {
+      "part": "Passive buzzer",
+      "model": "",
+      "qty": 1
+    },
+    {
+      "part": "OLED display",
+      "model": "SSD1306 0.96\"",
+      "qty": 1
+    }
+  ],
+  "key_results": "Cut 'leaning in' time from 41% to 18% of study sessions for 6 testers over one week",
+  "key_results_source": "README.md",
+  "commit": "7c1d2e9",
+  "repo": "",
+  "hotspots": [
+    {
+      "n": 1,
+      "label": "Distance sensor",
+      "x": 42.2,
+      "y": 36.3,
+      "timestamp": null,
+      "user_text": "Measures how far your face is from the screen, a few times a second.",
+      "part": {
+        "name": "Ultrasonic distance sensor",
+        "model": "HC-SR04",
+        "role": "Sends a sound pulse and times the echo to measure distance.",
+        "datasheet": ""
+      },
+      "file": "firmware/DeskBuddy.ino",
+      "code": "int readDistanceCm() {\n  int samples[5];\n  for (int i = 0; i < 5; i++) samples[i] = sonar.ping_cm();\n  sortSmall(samples, 5);\n  return samples[2];  // median ignores stray echoes\n}",
+      "start_line": 31,
+      "highlight": [
+        33,
+        35
+      ],
+      "ai_explanation": "Takes five readings and returns the median, so a single bad echo (from a hand or a cup) doesn't trigger a warning.",
+      "notes": [],
+      "comments": []
+    },
+    {
+      "n": 2,
+      "label": "ESP32 board",
+      "x": 49.2,
+      "y": 60,
+      "timestamp": null,
+      "user_text": "Runs the program: reads the sensors, decides when to beep, and updates the screen.",
+      "part": {
+        "name": "ESP32 dev board",
+        "model": "ESP32-DevKitC",
+        "role": "Microcontroller that runs the firmware and owns every pin.",
+        "datasheet": ""
+      },
+      "file": "firmware/pins.h",
+      "code": "#pragma once\n#define TRIG_PIN    5\n#define ECHO_PIN   18\n#define DHT_PIN     4\n#define BUZZER_PIN 25\n#define OLED_SDA   21\n#define OLED_SCL   22",
+      "start_line": 1,
+      "highlight": [
+        2,
+        3
+      ],
+      "ai_explanation": "Names every pin once so the rest of the firmware never uses raw numbers.",
+      "notes": [],
+      "comments": []
+    },
+    {
+      "n": 3,
+      "label": "Temp & humidity sensor",
+      "x": 68.8,
+      "y": 39.4,
+      "timestamp": null,
+      "user_text": "Measures the room's temperature and humidity for the screen.",
+      "part": {
+        "name": "Temperature & humidity sensor",
+        "model": "DHT22",
+        "role": "Digital sensor; slow (one reading every 2 s).",
+        "datasheet": ""
+      },
+      "file": "firmware/DeskBuddy.ino",
+      "code": "if (millis() - lastClimate > 2000) {\n  float t = dht.readTemperature();\n  float h = dht.readHumidity();\n  if (!isnan(t) && !isnan(h)) { tempC = t; humidity = h; }\n  lastClimate = millis();\n}",
+      "start_line": 48,
+      "highlight": [
+        48,
+        51
+      ],
+      "ai_explanation": "Reads the DHT22 at most every 2 seconds (its limit) and keeps the last good value when a read fails.",
+      "notes": [],
+      "comments": []
+    },
+    {
+      "n": 4,
+      "label": "Buzzer",
+      "x": 69.5,
+      "y": 63.8,
+      "timestamp": null,
+      "user_text": "Beeps softly when you've been leaning in for too long.",
+      "part": {
+        "name": "Passive buzzer",
+        "model": "",
+        "role": "Makes the warning beep.",
+        "datasheet": ""
+      },
+      "file": "",
+      "code": "",
+      "start_line": 1,
+      "highlight": [],
+      "ai_explanation": "",
+      "notes": [],
+      "comments": []
+    },
+    {
+      "n": 5,
+      "label": "Posture screen",
+      "x": 19.5,
+      "y": 45.6,
+      "timestamp": null,
+      "user_text": "Shows your distance from the screen and the room climate.",
+      "part": {
+        "name": "OLED display",
+        "model": "SSD1306 0.96\"",
+        "role": "Small I2C screen for live readings.",
+        "datasheet": ""
+      },
+      "file": "firmware/DeskBuddy.ino",
+      "code": "display.clearDisplay();\ndisplay.setTextSize(2);\ndisplay.setCursor(0, 0);\ndisplay.printf(\"%d cm\", distance);\ndisplay.setTextSize(1);\ndisplay.printf(\"\\n%.1fC  %.0f%%\", tempC, humidity);\ndisplay.display();",
+      "start_line": 60,
+      "highlight": [
+        63,
+        66
+      ],
+      "ai_explanation": "Draws the distance in big text and the climate below it, then pushes the frame to the screen.",
+      "notes": [],
+      "comments": []
+    }
+  ]
+}
