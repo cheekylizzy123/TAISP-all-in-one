@@ -6,6 +6,10 @@ Each deleted item gets its own folder data/trash/<kind>/<YYYYmmdd-HHMMSS>__<name
 Comments and replies live inside an exhibit's JSON, so their manifest keeps the removed data (extra.data) and where
 it was (slug, version, pin, comment id, index) so it can be put back.
 
+Deleting an exhibit also makes the repo agent forget its repo(s): the cached drafts (data/cache/<owner>__<repo>*.json)
+and the files the agent read (data/cache/files/<owner>__<repo>/) move into the trash folder too, so submitting the
+same repo again runs the whole agent from scratch. Restore puts them back only if no newer cache exists.
+
 Deleting an exhibit also fixes links: it's removed from other projects' built_on_by lists, and projects built on it
 keep a "Built on (deleted project)" chip without a link (built_on.deleted = true). Restore undoes both.
 """
@@ -15,6 +19,7 @@ import shutil
 from datetime import datetime
 
 from exhibits import EXHIBITS_DIR, ROOT, _thread, list_exhibits, load_exhibit, save_exhibit
+from github_repo import RepoError, parse_repo_url
 from invites import INV_DIR
 from opportunities import OPP_DIR
 
@@ -53,10 +58,53 @@ def _move_in(folder, paths):
     return moved
 
 
-def _write_manifest(folder, kind, title, files, extra=None):
+def _write_manifest(folder, kind, title, files, extra=None, cache=None):
     (folder / "manifest.json").write_text(json.dumps(
         {"kind": kind, "title": title, "deleted_at": datetime.now().isoformat(timespec="seconds"),
-         "files": files, "extra": extra or {}}, indent=2, ensure_ascii=False), encoding="utf-8")
+         "files": files, "extra": extra or {}, "cache": cache or []}, indent=2, ensure_ascii=False), encoding="utf-8")
+
+
+CACHE_DIR = ROOT / "data" / "cache"
+
+
+def _repos(ex):
+    return {ex.get("repo") or ""} | {v.get("repo") or "" for v in ex.get("versions", [])}
+
+
+def cache_paths(ex):
+    """What the repo agent cached for this exhibit's repo(s): draft JSONs (any type) and the files it read. The files
+    folder is kept while another (live) exhibit still uses the same repo, because its code panel reads from it."""
+    out = []
+    # (called after the exhibit's own JSON has left data/exhibits, so every exhibit listed here is another, live one)
+    others = {r.lower().rstrip("/") for o in list_exhibits() for r in _repos(o) if r}
+    for url in _repos(ex):
+        try:
+            owner, name = parse_repo_url(url)
+        except (RepoError, ValueError, TypeError, AttributeError):
+            continue
+        base = f"{owner}__{name}".lower()
+        out += sorted(CACHE_DIR.glob(f"{base}.json")) + sorted(CACHE_DIR.glob(f"{base}__*.json"))
+        if (CACHE_DIR / "files" / base).is_dir() and url.lower().rstrip("/") not in others:
+            out.append(CACHE_DIR / "files" / base)
+    return out
+
+
+def _forget_repo_cache(folder, ex):
+    """Move the agent's caches for this exhibit's repo into the trash folder. Returns [[name, original path]]."""
+    moved = []
+    if not cache_paths(ex):
+        return moved
+    (folder / "cache").mkdir(exist_ok=True)
+    for i, src in enumerate(cache_paths(ex)):
+        name = f"cache/{i:02d}__{src.name}"
+        shutil.move(str(src), folder / name)
+        moved.append([name, _rel(src)])
+    try:
+        import code_files
+        code_files._fetch.cache_clear()  # in-process copies of file text, too
+    except Exception:
+        pass
+    return moved
 
 
 # ---------------------------------------------------------------- delete
@@ -92,7 +140,9 @@ def trash_exhibit(slug):
             save_exhibit(other)
     folder = _folder("exhibit", slug)
     files = _move_in(folder, [EXHIBITS_DIR / f"{slug}.json"] + images)
-    _write_manifest(folder, "exhibit", ex.get("title") or slug, files, {"slug": slug, "unlinked": unlinked, "orphaned": orphaned})
+    cache = _forget_repo_cache(folder, ex)
+    _write_manifest(folder, "exhibit", ex.get("title") or slug, files, {"slug": slug, "unlinked": unlinked, "orphaned": orphaned},
+                    cache=cache)
 
 
 def trash_invite(inv_id):
@@ -194,6 +244,11 @@ def restore(item_id):
     for src, dst in targets:
         dst.parent.mkdir(parents=True, exist_ok=True)
         shutil.move(str(src), dst)
+    for name, orig in info.get("cache", []):  # the agent's cache: only if nothing newer was made meanwhile
+        src, dst = d / name, ROOT / orig
+        if src.exists() and not dst.exists():
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            shutil.move(str(src), dst)
     if kind == "exhibit":  # put the project links back
         for u in extra.get("unlinked", []):
             other = load_exhibit(u["slug"])

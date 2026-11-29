@@ -213,7 +213,6 @@ def top_bar(current=None, bell_count=0, show_logo=False, admin=None, admin_href=
       <div class="right">
         <a class="keycap" href="?page=submit">Submit a build</a>
         <a class="bell" href="?page=invite-inbox" title="People interested in your invites">{icon("bell")}{badge}</a>
-        <span class="acct">HZ</span>
         <span class="avatar" title="Your account">HZ</span>
         {toggle}
       </div></div></div>""")
