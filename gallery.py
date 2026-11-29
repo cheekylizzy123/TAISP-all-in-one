@@ -40,7 +40,7 @@ def show():
 
     n_mine = len(ownership.my_exhibits())
     left, right = st.columns([4, 1], vertical_alignment="center")
-    left.title("Hall of Builds")
+    left.title("Hackathon Wins")
     left.caption("Every TAISP project as an exhibit you can walk through. See what it does, see how it's built, then build on it.")
     right.button("Submit your build →", type="primary", on_click=_go_submit, width="stretch")
     right.button(f"Your submissions ({n_mine})" if n_mine else "Your submissions", on_click=_go_mine,
