@@ -103,9 +103,9 @@ def parse_diagram(nodes_text, edges_text):
 
 def _dot(diagram):
     q = lambda t: '"' + str(t).replace('"', "'") + '"'
-    lines = ["digraph { rankdir=LR; node [shape=box, style=\"rounded,filled\", fillcolor=\"#eef3f6\", color=\"#2b6777\", fontname=Helvetica];"]
+    lines = ["digraph { rankdir=LR; node [shape=box, style=\"rounded,filled\", fillcolor=\"#f1edf9\", color=\"#1d1535\", fontname=Helvetica];"]
     lines += [f"{q(n['id'])} [label={q(n['label'])}];" for n in diagram["nodes"]]
-    lines += [f"{q(a)} -> {q(b)} [color=\"#2b6777\"];" for a, b in diagram["edges"]]
+    lines += [f"{q(a)} -> {q(b)} [color=\"#3a2d8f\"];" for a, b in diagram["edges"]]
     return "\n".join(lines + ["}"])
 
 

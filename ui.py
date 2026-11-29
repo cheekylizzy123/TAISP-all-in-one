@@ -9,10 +9,15 @@ from urllib.parse import quote
 
 import streamlit as st
 
-# Mix 4 palette (see CLAUDE.md "Look")
-PAGE, CARD, BORDER, INK, MUTED = "#f7f4ee", "#ffffff", "#e4dccb", "#2b2419", "#6b5f4e"
-TEAL, RUST, AMBER, AMBER_TEXT = "#2b6777", "#b4532a", "#e3b23c", "#946500"
-CHIP_BG, CHIP_TEXT = "#f6e2c6", "#7a3d10"
+# "TAISP Sticker" palette (see CLAUDE.md "Look"). Meanings: maroon/orange = opportunities,
+# peach = teammates/invites, purple = projects. Never white text on peach or orange.
+PAGE, CARD, BORDER, INK, MUTED = "#f6f3fb", "#ffffff", "#e4def2", "#1d1535", "#575070"
+PURPLE, MAROON, ORANGE, PEACH, LAVENDER = "#3a2d8f", "#8c1d40", "#e8743b", "#f7d9b8", "#e4def2"
+PEACH_TEXT = "#8a3f12"  # teammates accent text on white (7:1)
+CODE_BG = "#1d1535"
+SHADOW = f"3px 3px 0 {INK}"
+# older names used by some pages
+TEAL, RUST, AMBER, AMBER_TEXT, CHIP_BG, CHIP_TEXT = PURPLE, MAROON, PEACH, PEACH_TEXT, PEACH, INK
 
 _SVG = {
     "people": '<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 14.3A5 5 0 0 1 21 19"/>',
@@ -37,39 +42,73 @@ def _mask(name):
 
 BASE_CSS = f"""
 <style>
-  .stApp {{ background: {PAGE} !important; }}
   .hb, .hb * {{ box-sizing: border-box; }}
   .hb {{ color: {INK}; font-family: "Inter", system-ui, sans-serif; }}
   .hb a {{ color: inherit; text-decoration: none; }}
   .ico {{ display: inline-block; width: 18px; height: 18px; background: currentColor; flex: none; vertical-align: -3px; }}
   {''.join(_mask(n) for n in _SVG)}
   /* top bar */
-  .hb-top {{ background: {TEAL}; color: #fff; border-radius: 12px; padding: 12px 18px; display: flex; align-items: center; gap: 14px; }}
-  .hb-top .name {{ font-family: "Bricolage Grotesque", system-ui, sans-serif; font-weight: 800; font-size: 22px; }}
+  .hb-top {{ background: {PURPLE}; color: #fff; border-radius: 16px; border: 2px solid {INK}; box-shadow: {SHADOW}; padding: 12px 18px; display: flex; align-items: center; gap: 14px; }}
+  .hb-top .name {{ font-family: "Archivo Black", system-ui, sans-serif; font-weight: 400; font-size: 21px; }}
   .hb-top .back {{ font-size: 14px; opacity: .9; }}
   .hb-top .back:hover {{ opacity: 1; text-decoration: underline; }}
   .hb-top .right {{ margin-left: auto; display: flex; align-items: center; gap: 14px; }}
   .hb-top .acct {{ font-size: 14px; opacity: .95; }}
-  .hb-top .avatar {{ width: 36px; height: 36px; border-radius: 50%; background: {TEAL}; border: 2px solid #fff; display: grid; place-items: center;
+  .hb-top .avatar {{ width: 36px; height: 36px; border-radius: 50%; background: {PURPLE}; border: 2px solid #fff; display: grid; place-items: center;
                      font-family: "JetBrains Mono", monospace; font-size: 13px; font-weight: 600; }}
   .hb-top .bell {{ position: relative; display: inline-flex; padding: 4px; color: #fff; }}
   .hb-top .bell .ico {{ width: 22px; height: 22px; }}
-  .hb-top .bell .n {{ position: absolute; top: -4px; right: -6px; min-width: 18px; height: 18px; border-radius: 9px; background: {AMBER}; color: {INK};
+  .hb-top .bell .n {{ position: absolute; top: -4px; right: -6px; min-width: 18px; height: 18px; border-radius: 9px; background: {ORANGE}; color: {INK};
                       font-size: 11px; font-weight: 700; display: grid; place-items: center; padding: 0 4px; }}
   /* cards and bands */
-  .hb-card {{ background: {CARD}; border: 1px solid {BORDER}; border-radius: 12px; overflow: hidden; }}
-  .band-rust {{ border-top: 6px solid {RUST}; }}
-  .band-amber {{ border-top: 6px solid {AMBER}; }}
-  .band-teal {{ border-top: 6px solid {TEAL}; }}
-  .hb h2, .hb h3 {{ font-family: "Bricolage Grotesque", system-ui, sans-serif; margin: 0; color: {INK}; }}
+  .hb-card {{ background: {CARD}; border: 2px solid {INK}; border-radius: 16px; overflow: hidden; box-shadow: {SHADOW}; }}
+  .band-rust {{ border-top: 8px solid {MAROON}; }}
+  .band-amber {{ border-top: 8px solid {PEACH}; }}
+  .band-teal {{ border-top: 8px solid {PURPLE}; }}
+  .hb h2, .hb h3 {{ font-family: "Archivo Black", system-ui, sans-serif; font-weight: 400; margin: 0; color: {INK}; }}
   .chip {{ display: inline-block; font-family: "JetBrains Mono", monospace; font-size: 11px; padding: 3px 8px; border-radius: 99px; }}
   .chip-deadline {{ background: {CHIP_BG}; color: {CHIP_TEXT}; }}
   .chip-sample {{ background: #ece6da; color: {MUTED}; }}
   .muted {{ color: {MUTED}; }}
-  .btn-amber {{ display: inline-block; background: {AMBER}; color: {INK} !important; font-weight: 600; font-size: 14px; padding: 8px 14px; border-radius: 8px; }}
-  .btn-amber:hover {{ filter: brightness(.96); }}
+  .btn-amber {{ display: inline-block; background: {PEACH}; color: {INK} !important; font-weight: 700; font-size: 14px; padding: 8px 14px;
+                 border-radius: 12px; border: 2px solid {INK}; box-shadow: 0 4px 0 {INK}; transition: transform .06s, box-shadow .06s; }}
+  .btn-amber:hover {{ filter: brightness(.97); }}
+  .btn-amber:active {{ transform: translateY(3px); box-shadow: 0 1px 0 {INK}; }}
 </style>
 """
+
+
+GLOBAL_CSS = f"""<style>
+  /* TAISP Sticker theme for Streamlit's own widgets (every page). */
+  .stApp {{ background: {PAGE}; }}
+  h1, h2, h3, [data-testid="stHeading"] h1, [data-testid="stHeading"] h2, [data-testid="stHeading"] h3 {{
+    font-family: "Archivo Black", system-ui, sans-serif !important; font-weight: 400 !important; color: {INK}; letter-spacing: -.01em; }}
+  /* bordered containers = sticker cards */
+  [data-testid="stVerticalBlock"][data-test-scroll-behavior] {{
+    border: 2px solid {INK} !important; border-radius: 16px !important; box-shadow: {SHADOW}; background: {CARD}; }}
+  [data-testid="stExpander"] details {{ border: 2px solid {INK} !important; border-radius: 14px !important; background: {CARD}; }}
+  /* buttons: outlined; primary = purple keycap */
+  [data-testid^="stBaseButton-secondary"], [data-testid="stBaseButton-secondaryFormSubmit"], [data-testid="stPopoverButton"] {{
+    border: 2px solid {INK} !important; border-radius: 14px !important; box-shadow: {SHADOW}; color: {INK} !important; background: {CARD} !important;
+    transition: transform .06s, box-shadow .06s; }}
+  [data-testid^="stBaseButton-secondary"]:active {{ transform: translate(2px, 2px); box-shadow: 1px 1px 0 {INK}; }}
+  [data-testid^="stBaseButton-primary"] {{
+    border: 2px solid {INK} !important; border-radius: 14px !important; background: {PURPLE} !important; color: #fff !important;
+    box-shadow: 0 4px 0 {INK}; font-weight: 700; transition: transform .06s, box-shadow .06s; }}
+  [data-testid^="stBaseButton-primary"]:hover {{ filter: brightness(1.08); }}
+  [data-testid^="stBaseButton-primary"]:active {{ transform: translateY(3px); box-shadow: 0 1px 0 {INK}; }}
+  [data-testid="stBaseButton-tertiary"] {{ color: {PURPLE} !important; }}
+  [data-testid="stLinkButton"] a {{ border: 2px solid {INK} !important; border-radius: 14px !important; box-shadow: {SHADOW}; color: {INK} !important; }}
+  /* inputs */
+  [data-testid="stTextInputRootElement"], [data-testid="stTextArea"] textarea, [data-testid="stNumberInputContainer"],
+  [data-baseweb="select"] > div {{ border: 2px solid {INK} !important; border-radius: 12px !important; }}
+  a {{ color: {PURPLE}; }}
+</style>"""
+
+
+def global_style():
+    """Sticker theme for Streamlit widgets. Called once per page from app.py."""
+    st.html(GLOBAL_CSS)
 
 
 def icon(name):

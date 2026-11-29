@@ -17,13 +17,13 @@ from PIL import Image
 
 CSS = """
 .pe { position: relative; width: 100%; border-radius: 10px; overflow: hidden; touch-action: none; user-select: none;
-      -webkit-user-select: none; outline: none; background: #e9eef1; }
-.pe:focus-visible { box-shadow: 0 0 0 3px #52ab98; }
+      -webkit-user-select: none; outline: none; background: #ece7f6; }
+.pe:focus-visible { box-shadow: 0 0 0 3px #e8743b; }
 .pe img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
 .pin { position: absolute; transform: translate(-50%, -50%); width: 34px; height: 34px; border-radius: 50%; box-sizing: border-box;
-       border: 2px solid #fff; background: #2b6777; color: #fff; font: 600 14px "JetBrains Mono", ui-monospace, Menlo, monospace;
-       display: grid; place-items: center; cursor: grab; box-shadow: 0 2px 10px rgba(15, 47, 54, .4); touch-action: none; }
-.pin.on { background: #52ab98; color: #0f2f36; border-color: #0f2f36; transform: translate(-50%, -50%) scale(1.15); z-index: 2; }
+       border: 2px solid #fff; background: #3a2d8f; color: #fff; font: 600 14px "JetBrains Mono", ui-monospace, Menlo, monospace;
+       display: grid; place-items: center; cursor: grab; box-shadow: 0 2px 10px rgba(29, 21, 53, .35); touch-action: none; }
+.pin.on { background: #e8743b; color: #1d1535; border-color: #fff; transform: translate(-50%, -50%) scale(1.15); z-index: 2; }
 .pin.dragging { cursor: grabbing; }
 """
 

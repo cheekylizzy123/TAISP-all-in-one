@@ -14,8 +14,11 @@ import open_page
 import ownership
 import submit_page
 import teammates_page
+import ui
 
 st.set_page_config(page_title="TAISP Archives", page_icon="🏛️", layout="wide")
+
+ui.global_style()
 
 slug = st.query_params.get("e")
 page = st.query_params.get("page")

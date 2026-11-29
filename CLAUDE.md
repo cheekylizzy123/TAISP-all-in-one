@@ -198,18 +198,13 @@ Rules for the demo:
 - `type`: `"app"` (default when missing), `"hardware"` or `"backend"`. Backend only: `version.diagram` (required, ≥2 boxes), `version.example` (optional), `hotspot.node` (required, a diagram box id; `x`/`y` are 0), `screenshot: null`. Hardware only: `version.wiring` (optional image), `hotspot.part` (optional card), `placard.parts` (optional list). For hardware pins `code`/`file` may be empty.
 - `key_results` (optional, ~25 words max, `null` when none) and `key_results_source` (repo file path, linked to the file at the version's commit, or a URL) are per version.
 
-## Look
-**New pages (home, Find teammates, inbox, Open Projects) use the Mix 4 palette** (`ui.py`): page `#f7f4ee`, cards `#ffffff` with border `#e4dccb`, ink `#2b2419`, muted `#6b5f4e`; teal `#2b6777` top bar with white text. Colour = meaning, as a 6px top band: **rust `#b4532a`** = opportunity feed, **amber `#e3b23c`** = teammates/invites (dark text `#2b2419` on amber; amber text on white is `#946500`), **teal** = projects. Deadline chips `#f6e2c6` / `#7a3d10`. They're built with `st.html` (renders in the page: `<style>` and `<a href>` work, `<svg>` and `target` are stripped), so icons are stroke SVGs used as CSS masks (`ui.icon(name)`) and take the colour of their section. Links between these pages are plain `<a href>` (full reload; ownership comes back from the cookie).
-
-**Hall pages (gallery, exhibit, submit, your submissions) keep the original palette:**
-- Page `#f2f2f2`, cards `#ffffff`
-- Primary `#2b6777` (white text is fine on it)
-- Soft `#c8d8e4` for tags, borders and selected tabs
-- Accent `#52ab98` for the selected pin and success states. Always dark text `#0f2f36` on it, never white.
-- Code panel `#1e3f47`
-- Fonts: Bricolage Grotesque (headings), Inter (body), JetBrains Mono (labels and code)
-- Between code lines: WHYs are prominent white cards with a thick accent edge ("WHY · answered by [name]"); legacy unanswered WHYs are pale with a dashed edge. There are no AI explanations or AI line comments (`ai_explanation`/`ai_comments` are retired; the checker rejects them)
-- Pins are numbered circles; the selected one is accent green
+## Look: "TAISP Sticker" theme (whole site)
+- Colours: page `#f6f3fb`, cards `#ffffff` (border `#e4def2`), ink `#1d1535`, muted `#575070`; **primary purple `#3a2d8f`** (main buttons, links, selected states, mode toggle, top bar); accents maroon `#8c1d40`, orange `#e8743b`, peach `#f7d9b8`, lavender `#e4def2`; code panel `#1d1535`.
+- Meanings: **maroon/orange = opportunities**, **peach = teammates/invites**, **purple = projects**. Selected pins / highlighted code lines use orange with ink text.
+- Style: 2px ink outlines on cards and buttons, small offset shadows (`3px 3px 0 #1d1535`), radius 14–16px. Primary buttons are keycaps (`box-shadow: 0 4px 0 #1d1535`; pressing moves them down 3px).
+- Fonts: **Archivo Black** headings, **Inter** body, **JetBrains Mono** labels and code.
+- Contrast ≥ 4.5:1: never white text on peach or orange (use ink); white only on purple, maroon or the ink code panel. Teammate accent text on white is `#8a3f12`.
+- Where it lives: `.streamlit/config.toml` (Streamlit theme), `ui.GLOBAL_CSS` (loaded on every page by `app.py`: sticker cards = `[data-testid="stVerticalBlock"][data-test-scroll-behavior]`, outlined/keycap buttons, outlined inputs), `ui.py` palette for the custom pages, CSS variables at the top of `templates/exhibit.html`, pin colours in `pin_editor.py`.
 
 ## Checks
 - `TESTING.md`: manual test checklist by feature (section 16 = I'm interested).
