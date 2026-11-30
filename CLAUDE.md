@@ -35,7 +35,7 @@ Deadline: product done by **Mon 30 Nov 12:30**, then a 5-min live demo.
 
 **Opportunities and invites:** `data/opportunities/*.json` holds 4 fictional opportunities (TAISP Mini Hack 2, NTU Campus AI for Good Weekend, TAISP Winter Build Week, Sustainable Cities Datathon; no Telegram links yet, HOME_SPEC step 3 Telegram sync is not built). `data/invites/*.json` holds 6 fictional invites across them (one full; TAISP Mini Hack 2 has Elizabeth and Nicole Chua); their poster keys are random, so nobody can manage them. New opportunities are added with the admin form **`?page=admin`** ("Add to feed": type, difficulty, title, optional tracks, details, closing date, links; needs admin mode, linked from the admin banner).
 
-**Seed content** (fictional demo data, realistic names and text; the README says so; screenshots are drawings by `scripts/make_screenshots.py`; no videos): **Lecture Search API** (backend, AI for Education Hack Sep 2025: 6-box diagram, 4 pins, example request/response); **Plant Pal** (hardware, Hardware Hack Oct 2026, "Best hardware hack": photo + wiring, 5 pins with part cards, one with no code, parts list); **Senior Memory** (v1, v2; Mini Hack Nov 2026), **Lecture Lens** (AI for Education Hack Sep 2025), **Deadline Radar** (built on Lecture Lens). Every pin with code has a hand-written `ai_explanation` (`model: "seed"`) that mock mode shows; live mode ignores seed text and asks the AI. `aigc-detector` and `module-mentor` are local test submissions made in **mock mode** (not committed).
+**Current data** (fictional demo data, realistic names and text; the README says so; drawn screenshots by `scripts/make_screenshots.py`; no videos): **Plant Pal** (hardware, Hardware Hack Oct 2026: photo + wiring, 5 pins with part cards), **Deadline Radar** (its parent Lecture Lens was deleted, so it shows "Built on (deleted project)"), and **Katsu Hybrid AIGC Detector** (a real submission made in live mode). Senior Memory, Lecture Lens and Lecture Search API were removed with admin mode (restorable from a local Trash only). Seed pins with code have a hand-written `ai_explanation` (`model: "seed"`) that mock mode shows; live mode ignores seed text and asks the AI.
 
 ## Standard workflows
 
@@ -93,7 +93,7 @@ Rules for the demo:
 - Rehearse in a fresh browser window so "Your submissions" starts clean.
 
 ## Known gaps (candidates for next)
-- **Live agent never run against the real API** (needs `ANTHROPIC_API_KEY` + `USE_MOCK=false`). Loop, read cap and excerpt cutting are tested with a fake client.
+- **Live mode** has been run against the real API (agent + AI chat) on a few repos; mock mode stays the default (`USE_MOCK=true` in `.env.example`, no keys).
 - **Seed content is fictional:** names, WHY answers, comments and key results are invented for the demo; screenshots are drawings; no videos. Exhibit builders have names only (majors/years are on invites).
 - Key results are **self-reported**: nothing checks them against the repo beyond the agent's instruction to only copy stated numbers.
 - **No UI to add a new version** (v2): only by editing the JSON. When it's built, it must run the same public-repo check (`_repo_is_public`) and agent limits before the agent. When it's built, its review must reuse `editor.render`/`collect(require_whys=True)` so it gets the "Explain your decisions" step.
@@ -103,7 +103,6 @@ Rules for the demo:
 - Mock-made exhibits (`aigc-detector`, `module-mentor`) have sample content and "View on GitHub" links that 404.
 - **Branding:** the top bar shows the name only, no logo (`assets/taisp_logo.svg`/`.png` isn't in the repo). The README title is typed by hand (Markdown can't read `APP_NAME`).
 - **Home/teammates gaps:** the opportunity feed is 4 hand-written fictional opportunities (HOME_SPEC step 3 Telegram sync not built; new ones via `?page=admin`); Open Projects is a "Coming soon" page (step 4); no Telegram bot notifications (the website bell is the only ping); the account label and avatar show fixed initials ("HZ"), no login; invites and the bell are per browser (see login above).
-- **AI chat never run against the real API** (same as the agent): mock mode is tested end to end; live mode is written but untested.
 - Study Wing / profile not started (only after everything above).
 
 ## Stack and rules
@@ -161,7 +160,7 @@ Rules for the demo:
 - **Hardware agent** (`agent._run_hardware`): one vision call on the photo (`identify_parts`, Sonnet: label, name, model only if readable, role, x/y for 3–6 components). If a repo is given, the repo loop runs with `HW_SYSTEM`/`HW_DRAFT_SCHEMA` and returns, per component, where it appears in the firmware (pin definition/setup) plus the placard and a parts list; excerpts are still cut from the real files. No repo → pins with part cards, no code. Hardware drafts aren't cached (they depend on the photo).
 - **Backend agent:** the normal repo loop with `BE_SYSTEM`/`BE_SCHEMA`: also returns `diagram` (4–7 nodes, edges as `{from, to}`), a `node` per hotspot, and `example` (copied from the README, never invented; `""` → `null`). `clean_diagram` normalises ids and drops edges to unknown boxes. No pin-placement call. Cache files are per repo **and** type (`owner__repo__backend.json`).
 - **Mock mode** (default while there's no key): replays `data/mock/agent_log.json` with realistic delays and loads `data/mock/result.json`. Hardware: `agent_log_hardware.json` + `result_hardware.json` ("Desk Buddy", matches `data/mock/photo.png` / `wiring.png`). Backend: `agent_log_backend.json` + `result_backend.json` ("Quiz Maker API"). `USE_MOCK` in `.env`; the real agent runs only when `ANTHROPIC_API_KEY` is set and `USE_MOCK=false`.
-- The key comes from `.env` only (`.env.example` lists the variables). Results are cached per repo (`data/cache/`) and in the exhibit JSON. Token usage goes to `data/usage.jsonl` (one row per API call, with `model` and a `run_id` per submission). The submit page shows no running spend total (only a mock-mode note); the review screen shows **"Cost of this submission: $X"** inside the Agent log expander (`agent.run_cost(run_id)`; $0 in mock mode or when a cached draft is reused).
+- Keys come from `.env` only (never committed; `.env.example` explains each setting: `ANTHROPIC_API_KEY`, optional `GITHUB_TOKEN`, `USE_MOCK` true/false, optional `ADMIN_KEY`). On Streamlit Cloud they go in the app's Secrets (root-level TOML keys become environment variables). The repo holds no keys, contacts or test Telegram usernames. Results are cached per repo (`data/cache/`) and in the exhibit JSON. Token usage goes to `data/usage.jsonl` (one row per API call, with `model` and a `run_id` per submission). The submit page shows no running spend total (only a mock-mode note); the review screen shows **"Cost of this submission: $X"** inside the Agent log expander (`agent.run_cost(run_id)`; $0 in mock mode or when a cached draft is reused).
 
 ## Opportunity and invite JSON
 ```json

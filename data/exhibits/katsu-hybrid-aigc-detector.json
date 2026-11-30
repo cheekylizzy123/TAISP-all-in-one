@@ -34,7 +34,7 @@
   "builders": [
     {
       "name": "Joseph",
-      "contact": "j",
+      "contact": "",
       "show": false
     }
   ],

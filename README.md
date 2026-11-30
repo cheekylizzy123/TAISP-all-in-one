@@ -1,50 +1,156 @@
 # TAISP Archives
 
-**Hall of Builds**: every TAISP student project as an interactive exhibit: see what it does (User mode), see how it's built (Builder mode), discuss it, and build on it. The full spec, decisions and build order are in [CLAUDE.md](CLAUDE.md).
+**Everything TAISP, in one place.** A web app for NTU Turing AI Scholars (TAISP) that turns every student project into an interactive **exhibit** juniors can learn from (see what it does, see how it's built, discuss it, build on it), next to an **opportunity feed** and a **Find teammates** board.
 
-## Run it
+Built with Python + Streamlit. No database: everything is JSON files in `data/`. Seed content is fictional demo data.
 
-Needs Python 3.12+.
+---
+
+## What's in it
+
+### Home (`/`)
+- **Opportunity feed**: hackathons and TAISP events, soonest deadline first (closed ones hidden). Each card has a date block, type (External / TAISP Event), a **difficulty badge** (Beginner-friendly / Experienced / Advanced), **track tags**, the number of open invites and **Find teammates →**.
+- **Your activity** with the TAISP **robot mascot** (click it to change its mood), counts of new interest in your invites and new comments on your exhibits.
+- Doors to **Open Invites**, **Hackathon Wins** and **Open Projects** (coming soon).
+
+### Find teammates (`?page=teammates`)
+- Open invites with name, year and major, the opportunity, **I bring / Looking for** skill tags, and spots open. Filter by skill or difficulty.
+- **Post an open invite**: opportunity, name, major (CS / DSAI / AISC), year (Y1 to Y4), skill tags, spots.
+- **I'm interested**: name, Telegram username, optional message. Only the poster ever sees the username, in their **inbox** (the bell in the top bar).
+
+### Hackathon Wins (`?page=hall`)
+- Every finished project as a card: search, filter by year and track (AI/ML, Data, Cybersecurity, Hardware/IoT, Web/App, Education, Sustainability, Health).
+
+### Exhibit page (`?e=<slug>`)
+- **"Built on <Project>"** at the top when it builds on another project; a **Version** dropdown when it has several versions.
+- **Placard**: the problem, how it works (plus self-reported key results), tech stack, learning pointer, unfinished business, demo video.
+- **User mode, "what it does"**: the screenshot with a spotlight on each part, step by step.
+- **Builder mode, "how it's built"**: a large screenshot with clickable pins; beside it the **whole source file** jumping to that pin's lines, **WHY cards** in the code where the builders explain their decisions, and an **AI chat** that explains the selected code in plain English and answers follow-up questions. **Enlarge** (⤢) opens code + chat in a big overlay.
+- Hardware projects show a photo, a wiring diagram and part cards; backend projects show an architecture diagram instead of a screenshot.
+- **Project map**: the project it was built on and the projects built on it.
+- **Discussion** per pin plus a general thread, tagged **Feedback** or **Question**, with replies.
+- **Build on this**: opens the project's GitHub repo.
+
+### Submit a build (`?page=submit`)
+1. Pick the type: **App**, **Hardware** or **Backend (no UI)**.
+2. Paste a public GitHub repo, add a screenshot (or a photo / wiring diagram), tick "I own or wrote this".
+3. The **repo agent** (Claude) reads the code through the GitHub API, while the robot works beside the live log. It drafts the placard, places 3–4 pins on real code, and flags decision lines as **WHY** questions. It never runs any code from the repo.
+4. **Review**: drag pins into place, edit everything, and answer every WHY (the orange **Explain your decisions** panel; the publish button tells you how many are left).
+5. **Publish**. That browser can edit the exhibit later (**Your submissions**).
+
+Private or broken repo links are stopped before the agent runs (with a "make it public, then Check again" message and a README-upload fallback). A run is capped at 2 minutes.
+
+### Admin mode (optional)
+Set `ADMIN_KEY` (see below) and an **Admin** toggle appears at the top right. When it's on:
+- **Delete** buttons on exhibits, invites, opportunities, comments and replies, each with an inline confirmation. Deleted things go to the **Trash** (`?page=trash`) and can be restored. Deleting an exhibit also makes the agent forget that repo, so submitting it again runs the agent from scratch.
+- **Add to feed** (`?page=admin`) to post a new opportunity.
+- **Demo state** on Find teammates: **Save** the current invites, then **Revert** after a rehearsal (undoes "I'm interested" sends, deletes and new posts).
+
+---
+
+## Run it on your computer
+
+Needs **Python 3.12+**.
 
 ```bash
+git clone https://github.com/cheekylizzy123/TAISP-all-in-one.git
+cd TAISP-all-in-one
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
-cp .env.example .env        # then fill in keys if you have them (optional)
+cp .env.example .env
 .venv/bin/streamlit run app.py
 ```
 
-Open http://localhost:8501. The terminal stays busy while the app runs; stop it with Ctrl+C.
+Open **http://localhost:8501**. Stop it with Ctrl+C. After changing code, stop and start it again.
 
-## Where things are
+Out of the box it runs in **mock mode**: no keys, no cost, everything clickable. The agent replays a recorded run (upload `data/mock/screenshot.png` as the screenshot to match it), and the AI chat shows hand-written explanations.
+
+---
+
+## Add your own keys (live mode)
+
+All settings live in **`.env`** (copied from `.env.example`, which explains each line). `.env` is in `.gitignore`: **never commit it**, and never paste keys into code.
+
+| Setting | What it's for | Where to get it |
+|---|---|---|
+| `ANTHROPIC_API_KEY` | The repo agent (Claude Sonnet) and the AI chat (Claude Haiku) | [console.anthropic.com](https://console.anthropic.com) → API Keys → Create Key (starts with `sk-ant-`) |
+| `GITHUB_TOKEN` | Optional. Raises GitHub's limit from 60 to 5,000 requests/hour for reading repos | [github.com/settings/tokens](https://github.com/settings/tokens) → Fine-grained token, read-only access to public repositories, no other permissions |
+| `USE_MOCK` | `true` = mock mode (default, free). `false` = live mode | |
+| `ADMIN_KEY` | Optional. Turns on admin mode. Use a long random secret, e.g. `python3 -c "import secrets; print(secrets.token_urlsafe(24))"` | |
+
+To go live:
+1. Paste your Claude key after `ANTHROPIC_API_KEY=` (and optionally your GitHub token).
+2. Change `USE_MOCK=true` to **`USE_MOCK=false`**.
+3. Restart the app.
+
+Each live submission costs a few cents; the review screen shows the exact cost, and every API call is logged to `data/usage.jsonl` (not committed). If the API or Wi-Fi fails during a live run, the app falls back to the recorded mock run.
+
+To go back to free mock mode, set `USE_MOCK=true` and restart.
+
+---
+
+## Deploy on Streamlit Community Cloud
+
+1. Push the repo to GitHub, then go to [share.streamlit.io](https://share.streamlit.io) and sign in with GitHub.
+2. **Create app** → this repo, branch `main`, main file `app.py`, pick a URL.
+3. **Advanced settings**: choose the newest Python offered (3.12+), and paste your settings under **Secrets** in TOML (quotes around every value). They reach the app like `.env` does:
+   ```toml
+   ANTHROPIC_API_KEY = "sk-ant-..."
+   GITHUB_TOKEN = "github_pat_..."
+   USE_MOCK = "false"
+   ADMIN_KEY = "a-long-random-secret"
+   ```
+   Leave them out to deploy in mock mode.
+4. **Deploy**. Pushing to `main` later updates the app.
+
+Good to know: the hosted app's files reset whenever it restarts or wakes from sleep, so anything submitted, posted or deleted there is temporary (what's in GitHub always comes back). The app sleeps when nobody visits for a while; open it a few minutes before a demo.
+
+---
+
+## Privacy and safety
+
+- **No code from submitted repos is ever executed.** The agent only reads text through the GitHub API, and the model never writes code excerpts (they're cut from the real files).
+- **Telegram usernames** are shown only to the person who posted the invite, and are deleted with the invite.
+- **Ownership without accounts**: the browser that publishes an exhibit or posts an invite keeps a secret key in a cookie (only its hash is stored), which is what shows Edit, Your submissions and the inbox. There's no login yet, so it's per browser.
+- **Admin mode** only exists when `ADMIN_KEY` is set; the browser keeps an HMAC of it in a session cookie, never the key itself.
+- All user text is escaped before it's shown.
+
+---
+
+## Project structure
 
 | File | What it does |
 |---|---|
-| `app.py` | Router + the top bar on every page: `/` home, `?page=hall` Hackathon Wins, `?page=teammates`, `?page=invite-inbox`, `?page=open`, `?e=<slug>` exhibit, `?page=submit`, `?page=mine` |
-| `home_page.py` + `robot.py` | Home: opportunity feed, Your activity (with the robot mascot), doors |
-| `teammates_page.py` + `invites.py` + `inbox_page.py` | Find teammates: invites, "I'm interested", the poster's inbox |
-| `opportunities.py` + `admin_page.py` | Opportunity feed data (types, difficulty, tracks); admin "Add to feed" form (`?page=admin`) |
-| `admin.py` + `trash.py` + `trash_page.py` | Admin mode (needs `ADMIN_KEY`): delete listings into `data/trash/`, Trash page with Restore |
-| `gallery.py` | Hackathon Wins: search, Year/Track filters, exhibit cards |
-| `exhibit_page.py` + `templates/exhibit.html` | The exhibit (User/Builder modes, code panel, project map; all in JS), discussion form, owner edit screen |
-| `ai_chat.py` | Builder mode AI chat: explains the selected pin's code (Claude Haiku), follow-up questions |
-| `mine_page.py` + `ownership.py` | "Your submissions": exhibits this browser owns (keys kept in a cookie), View / Edit |
-| `editor.py` + `pin_editor.py` | Shared editor (pins with drag, WHY answers, placard, builders) for submit review and owner edits |
-| `exhibits.py` | Load/save exhibit JSON, comments, render the template |
-| `submit_page.py` | Submit form → public repo check → agent log → review → publish |
-| `agent.py` + `github_repo.py` + `code_files.py` | Repo agent (Claude + read-only GitHub tools), mock mode, cache, cost log. Nothing from a repo is ever executed |
-| `data/exhibits/*.json` | One file per exhibit (shape in CLAUDE.md) |
-| `data/opportunities/`, `data/invites/` | Opportunity feed and open invites |
-| `data/mock/` | Recorded agent runs + results + screenshots for mock mode / demo fallback |
-| `scripts/check_exhibits.py` | Sanity check: line refs, pin ranges, screenshots, comment tags |
-| `scripts/make_screenshots.py` | Redraws the demo screenshots |
-| `scripts/migrate_v2.py` | One-off migration of older data files (comment tags, invite tags, opportunity difficulty) |
+| `app.py` | Router and the top bar on every page |
+| `home_page.py`, `robot.py` | Home: opportunity feed, Your activity with the robot, doors |
+| `teammates_page.py`, `invites.py`, `inbox_page.py` | Find teammates, I'm interested, the poster's inbox, demo state |
+| `opportunities.py`, `admin_page.py` | Opportunity data (types, difficulty, tracks); Add to feed |
+| `gallery.py` | Hackathon Wins: search, filters, cards |
+| `exhibit_page.py`, `templates/exhibit.html` | The exhibit (all interaction in one HTML/JS template), discussion, owner edit screen |
+| `ai_chat.py` | Builder mode AI chat (Claude Haiku, first explanation cached per pin) |
+| `submit_page.py`, `editor.py`, `pin_editor.py` | Submit flow, review/edit screen, draggable pins |
+| `agent.py`, `github_repo.py`, `code_files.py` | Repo agent, read-only GitHub client, cached source files |
+| `exhibits.py`, `ownership.py`, `mine_page.py` | Exhibit data, comments, ownership cookie, Your submissions |
+| `admin.py`, `trash.py`, `trash_page.py` | Admin mode, Trash with restore |
+| `ui.py`, `.streamlit/config.toml` | The "TAISP Sticker" look (purple, maroon, orange, peach; Archivo Black / Inter / JetBrains Mono) |
+| `data/exhibits/`, `data/screenshots/` | One JSON per exhibit + its images |
+| `data/opportunities/`, `data/invites/`, `data/demo/` | Feed, open invites, saved demo state |
+| `data/mock/` | Recorded agent runs for mock mode and the fallback |
+| `data/cache/` | The agent's cached drafts and the source files it read |
 
-Seed content is fictional demo data.
+### Scripts
+- `.venv/bin/python scripts/check_exhibits.py`: checks every exhibit (code line references, pin positions, images, comment tags).
+- `.venv/bin/python scripts/make_screenshots.py`: redraws the demo screenshots.
+- `.venv/bin/python scripts/migrate_v2.py`: upgrades older data files to the current format.
+- `.venv/bin/python scripts/owner_link.py <slug> "Name"`: admin recovery, prints a link that gives one browser edit access to an exhibit.
 
-## Mock mode vs live agent
+More detail for contributors: [CLAUDE.md](CLAUDE.md) (full spec, data shapes, design rules) and [TESTING.md](TESTING.md) (manual test checklist).
 
-With no `ANTHROPIC_API_KEY` (or `USE_MOCK=true`), the submit flow replays a recorded run and the AI chat shows canned explanations. To rehearse, upload `data/mock/screenshot.png` as the screenshot. To use the real agent and AI chat, set `ANTHROPIC_API_KEY` and `USE_MOCK=false` in `.env`. The review screen shows what each submission cost.
+---
 
-## State of play
+## Known limitations
 
-See "Known gaps" in [CLAUDE.md](CLAUDE.md). Biggest ones: the live agent and AI chat haven't been run against the real API yet, there's no real login (ownership is per browser), and the seed screenshots are drawings.
+- No real login yet: ownership, invites and the bell are per browser.
+- Open Projects is a "Coming soon" page; the opportunity feed has no Telegram sync yet.
+- Key results on exhibits are self-reported by the builders.
+- New versions of an exhibit can only be added by editing its JSON.
