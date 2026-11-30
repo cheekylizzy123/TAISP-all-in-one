@@ -8,20 +8,20 @@ Built with Python + Streamlit. No database: everything is JSON files in `data/`.
 
 ## What's in it
 
-### Home (`/`)
+### Home 
 - **Opportunity feed**: hackathons and TAISP events, soonest deadline first (closed ones hidden). Each card has a date block, type (External / TAISP Event), a **difficulty badge** (Beginner-friendly / Experienced / Advanced), **track tags**, the number of open invites and **Find teammates →**.
 - **Your activity** with the TAISP **robot mascot** (click it to change its mood), counts of new interest in your invites and new comments on your exhibits.
 - Doors to **Open Invites**, **Hackathon Wins** and **Open Projects** (coming soon).
 
-### Find teammates (`?page=teammates`)
+### Find teammates 
 - Open invites with name, year and major, the opportunity, **I bring / Looking for** skill tags, and spots open. Filter by skill or difficulty.
 - **Post an open invite**: opportunity, name, major (CS / DSAI / AISC), year (Y1 to Y4), skill tags, spots.
 - **I'm interested**: name, Telegram username, optional message. Only the poster ever sees the username, in their **inbox** (the bell in the top bar).
 
-### Hackathon Wins (`?page=hall`)
+### Hackathon Wins 
 - Every finished project as a card: search, filter by year and track (AI/ML, Data, Cybersecurity, Hardware/IoT, Web/App, Education, Sustainability, Health).
 
-### Exhibit page (`?e=<slug>`)
+### Exhibit page 
 - **"Built on <Project>"** at the top when it builds on another project; a **Version** dropdown when it has several versions.
 - **Placard**: the problem, how it works (plus self-reported key results), tech stack, learning pointer, unfinished business, demo video.
 - **User mode, "what it does"**: the screenshot with a spotlight on each part, step by step.
@@ -31,7 +31,7 @@ Built with Python + Streamlit. No database: everything is JSON files in `data/`.
 - **Discussion** per pin plus a general thread, tagged **Feedback** or **Question**, with replies.
 - **Build on this**: opens the project's GitHub repo.
 
-### Submit a build (`?page=submit`)
+### Submit a build 
 1. Pick the type: **App**, **Hardware** or **Backend (no UI)**.
 2. Paste a public GitHub repo, add a screenshot (or a photo / wiring diagram), tick "I own or wrote this".
 3. The **repo agent** (Claude) reads the code through the GitHub API, while the robot works beside the live log. It drafts the placard, places 3–4 pins on real code, and flags decision lines as **WHY** questions. It never runs any code from the repo.
