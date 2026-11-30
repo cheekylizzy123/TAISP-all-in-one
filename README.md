@@ -2,7 +2,7 @@
 
 **Everything TAISP, in one place.** A web app for NTU Turing AI Scholars (TAISP) that turns every student project into an interactive **exhibit** juniors can learn from (see what it does, see how it's built, discuss it, build on it), next to an **opportunity feed** and a **Find teammates** board.
 
-Built with Python + Streamlit. No database: everything is JSON files in `data/`. Seed content is fictional demo data.
+Built with Python + Streamlit. No database: everything is JSON files in `data/`. Seed content is fictional demo data, and every person in it is a placeholder (Builder A, Scholar A, Student A, …).
 
 ---
 

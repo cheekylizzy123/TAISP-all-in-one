@@ -21,12 +21,12 @@
   },
   "builders": [
     {
-      "name": "Ethan Tan",
+      "name": "Builder A",
       "contact": "",
       "show": false
     },
     {
-      "name": "Sarah Lee",
+      "name": "Builder B",
       "contact": "",
       "show": false
     }
@@ -39,7 +39,7 @@
   "built_on_by": [],
   "comments": [
     {
-      "who": "Goh Wei Ling",
+      "who": "Student A",
       "tag": "Feedback",
       "text": "Great example of 'built on'. You can actually see which Lecture Lens code you reused.",
       "time": "2026-11-28T09:15",
@@ -47,7 +47,7 @@
       "replies": []
     },
     {
-      "who": "Benjamin Ong",
+      "who": "Student B",
       "tag": "Question",
       "text": "Did NTULearn ever block you for making too many requests?",
       "time": "2026-11-28T10:40",
@@ -82,7 +82,7 @@
           ],
           "comments": [
             {
-              "who": "Kavya Iyer",
+              "who": "Student C",
               "tag": "Feedback",
               "text": "Cache the last sync and only refetch every 30 minutes, so the button can't hammer the server.",
               "time": "2026-11-27T21:05",
@@ -95,7 +95,7 @@
               "line": 13,
               "question": "Why timeout=10?",
               "answer": "NTULearn sometimes just hangs. Without timeout=10, the whole app froze during our demo rehearsal.",
-              "who": "Ethan Tan",
+              "who": "Builder A",
               "source": "builder",
               "commit": null
             },
@@ -103,7 +103,7 @@
               "line": 16,
               "question": "Why dedupe the deadlines?",
               "answer": "Some assignments appear in two courses. dedupe() by title + due date stopped double nudges.",
-              "who": "Ethan Tan",
+              "who": "Builder A",
               "source": "builder",
               "commit": null
             }
@@ -130,7 +130,7 @@
           ],
           "comments": [
             {
-              "who": "Nur Izzati",
+              "who": "Student D",
               "tag": "Feedback",
               "text": "Python's hash() of a string changes between runs unless PYTHONHASHSEED is set, so the directions aren't actually stable across restarts.",
               "time": "2026-11-27T10:44",
@@ -143,7 +143,7 @@
               "line": 4,
               "question": "Why hash the course name for the angle?",
               "answer": "Random angles looked messy and moved every refresh. Hashing the course name keeps each module in a stable slice of the radar.",
-              "who": "Ethan Tan",
+              "who": "Builder A",
               "source": "builder",
               "commit": null
             }
@@ -169,7 +169,7 @@
           ],
           "comments": [
             {
-              "who": "Goh Wei Ling",
+              "who": "Student A",
               "tag": "Question",
               "text": "Where does effort_hours come from? Do students type it in?",
               "time": "2026-11-28T08:30",
@@ -177,7 +177,7 @@
               "replies": []
             },
             {
-              "who": "Ethan Tan",
+              "who": "Builder A",
               "tag": "Feedback",
               "text": "We guess it from the assignment type and let you correct it. Most people never do, so the guess matters.",
               "time": "2026-11-28T09:50",
@@ -190,7 +190,7 @@
               "line": 4,
               "question": "Why divide effort by hours left?",
               "answer": "A 10-hour report due in 3 days beats a 20-minute quiz due tomorrow. Dividing effort by time left captured that in one line.",
-              "who": "Ethan Tan",
+              "who": "Builder A",
               "source": "builder",
               "commit": null
             }

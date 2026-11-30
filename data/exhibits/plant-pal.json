@@ -57,7 +57,7 @@
   },
   "builders": [
     {
-      "name": "Arjun Menon",
+      "name": "Builder D",
       "contact": "",
       "show": false
     }
@@ -65,7 +65,7 @@
   "built_on_by": [],
   "comments": [
     {
-      "who": "Nur Izzati",
+      "who": "Student D",
       "tag": "Question",
       "text": "Why a capacitive sensor and not the cheap resistive fork?",
       "time": "2026-10-20T10:00",
@@ -73,7 +73,7 @@
       "replies": []
     },
     {
-      "who": "Arjun Menon",
+      "who": "Builder D",
       "tag": "Feedback",
       "text": "Resistive forks corrode in about two weeks of being wet. Capacitive ones have no exposed metal.",
       "time": "2026-10-20T12:30",
@@ -120,7 +120,7 @@
               "line": 4,
               "question": "Why GPIO 34 for the soil sensor?",
               "answer": "Our first build used GPIO 15 for the sensor. It read 4095 the moment Wi-Fi connected, because ADC2 pins are shared with the radio. Use ADC1 pins (32–39).",
-              "who": "Arjun Menon",
+              "who": "Builder D",
               "source": "builder",
               "commit": null
             }
@@ -156,7 +156,7 @@
               "line": 25,
               "question": "Why hand-calibrated 3200 and 1400?",
               "answer": "The datasheet range was off by about 600 counts for our sensor. Two measurements (dry air, glass of water) fixed it in five minutes.",
-              "who": "Arjun Menon",
+              "who": "Builder D",
               "source": "builder",
               "commit": null
             }
@@ -192,7 +192,7 @@
               "line": 45,
               "question": "Why call display.display() at the end?",
               "answer": "Drawing only changes a buffer in memory. Forget display.display() and the screen stays blank, which looks exactly like a wiring fault.",
-              "who": "Arjun Menon",
+              "who": "Builder D",
               "source": "builder",
               "commit": null
             }
@@ -224,7 +224,7 @@
           ],
           "comments": [
             {
-              "who": "Nur Izzati",
+              "who": "Student D",
               "tag": "Feedback",
               "text": "Could you check that moisture actually rose after watering, and stop if it didn't?",
               "time": "2026-10-21T09:00",
@@ -237,7 +237,7 @@
               "line": 55,
               "question": "Why cap the pump at 4 seconds?",
               "answer": "Version zero ran the pump 'until wet'. The sensor slipped out of the pot and the pump emptied the whole reservoir onto a desk. Always cap actuator time.",
-              "who": "Arjun Menon",
+              "who": "Builder D",
               "source": "builder",
               "commit": null
             }

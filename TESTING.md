@@ -95,7 +95,7 @@ Run the app (`.venv/bin/streamlit run app.py`; restart it after pulling new code
 - [ ] Lists this browser's exhibits with View / Edit, plus "Your invites"; no link buttons or paste box.
 
 ## 15. Find teammates
-- [ ] The seed invites show Elizabeth (not Aisyah Rahman) on TAISP Mini Hack 2.
+- [ ] All people in the data are placeholders (Builder A…, Scholar A…, Student A…); TAISP Mini Hack 2 shows Scholar A and Scholar F.
 - [ ] No hackathon filter bar, no "No idea what you're doing?" banner, no page-level "We only share your Telegram username…" line.
 - [ ] From a feed card: only that opportunity's invites, with "Showing invites for <name> · Show all".
 - [ ] Skill chips (ML/AI … Pitching) and Difficulty chips filter the cards.
@@ -140,7 +140,7 @@ Needs internet (the check is one unauthenticated GitHub call). Works in mock mod
 - [ ] Admin mode survives clicking nav links (full reloads) for the browser session; "Turn off" hides everything again, also after a reload.
 - [ ] Delete on a gallery card, the exhibit page, an invite card, a feed opportunity, a comment and a reply: each asks inline ("Delete …? Yes / Cancel"), Cancel changes nothing, Yes removes it from the page.
 - [ ] Deleting an exhibit that others are built on: their "Built on" line shows "(deleted project)" without a link; its parent's map no longer lists it.
-- [ ] Find teammates (admin mode) shows a **Demo state** box. Rehearse: I'm interested on Elizabeth's card, delete Nicole Chua's invite, post a new one → **↩ Revert to demo state** → Yes: Elizabeth shows "I'm interested" again (no Sent ✓), Nicole is back, the new invite is in the Trash. "Save current as demo state" replaces the saved state. Not visible without admin mode.
+- [ ] Find teammates (admin mode) shows a **Demo state** box. Rehearse: I'm interested on Scholar A's card, delete Scholar F's invite, post a new one → **↩ Revert to demo state** → Yes: Scholar A shows "I'm interested" again (no Sent ✓), Scholar F is back, the new invite is in the Trash. "Save current as demo state" replaces the saved state. Not visible without admin mode.
 - [ ] Live mode: submit a repo, delete its exhibit (admin), submit the same repo again → the agent runs again from scratch (log streams, new row in `data/usage.jsonl`), not "cached draft reused".
 - [ ] `?page=trash` lists everything deleted; Restore puts each one back exactly (incl. screenshots and project links). Restoring a reply whose comment is gone says so.
 
