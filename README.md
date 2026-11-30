@@ -1,6 +1,6 @@
 # TAISP Archives
 
-**Everything TAISP, in one place.** A web app for NTU Turing AI Scholars (TAISP) that turns every student project into an interactive **exhibit** juniors can learn from (see what it does, see how it's built, discuss it, build on it), next to an **opportunity feed** and a **Find teammates** board.
+**Everything related to hackathons, in one place.** A web app for NTU Turing AI Scholars (TAISP) that turns every student project into an interactive **exhibit** juniors can learn from (see what each project does, how it's built, discuss it, build on it), that comes with an **opportunity feed** and a **Find teammates** board.
 
 Built with Python + Streamlit. No database: everything is JSON files in `data/`. Seed content is fictional demo data, and every person in it is a placeholder (Builder A, Scholar A, Student A, …).
 
@@ -9,12 +9,12 @@ Built with Python + Streamlit. No database: everything is JSON files in `data/`.
 ## What's in it
 
 ### Home 
-- **Opportunity feed**: hackathons and TAISP events, soonest deadline first (closed ones hidden). Each card has a date block, type (External / TAISP Event), a **difficulty badge** (Beginner-friendly / Experienced / Advanced), **track tags**, the number of open invites and **Find teammates →**.
+- **Opportunity feed**: hackathons and TAISP events, soonest deadline first (closed ones hidden). Each card has a date block, type (External / TAISP Event), a **difficulty level** (Beginner-friendly / Experienced / Advanced), **track tags**, the number of open invites and **Find teammates →**.
 - **Your activity** with the TAISP **robot mascot** (click it to change its mood), counts of new interest in your invites and new comments on your exhibits.
-- Doors to **Open Invites**, **Hackathon Wins** and **Open Projects** (coming soon).
+- Buttons to **Open Invites**, **Hackathon Wins** and **Open Projects** (WIP).
 
 ### Find teammates 
-- Open invites with name, year and major, the opportunity, **I bring / Looking for** skill tags, and spots open. Filter by skill or difficulty.
+- Open invites with name, year and major, the hackathon they're joining, **I bring / Looking for** skill tags, and spots open. Filtered by skill or difficulty.
 - **Post an open invite**: opportunity, name, major (CS / DSAI / AISC), year (Y1 to Y4), skill tags, spots.
 - **I'm interested**: name, Telegram username, optional message. Only the poster ever sees the username, in their **inbox** (the bell in the top bar).
 
