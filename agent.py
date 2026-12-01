@@ -95,6 +95,12 @@ Your job is to draft an "exhibit" so younger students can learn from the build.
 Explore the repo with list_files and read_file. You have at most 8 reads in total, so be selective:
 start with the README and the file list, then read the 2-4 source files that hold the core logic.
 Never guess file contents. Only cite code you have actually read.
+Pins must point at the project's own application code (the logic a user's action actually runs), never at
+build, packaging, tooling or config files: Makefile, *.mk, *.gmk, configure, CMakeLists.txt, build.gradle,
+pom.xml, setup.py, pyproject.toml, package.json, requirements*.txt, lock files, Dockerfile, CI workflows
+(.github/), editor or lint settings. Skip those when choosing what to read. The only exception is a project
+whose whole purpose is a build tool or config system. In a large repo, look inside folders such as src/, app/,
+lib/ or the folder named after the project to find the real code.
 
 Then return the exhibit as JSON:
 - title: the project's name.

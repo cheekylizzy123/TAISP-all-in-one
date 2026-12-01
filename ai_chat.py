@@ -61,13 +61,32 @@ def _canned(ex, h):
             f"{h.get('user_text', '')}".strip())
 
 
+def _trim_to_sentence(text):
+    """If an answer was cut off by the token limit, drop the half-finished last sentence
+    so nobody sees (or saves) something like '...versions starting with 3.81, 3'."""
+    last_end = -1
+    for mark in (". ", "! ", "? "):
+        position = text.rfind(mark)
+        if position > last_end:
+            last_end = position
+    if text.endswith((".", "!", "?")):
+        return text
+    if last_end == -1:
+        return text + "…"  # no full sentence at all: show it, but mark it as unfinished
+    return text[:last_end + 1]
+
+
 def _call(system, messages, slug):
     client = agent._client().with_options(timeout=TIMEOUT, max_retries=1)
-    resp = client.messages.create(model=MODEL, max_tokens=400, system=system, messages=messages)
+    # 1024 leaves plenty of room for a 3-5 sentence answer (400 was cutting answers off mid-sentence).
+    resp = client.messages.create(model=MODEL, max_tokens=1024, system=system, messages=messages)
     agent.log_usage("ai_explain", slug, resp.usage, model=MODEL)
     if resp.stop_reason == "refusal":
         raise RuntimeError("refused")
-    return next((b.text for b in resp.content if b.type == "text"), "").strip()
+    text = next((b.text for b in resp.content if b.type == "text"), "").strip()
+    if resp.stop_reason == "max_tokens":
+        text = _trim_to_sentence(text)
+    return text
 
 
 def _clean_history(history):
