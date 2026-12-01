@@ -77,6 +77,12 @@ def _trim_to_sentence(text):
     return text[:last_end + 1]
 
 
+def _finished(text):
+    """True if a saved explanation ends like a finished sentence. Explanations saved before the
+    token-limit fix can stop mid-word ("...that compiles the J"); those get asked for again."""
+    return text.rstrip().endswith((".", "!", "?", "…", '"', "”", ")", "`"))
+
+
 def _call(system, messages, slug):
     client = agent._client().with_options(timeout=TIMEOUT, max_retries=1)
     # 1024 leaves plenty of room for a 3-5 sentence answer (400 was cutting answers off mid-sentence).
@@ -118,6 +124,8 @@ def answer(req):
     cached_ok = bool(cached.get("text")) and cached.get("code_sha1") in (None, _sha(h.get("code")))
     if cached.get("model") == "seed" and not agent.use_mock():
         cached_ok = False  # hand-written demo text (model "seed") is for mock mode; live mode asks the AI
+    if cached_ok and not agent.use_mock() and not _finished(cached["text"]):
+        cached_ok = False  # saved before the token-limit fix and cut off mid-sentence: ask the AI again
 
     if not question:  # the first explanation for this pin
         if cached_ok:
