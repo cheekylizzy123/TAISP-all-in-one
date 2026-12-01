@@ -2,14 +2,14 @@
 
 **Everything related to hackathons, in one place.** A web app for NTU Turing AI Scholars (TAISP) that turns every student project into an interactive **exhibit** juniors can learn from (see what each project does, how it's built, discuss it, build on it), that comes with an **opportunity feed** and a **Find teammates** board.
 
-Built with Python + Streamlit. No database: everything is JSON files in `data/`. Seed content is fictional demo data, and every person in it is a placeholder (Builder A, Scholar A, Student A, …).
+Built with Python + Streamlit. No database: everything is JSON files in `data/`. Seed content is fictional demo data, and every person in it is a placeholder.
 
 ---
 
-## What's in it
+## What's in it:
 
 ### Home 
-- **Opportunity feed**: hackathons and TAISP events, soonest deadline first (closed ones hidden). Each card has a date block, type (External / TAISP Event), a **difficulty level** (Beginner-friendly / Experienced / Advanced), **track tags**, the number of open invites and **Find teammates →**.
+- **Opportunity feed**: hackathons and TAISP events, soonest deadline first (closed ones hidden). Each card has a date block, type (External / TAISP Event), a **difficulty level** (Beginner-friendly / Experienced / Advanced), **track tags**, the number of open invites and the option to form teams of your own through **Find teammates →**.
 - **Your activity** with the TAISP **robot mascot** (click it to change its mood), counts of new interest in your invites and new comments on your exhibits.
 - Buttons to **Open Invites**, **Hackathon Wins** and **Open Projects** (WIP).
 
@@ -23,7 +23,7 @@ Built with Python + Streamlit. No database: everything is JSON files in `data/`.
 
 ### Exhibit page 
 - **"Built on <Project>"** at the top when it builds on another project; a **Version** dropdown when it has several versions.
-- **Placard**: the problem, how it works (plus self-reported key results), tech stack, learning pointer, unfinished business, demo video.
+- **Placard**: the problem statement, how the project works (plus self-reported key results), tech stack, learning pointers, unfinished business, demo video.
 - **User mode, "what it does"**: the screenshot with a spotlight on each part, step by step.
 - **Builder mode, "how it's built"**: a large screenshot with clickable pins; beside it the **whole source file** jumping to that pin's lines, **WHY cards** in the code where the builders explain their decisions, and an **AI chat** that explains the selected code in plain English and answers follow-up questions. **Enlarge** (⤢) opens code + chat in a big overlay.
 - Hardware projects show a photo, a wiring diagram and part cards; backend projects show an architecture diagram instead of a screenshot.
