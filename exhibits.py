@@ -9,6 +9,8 @@ import secrets
 from datetime import datetime
 from pathlib import Path
 
+import datalock
+
 ROOT = Path(__file__).resolve().parent
 EXHIBITS_DIR = ROOT / "data" / "exhibits"
 TEMPLATE = ROOT / "templates" / "exhibit.html"
@@ -35,9 +37,8 @@ def load_exhibit(slug):
 def save_exhibit(ex):
     EXHIBITS_DIR.mkdir(parents=True, exist_ok=True)
     path = EXHIBITS_DIR / f"{ex['slug']}.json"
-    tmp = path.with_suffix(".json.tmp")
-    tmp.write_text(json.dumps(ex, indent=2, ensure_ascii=False), encoding="utf-8")
-    tmp.replace(path)  # atomic, so a crash mid-write can't corrupt the exhibit
+    with datalock.LOCK:
+        datalock.write_json(path, ex)  # atomic + unique temp file, safe when several people save at once
 
 
 TAGS = ["Feedback", "Question"]
@@ -122,11 +123,12 @@ def _thread(ex, version_id, hotspot_n):
 
 def add_comment(slug, version_id, hotspot_n, who, tag, text):
     """hotspot_n=None posts to the exhibit's general thread."""
-    ex = load_exhibit(slug)
-    _thread(ex, version_id, hotspot_n).append({
-        "id": secrets.token_hex(5), "who": who, "tag": comment_tag(tag), "text": text,
-        "time": datetime.now().isoformat(timespec="minutes"), "replies": []})
-    save_exhibit(ex)
+    with datalock.LOCK:
+        ex = load_exhibit(slug)
+        _thread(ex, version_id, hotspot_n).append({
+            "id": secrets.token_hex(5), "who": who, "tag": comment_tag(tag), "text": text,
+            "time": datetime.now().isoformat(timespec="minutes"), "replies": []})
+        save_exhibit(ex)
 
 
 def find_comment(ex, version_id, hotspot_n, comment_id):
@@ -138,14 +140,15 @@ def find_comment(ex, version_id, hotspot_n, comment_id):
 
 def add_reply(slug, version_id, hotspot_n, comment_id, who, text):
     """One level deep: replies always attach to the top-level comment. Returns False if it's gone."""
-    ex = load_exhibit(slug)
-    c = find_comment(ex, version_id, hotspot_n, comment_id)
-    if c is None:
-        return False
-    c.setdefault("replies", []).append({"id": secrets.token_hex(5), "who": who, "text": text,
-                                        "time": datetime.now().isoformat(timespec="minutes")})
-    save_exhibit(ex)
-    return True
+    with datalock.LOCK:
+        ex = load_exhibit(slug)
+        c = find_comment(ex, version_id, hotspot_n, comment_id)
+        if c is None:
+            return False
+        c.setdefault("replies", []).append({"id": secrets.token_hex(5), "who": who, "text": text,
+                                            "time": datetime.now().isoformat(timespec="minutes")})
+        save_exhibit(ex)
+        return True
 
 
 def thread_count(comments):

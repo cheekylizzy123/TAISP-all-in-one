@@ -423,6 +423,27 @@ def render(es, p, rooms):
     st.button("＋ Add a builder", key=f"{p}_badd", on_click=lambda: es["builders"].append(_builder()))
 
 
+
+def split_stack(text):
+    """'Python, scikit-image (LBP, GLCM), Streamlit' -> ['Python', 'scikit-image (LBP, GLCM)', 'Streamlit'].
+    Splits on commas, but not on commas inside brackets, so an item like "scikit-image (LBP, GLCM)"
+    stays one chip instead of becoming "scikit-image (LBP" and "GLCM)"."""
+    items = []
+    current = ""
+    depth = 0  # how many brackets are open right now
+    for ch in text:
+        if ch in "([{":
+            depth = depth + 1
+        elif ch in ")]}" and depth > 0:
+            depth = depth - 1
+        if ch == "," and depth == 0:
+            items.append(current)
+            current = ""
+        else:
+            current = current + ch
+    items.append(current)
+    return [item.strip() for item in items if item.strip()]
+
 def collect(es, p, require_whys=False, answerer=None):
     """require_whys: the submit review needs every remaining WHY answered (or removed).
     answerer: whose name goes on new answers (default: the first builder)."""
@@ -526,7 +547,7 @@ def collect(es, p, require_whys=False, answerer=None):
         "year": int(year) if year is not None else None, "tracks": [t for t in (ss.get(f"{p}_tracks") or []) if t in TRACKS],
         "title": title, "room": room, "award": (ss.get(f"{p}_award") or "").strip(), "video": video,
         "placard": {"problem": (ss.get(f"{p}_problem") or "").strip(), "how": (ss.get(f"{p}_how") or "").strip(),
-                    "stack": [x.strip() for x in (ss.get(f"{p}_stack") or "").split(",") if x.strip()],
+                    "stack": split_stack(ss.get(f"{p}_stack") or ""),
                     "unfinished": [x.strip() for x in (ss.get(f"{p}_unfinished") or "").splitlines() if x.strip()],
                     **({"parts": parse_parts(ss.get(f"{p}_parts"))} if es.get("type") == "hardware" else {})},
         "key_results": key_results or None, "key_results_source": (kr_source or None) if key_results else None,

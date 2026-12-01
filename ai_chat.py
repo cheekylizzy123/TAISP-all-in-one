@@ -18,6 +18,7 @@ import re
 import streamlit as st
 
 import agent
+import datalock
 from exhibits import load_exhibit, save_exhibit
 
 MODEL = agent.PIN_MODEL            # claude-haiku-5-5
@@ -135,10 +136,11 @@ def answer(req):
     try:
         if not question:
             text = _call(SYSTEM, [{"role": "user", "content": ctx + "\n\nExplain what this chunk does."}], ex["slug"])
-            fresh, fv, fh = _find(ex["slug"], v["id"], h["n"])  # reload so comments posted meanwhile aren't lost
-            if fh is not None and text:
-                fh["ai_explanation"] = {"text": text, "code_sha1": _sha(fh.get("code")), "model": MODEL}
-                save_exhibit(fresh)
+            with datalock.LOCK:  # reload + save under the lock so comments posted meanwhile aren't lost
+                fresh, fv, fh = _find(ex["slug"], v["id"], h["n"])
+                if fh is not None and text:
+                    fh["ai_explanation"] = {"text": text, "code_sha1": _sha(fh.get("code")), "model": MODEL}
+                    save_exhibit(fresh)
             return text or FAIL_MSG, None if text else FAIL_MSG
         msgs = [{"role": "user", "content": ctx + "\n\nExplain what this chunk does."}]
         hist = _clean_history(req.get("history"))

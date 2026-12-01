@@ -7,6 +7,7 @@ import streamlit as st
 from PIL import Image
 
 import agent
+import datalock
 import editor
 import ownership
 import robot
@@ -201,7 +202,19 @@ def _robot(slot, state, note=""):
     slot.iframe(robot.status_page(mood, caption, note=note, scanning=scanning), height="content")
 
 
+# Live agent runs use Sonnet, the most expensive call in the app, so each browser session gets a few.
+# (Like the AI chat's limit, a page refresh starts a new session; per-person limits need login.)
+MAX_AGENT_RUNS_PER_SESSION = 5
+
+
 def _run(s, pending, readme=None):
+    if not agent.use_mock():
+        runs = st.session_state.get("agent_runs", 0)
+        if runs >= MAX_AGENT_RUNS_PER_SESSION:
+            st.error(f"You've run the agent {runs} times in this session, which is the limit. "
+                     "Publish one of your drafts, or try again later.")
+            return
+        st.session_state.agent_runs = runs + 1
     log, result = [], None
     label = "Drafting from your README..." if readme else "The repo agent is reading your code..."
     left, right = st.columns([3, 1], gap="medium")
@@ -320,10 +333,11 @@ def publish(s, values):
         }],
     }
     key = add_owner_key(ex, values["builders"][0]["name"])  # the submitter; other devices need real login (roadmap)
-    parent = load_exhibit(s["fork"]) if s.get("fork") else None
-    if parent:
-        ex["built_on"] = {"slug": parent["slug"], "title": parent["title"]}
-        parent.setdefault("built_on_by", []).append({"title": values["title"], "slug": slug})
-        save_exhibit(parent)
-    save_exhibit(ex)
+    with datalock.LOCK:  # the parent project may be getting comments at the same moment
+        parent = load_exhibit(s["fork"]) if s.get("fork") else None
+        if parent:
+            ex["built_on"] = {"slug": parent["slug"], "title": parent["title"]}
+            parent.setdefault("built_on_by", []).append({"title": values["title"], "slug": slug})
+            save_exhibit(parent)
+        save_exhibit(ex)
     return slug, key

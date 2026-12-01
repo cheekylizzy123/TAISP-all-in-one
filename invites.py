@@ -15,6 +15,7 @@ import re
 import secrets
 from datetime import datetime
 
+import datalock
 from exhibits import ROOT
 
 INV_DIR = ROOT / "data" / "invites"
@@ -96,10 +97,8 @@ def _load(inv_id):
 
 def _save(inv):
     INV_DIR.mkdir(parents=True, exist_ok=True)
-    p = _path(inv["id"])
-    tmp = p.with_suffix(".json.tmp")
-    tmp.write_text(json.dumps(inv, indent=2, ensure_ascii=False), encoding="utf-8")
-    tmp.replace(p)
+    with datalock.LOCK:
+        datalock.write_json(_path(inv["id"]), inv)
 
 
 def _all():
@@ -149,11 +148,12 @@ def for_poster(inv_id, key):
 
 
 def set_full(inv_id, key, full=True):
-    inv = for_poster(inv_id, key)
-    if inv:
-        inv["full"] = bool(full)
-        _save(inv)
-    return bool(inv)
+    with datalock.LOCK:
+        inv = for_poster(inv_id, key)
+        if inv:
+            inv["full"] = bool(full)
+            _save(inv)
+        return bool(inv)
 
 
 def delete(inv_id, key):
@@ -175,11 +175,12 @@ def unseen_count(poster_keys):
 
 
 def mark_seen(inv_id, key):
-    inv = for_poster(inv_id, key)
-    if inv and any(not p.get("seen") for p in inv.get("interested", [])):
-        for p in inv["interested"]:
-            p["seen"] = True
-        _save(inv)
+    with datalock.LOCK:
+        inv = for_poster(inv_id, key)
+        if inv and any(not p.get("seen") for p in inv.get("interested", [])):
+            for p in inv["interested"]:
+                p["seen"] = True
+            _save(inv)
 
 
 # ---------------------------------------------------------------- "I'm interested"
@@ -194,22 +195,23 @@ def clean_telegram(username):
 
 def add_interest(inv_id, name, telegram, message=""):
     """Returns an error message, or None on success."""
-    inv = _load(inv_id)
-    if inv is None:
-        return "This invite doesn't exist any more."
-    if inv.get("full"):
-        return "This team is already full."
-    u, err = clean_telegram(telegram)
-    if err:
-        return err
-    if not (name or "").strip():
-        return "Add your name."
-    if any(p.get("telegram", "").lower() == u.lower() for p in inv.get("interested", [])):
-        return "You've already told this poster you're interested."
-    inv.setdefault("interested", []).append({"name": name.strip()[:60], "telegram": u, "message": (message or "").strip()[:140],
-                                             "time": datetime.now().isoformat(timespec="minutes"), "seen": False})
-    _save(inv)
-    return None
+    with datalock.LOCK:
+        inv = _load(inv_id)
+        if inv is None:
+            return "This invite doesn't exist any more."
+        if inv.get("full"):
+            return "This team is already full."
+        u, err = clean_telegram(telegram)
+        if err:
+            return err
+        if not (name or "").strip():
+            return "Add your name."
+        if any(p.get("telegram", "").lower() == u.lower() for p in inv.get("interested", [])):
+            return "You've already told this poster you're interested."
+        inv.setdefault("interested", []).append({"name": name.strip()[:60], "telegram": u, "message": (message or "").strip()[:140],
+                                                 "time": datetime.now().isoformat(timespec="minutes"), "seen": False})
+        _save(inv)
+        return None
 
 
 # ---------------------------------------------------------------- demo state (admin only, for rehearsing the demo)
