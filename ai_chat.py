@@ -29,10 +29,16 @@ TIMEOUT = 30                       # seconds per request
 FAIL_MSG = "The AI couldn't answer right now. Try again in a moment."
 
 SYSTEM = """You explain one chunk of code from a student hackathon project to junior university students.
-Use plain English, 3 to 5 short sentences, no headings or bullet points, no code blocks.
-Say what the chunk does and why it matters for the project. Only use the code and project notes you are given,
+Use plain English, 2 to 3 short sentences (about 60 words), no headings or bullet points, no code blocks.
+Say what the chunk does, then why it matters for the project. Only use the code and project notes you are given,
 and never invent features. If a detail isn't visible in the chunk, simply leave it out: don't write sentences like
 "I can't tell from this code" unless the student asks about that detail. Finish with a complete sentence."""
+
+EXPLAIN_MORE = "Explain this in more detail."  # sent by the "Explain more" button in the exhibit
+MORE = """The student pressed "Explain more". Walk through what this chunk does step by step, in the order the code runs,
+in up to 8 short sentences of plain English. Mention the specific names in the code (variables, functions, files)."""
+
+STYLE = "brief"  # saved with each explanation; older (longer) saved explanations get asked again once
 
 FOLLOW_UP = """Answer the student's follow-up question about this same chunk in at most 5 short sentences of plain English.
 If the question isn't about this code or project, say you can only help with this chunk."""
@@ -103,6 +109,8 @@ def _call(system, messages, slug):
     text = "".join(pieces).strip()
     if resp.stop_reason == "max_tokens":
         text = _trim_to_sentence(text)
+    if text and not text.endswith((".", "!", "?", "…")):
+        text = text + "."
     return text
 
 
@@ -134,6 +142,8 @@ def answer(req):
     cached_ok = bool(cached.get("text")) and cached.get("code_sha1") in (None, _sha(h.get("code")))
     if cached.get("model") == "seed" and not agent.use_mock():
         cached_ok = False  # hand-written demo text (model "seed") is for mock mode; live mode asks the AI
+    if cached_ok and not agent.use_mock() and cached.get("model") != "seed" and cached.get("style") != STYLE:
+        cached_ok = False  # saved before explanations were made brief: ask once more in the brief style
     if cached_ok and not agent.use_mock() and not _finished(cached["text"]):
         cached_ok = False  # saved before the token-limit fix and cut off mid-sentence: ask the AI again
 
@@ -157,7 +167,7 @@ def answer(req):
             with datalock.LOCK:  # reload + save under the lock so comments posted meanwhile aren't lost
                 fresh, fv, fh = _find(ex["slug"], v["id"], h["n"])
                 if fh is not None and text:
-                    fh["ai_explanation"] = {"text": text, "code_sha1": _sha(fh.get("code")), "model": MODEL}
+                    fh["ai_explanation"] = {"text": text, "code_sha1": _sha(fh.get("code")), "model": MODEL, "style": STYLE}
                     save_exhibit(fresh)
             return text or FAIL_MSG, None if text else FAIL_MSG
         msgs = [{"role": "user", "content": ctx + "\n\nExplain what this chunk does."}]
@@ -171,7 +181,8 @@ def answer(req):
             msgs[-1]["content"] += "\n" + question
         else:
             msgs.append({"role": "user", "content": question})
-        text = _call(SYSTEM + "\n\n" + FOLLOW_UP, msgs, ex["slug"])
+        extra = MORE if question == EXPLAIN_MORE else FOLLOW_UP
+        text = _call(SYSTEM + "\n\n" + extra, msgs, ex["slug"])
         return (text, None) if text else (None, FAIL_MSG)
     except Exception:
         return None, FAIL_MSG

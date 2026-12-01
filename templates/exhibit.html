@@ -180,6 +180,7 @@
   .ai-ask input { flex: 1; min-width: 0; font: 14px var(--body); border: 2px solid var(--ink); border-radius: 10px; padding: 8px 10px; }
   .ai-ask input:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
   .ai-ask button { flex: none; }
+  .ai-more { align-self: flex-start; flex: none; margin: 0 0 8px; font-size: 13px; padding: 6px 12px; }
   .ai-cap { font-size: 12px; color: var(--muted); margin: 0 0 4px; flex: none; }
   .ln.rng { background: rgba(232, 116, 59, .10); }
   .gap { color: #a39cc0; font-size: 12px; padding: 2px 0 2px 62px; }
@@ -748,6 +749,7 @@ function renderDiscussion() {
 
 /* ---------- AI chat (explains the selected pin's code; answers come through the page's chat bridge) ---------- */
 const ai = { chats: {}, pending: {}, rids: {} };
+const EXPLAIN_MORE = "Explain this in more detail.";  // must match ai_chat.EXPLAIN_MORE
 const aiKey = (h) => `${V().id}#${h.n}`;
 
 function aiFinish(rid, text, error) {
@@ -786,15 +788,22 @@ function renderAI() {
   if (!h) { box.innerHTML = `<span class="label">AI explanation</span><p class="empty-note">No pins yet.</p>`; return; }
   const key = aiKey(h), hasCode = !!(h.file && h.code);
   if (hasCode && !ai.chats[key] && !ai.pending[key]) aiAsk(h, null);
+  // "Explain more" appears once the short explanation is in, until it has been used for this pin.
+  const chat = ai.chats[key] || [];
+  const showMore = !ai.pending[key] && chat.some((m) => m.who === "ai" && !m.err)
+    && !chat.some((m) => m.who === "you" && m.text === EXPLAIN_MORE);
   const msgs = (ai.chats[key] || []).map((m) =>
     `<div class="ai-msg ${m.who === "you" ? "you" : "ai"}${m.err ? " err" : ""}">${esc(m.text)}</div>`).join("");
   box.innerHTML = `<div class="ai-head"><span class="label">AI explanation</span><span class="ai-pin">Pin ${esc(h.n ?? state.sel + 1)} · ${esc(h.label)}</span></div>
     <div class="ai-log" id="aiLog">${hasCode ? msgs + (ai.pending[key] ? `<div class="ai-msg ai typing">Reading this code…</div>` : "")
       : `<p class="empty-note">This ${IS_HW ? "part" : "pin"} has no code, so there's nothing to explain.</p>`}</div>
+    ${hasCode && showMore ? `<button class="btn ai-more" id="aiMore" type="button">Explain more</button>` : ""}
     ${hasCode ? `<p class="ai-cap">Ask a follow-up about this code. AI can be wrong: check it against the code.</p>
     <form class="ai-ask" id="aiForm"><input id="aiQ" maxlength="300" autocomplete="off" aria-label="Your question about this code">
       <button class="btn primary" type="submit" ${ai.pending[key] ? "disabled" : ""}>Ask</button></form>` : ""}`;
   const log = $("aiLog"); log.scrollTop = log.scrollHeight;
+  const more = $("aiMore");
+  if (more) more.onclick = () => { aiAsk(h, EXPLAIN_MORE); renderAI(); };
   const form = $("aiForm");
   if (form) form.onsubmit = (e) => {
     e.preventDefault();
