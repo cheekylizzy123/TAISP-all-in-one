@@ -30,8 +30,9 @@ FAIL_MSG = "The AI couldn't answer right now. Try again in a moment."
 
 SYSTEM = """You explain one chunk of code from a student hackathon project to junior university students.
 Use plain English, 3 to 5 short sentences, no headings or bullet points, no code blocks.
-Say what the chunk does and why it matters for the project. Only use the code and project notes you are given;
-if something isn't visible in the chunk, say you can't tell from this code. Never invent features."""
+Say what the chunk does and why it matters for the project. Only use the code and project notes you are given,
+and never invent features. If a detail isn't visible in the chunk, simply leave it out: don't write sentences like
+"I can't tell from this code" unless the student asks about that detail. Finish with a complete sentence."""
 
 FOLLOW_UP = """Answer the student's follow-up question about this same chunk in at most 5 short sentences of plain English.
 If the question isn't about this code or project, say you can only help with this chunk."""
@@ -86,11 +87,20 @@ def _finished(text):
 def _call(system, messages, slug):
     client = agent._client().with_options(timeout=TIMEOUT, max_retries=1)
     # 1024 leaves plenty of room for a 3-5 sentence answer (400 was cutting answers off mid-sentence).
-    resp = client.messages.create(model=MODEL, max_tokens=1024, system=system, messages=messages)
+    # effort "low": a short plain-English explanation doesn't need long thinking, and thinking also uses up
+    # max_tokens (the other Haiku calls in agent.py already use low effort).
+    resp = client.messages.create(model=MODEL, max_tokens=1500, system=system, messages=messages,
+                                  output_config={"effort": "low"})
     agent.log_usage("ai_explain", slug, resp.usage, model=MODEL)
     if resp.stop_reason == "refusal":
         raise RuntimeError("refused")
-    text = next((b.text for b in resp.content if b.type == "text"), "").strip()
+    # The answer can arrive as SEVERAL text pieces (e.g. split around thinking). Join them all:
+    # taking only the first piece is what cut answers off mid-sentence.
+    pieces = []
+    for block in resp.content:
+        if block.type == "text":
+            pieces.append(block.text)
+    text = "".join(pieces).strip()
     if resp.stop_reason == "max_tokens":
         text = _trim_to_sentence(text)
     return text
