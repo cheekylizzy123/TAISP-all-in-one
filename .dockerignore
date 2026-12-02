@@ -1,0 +1,16 @@
+# Files Docker should NOT copy into the box
+
+# Secrets: never bake API keys into an image
+.env
+
+# Local-only stuff (the box installs its own libraries)
+.venv/
+__pycache__/
+*.pyc
+.vscode/
+.git/
+
+# Per-machine data that shouldn't ship
+data/usage.jsonl
+data/trash/
+*.json.tmp

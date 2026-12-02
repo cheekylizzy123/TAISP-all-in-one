@@ -107,6 +107,7 @@ Rules for the demo:
 
 ## Stack and rules
 - Python (venv in `.venv`), Streamlit 1.67, `anthropic`, `requests`, `python-dotenv`, Pillow (`requirements.txt`).
+- **Docker:** `Dockerfile` + `.dockerignore` (python:3.12-slim, non-root user, listens on `$PORT` or 8501; `.env` is never copied in, pass secrets at run time: `docker run -p 8501:8501 --env-file .env taisp-hall`). Not needed for Streamlit Cloud or Render.
 - **No database:** one JSON file per exhibit in `data/exhibits/<slug>.json`, screenshots in `data/screenshots/`.
 - `app.py` routes by query param: `/` home, `?page=hall` gallery, `?page=admin` Add to feed (admin mode), `?page=trash` Trash (admin mode), `?page=open` Open Projects, `?page=teammates[&hack=<slug>]` Find teammates, `?page=invite-inbox`, `?e=<slug>` exhibit, `?page=submit`, `?page=mine`. "Back to the Hall" buttons go to `?page=hall`; the gallery has "← Home".
 - Files: `gallery.py`, `exhibit_page.py` (exhibit + discussion form + owner edit screen), `templates/exhibit.html` (the exhibit, all JS), `submit_page.py`, `editor.py` (shared editor: pins, placard, builders), `mine_page.py` + `ownership.py` (owner keys, cookie), `agent.py` + `github_repo.py` (repo agent), `exhibits.py` (load/save/render, comments, owner keys).
