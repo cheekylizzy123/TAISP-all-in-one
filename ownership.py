@@ -82,12 +82,6 @@ def has_sent(inv_id):
     return keys().get(f"sent:{inv_id}") == "1"
 
 
-def unmark_sent(inv_ids):
-    """Forget "I'm interested" sends from this browser (the demo revert), so the button shows again."""
-    for inv_id in inv_ids:
-        keys().pop(f"sent:{inv_id}", None)
-
-
 def my_exhibits():
     k = keys()
     return [ex for ex in list_exhibits() if is_owner(ex, k.get(ex["slug"]))]

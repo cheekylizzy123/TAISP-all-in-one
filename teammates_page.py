@@ -58,8 +58,6 @@ def show():
     if flash:
         st.success(flash)
 
-    if admin.is_on():
-        demo_box()
     post_area(names)
 
     items = invites.list_public(hack)
@@ -194,44 +192,3 @@ def post_area(names):
         st.session_state.pop("tm_post_open", None)
         st.session_state.tm_posted = (iid, key)
         st.rerun()
-
-
-# ---------------------------------------------------------------- admin: save / revert the demo state
-
-def demo_box():
-    """Admin mode only. Rehearse the demo (send "I'm interested", post or delete invites), then put it all back."""
-    saved = invites.demo_saved_at()
-    with st.container(border=True):
-        st.markdown("**Demo state** (admin only)")
-        st.caption(f"Saved {saved:%d %b, %H:%M}. Revert puts every invite back exactly as it was then: interest sent since "
-                   "is removed, deleted invites come back, invites posted since go to the Trash, and this browser's "
-                   "“Sent ✓” marks are cleared." if saved else "No demo state saved yet.")
-        a, b = st.columns(2)
-        if st.session_state.get("tm_demo_confirm") == "revert":
-            a.markdown("**Revert all invites to the demo state?**")
-            if a.button("Yes, revert", key="tm_demo_yes", type="primary", width="stretch"):
-                ids = invites.revert_demo()
-                ownership.unmark_sent(ids)
-                for k in ("tm_demo_confirm", "tm_open", "tm_del"):
-                    st.session_state.pop(k, None)
-                st.session_state.tm_flash = "Invites are back to the demo state."
-                st.rerun()
-            if a.button("Cancel", key="tm_demo_no", width="stretch"):
-                st.session_state.pop("tm_demo_confirm", None)
-                st.rerun()
-        else:
-            a.button("↩ Revert to demo state", key="tm_demo_revert", width="stretch", disabled=saved is None,
-                     on_click=lambda: st.session_state.update(tm_demo_confirm="revert"))
-        if st.session_state.get("tm_demo_confirm") == "save":
-            b.markdown("**Save the current invites as the demo state?**")
-            if b.button("Yes, save", key="tm_demo_save_yes", type="primary", width="stretch"):
-                invites.save_demo()
-                st.session_state.pop("tm_demo_confirm", None)
-                st.session_state.tm_flash = "Saved the current invites as the demo state."
-                st.rerun()
-            if b.button("Cancel", key="tm_demo_save_no", width="stretch"):
-                st.session_state.pop("tm_demo_confirm", None)
-                st.rerun()
-        else:
-            b.button("Save current as demo state", key="tm_demo_save", width="stretch",
-                     on_click=lambda: st.session_state.update(tm_demo_confirm="save"))

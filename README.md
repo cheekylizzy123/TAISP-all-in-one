@@ -2,7 +2,7 @@
 
 **Everything related to hackathons, in one place.** A web app for NTU Turing AI Scholars (TAISP) that turns every student project into an interactive **exhibit** juniors can learn from (see what each project does, how it's built, discuss it, build on it), that comes with an **opportunity feed** and a **Find teammates** board.
 
-Built with Python + Streamlit. No database: everything is JSON files in `data/`. Seed content is fictional demo data, and every person in it is a placeholder.
+Built with Python + Streamlit. No database: everything is JSON files in `data/`. The hackathon demo data has been removed; the opportunity feed still holds 4 fictional sample opportunities.
 
 ---
 
@@ -123,7 +123,7 @@ Good to know: the hosted app's files reset whenever it restarts or wakes from sl
 |---|---|
 | `app.py` | Router and the top bar on every page |
 | `home_page.py`, `robot.py` | Home: opportunity feed, Your activity with the robot, doors |
-| `teammates_page.py`, `invites.py`, `inbox_page.py` | Find teammates, I'm interested, the poster's inbox, demo state |
+| `teammates_page.py`, `invites.py`, `inbox_page.py` | Find teammates, I'm interested, the poster's inbox |
 | `opportunities.py`, `admin_page.py` | Opportunity data (types, difficulty, tracks); Add to feed |
 | `gallery.py` | Hackathon Wins: search, filters, cards |
 | `exhibit_page.py`, `templates/exhibit.html` | The exhibit (all interaction in one HTML/JS template), discussion, owner edit screen |
@@ -134,13 +134,13 @@ Good to know: the hosted app's files reset whenever it restarts or wakes from sl
 | `admin.py`, `trash.py`, `trash_page.py` | Admin mode, Trash with restore |
 | `ui.py`, `.streamlit/config.toml` | The "TAISP Sticker" look (purple, maroon, orange, peach; Archivo Black / Inter / JetBrains Mono) |
 | `data/exhibits/`, `data/screenshots/` | One JSON per exhibit + its images |
-| `data/opportunities/`, `data/invites/`, `data/demo/` | Feed, open invites, saved demo state |
+| `data/opportunities/`, `data/invites/` | Feed, open invites |
 | `data/mock/` | Recorded agent runs for mock mode and the fallback |
 | `data/cache/` | The agent's cached drafts and the source files it read |
 
 ### Scripts
 - `.venv/bin/python scripts/check_exhibits.py`: checks every exhibit (code line references, pin positions, images, comment tags).
-- `.venv/bin/python scripts/make_screenshots.py`: redraws the demo screenshots.
+- `.venv/bin/python scripts/make_screenshots.py`: redraws the images mock mode uses (`data/mock/`).
 - `.venv/bin/python scripts/migrate_v2.py`: upgrades older data files to the current format.
 - `.venv/bin/python scripts/owner_link.py <slug> "Name"`: admin recovery, prints a link that gives one browser edit access to an exhibit.
 

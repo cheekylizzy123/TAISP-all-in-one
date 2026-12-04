@@ -23,7 +23,7 @@ Run the app (`.venv/bin/streamlit run app.py`; restart it after pulling new code
 
 ## 4. Exhibit: header and User mode
 - [ ] No "GitHub repo" button at the top; title, award, tags, back link and placard are there.
-- [ ] More than one version (e.g. Senior Memory): a **Version** dropdown next to the title switches screenshot, pins, steps, learning pointer and video in place. One version: no dropdown.
+- [ ] More than one version: a **Version** dropdown next to the title switches screenshot, pins, steps, learning pointer and video in place. One version: no dropdown.
 - [ ] Placard on top, then screenshot next to the walkthrough; Back/Next and arrow keys step through pins.
 - [ ] No video: visitors see no video cell; owners see "＋ Add a demo video".
 - [ ] Key results (if set) appear in brackets after "How it works", with a "source" link.
@@ -46,10 +46,10 @@ Run the app (`.venv/bin/streamlit run app.py`; restart it after pulling new code
 - [ ] A pin without code says there's nothing to explain.
 
 ## 6. Project map and back navigation
-- [ ] The map shows separate projects only: "Built on" parent → **This project** → "Built on this" children (e.g. Lecture Lens → Deadline Radar). No versions in it.
+- [ ] The map shows separate projects only: "Built on" parent → **This project** → "Built on this" children. No versions in it. (No two current exhibits are linked: submit one with `?page=submit&fork=<slug>` to test.)
 - [ ] Clicking another project opens its own exhibit; it shows "← Back to <title>".
 - [ ] No parent and no children: no map.
-- [ ] An exhibit built on another (Deadline Radar) shows "Built on [Lecture Lens]" at the very top, above the title and placard; clicking the chip opens Lecture Lens. The same line shows on `?page=submit&fork=lecture-lens` and on Deadline Radar's edit screen.
+- [ ] An exhibit built on another shows "Built on [parent]" at the very top, above the title and placard; clicking the chip opens the parent. The same line shows on `?page=submit&fork=<parent slug>` and on the child's edit screen.
 
 ## 6b. Scrolling
 - [ ] Opening an exhibit lands at the top; if you start scrolling straight away, the page is never pulled back up.
@@ -95,7 +95,7 @@ Run the app (`.venv/bin/streamlit run app.py`; restart it after pulling new code
 - [ ] Lists this browser's exhibits with View / Edit, plus "Your invites"; no link buttons or paste box.
 
 ## 15. Find teammates
-- [ ] All people in the data are placeholders (Builder A…, Scholar A…, Student A…); TAISP Mini Hack 2 shows Scholar A and Scholar F.
+- [ ] With no invites yet, the page shows its empty state (no error).
 - [ ] No hackathon filter bar, no "No idea what you're doing?" banner, no page-level "We only share your Telegram username…" line.
 - [ ] From a feed card: only that opportunity's invites, with "Showing invites for <name> · Show all".
 - [ ] Skill chips (ML/AI … Pitching) and Difficulty chips filter the cards.
@@ -140,21 +140,19 @@ Needs internet (the check is one unauthenticated GitHub call). Works in mock mod
 - [ ] Admin mode survives clicking nav links (full reloads) for the browser session; "Turn off" hides everything again, also after a reload.
 - [ ] Delete on a gallery card, the exhibit page, an invite card, a feed opportunity, a comment and a reply: each asks inline ("Delete …? Yes / Cancel"), Cancel changes nothing, Yes removes it from the page.
 - [ ] Deleting an exhibit that others are built on: their "Built on" line shows "(deleted project)" without a link; its parent's map no longer lists it.
-- [ ] Find teammates (admin mode) shows a **Demo state** box. Rehearse: I'm interested on Scholar A's card, delete Scholar F's invite, post a new one → **↩ Revert to demo state** → Yes: Scholar A shows "I'm interested" again (no Sent ✓), Scholar F is back, the new invite is in the Trash. "Save current as demo state" replaces the saved state. Not visible without admin mode.
+- [ ] Find teammates (admin mode) has no Demo state box; each invite card has 🗑 Delete.
 - [ ] Live mode: submit a repo, delete its exhibit (admin), submit the same repo again → the agent runs again from scratch (log streams, new row in `data/usage.jsonl`), not "cached draft reused".
 - [ ] `?page=trash` lists everything deleted; Restore puts each one back exactly (incl. screenshots and project links). Restoring a reply whose comment is gone says so.
 
 ## 21b. No placeholders
 - [ ] Nowhere in the app (home, Find teammates, gallery, every exhibit in both modes, submit mock drafts) shows "placeholder", "Sample", "[Scholar A]", "Builder 1", "TODO" or "lorem"; the drawn screenshots have no "PLACEHOLDER" stamp.
-- [ ] Senior Memory has only v1 and v2.
 - [ ] `.venv/bin/python scripts/check_exhibits.py` says "all exhibits OK".
 
 ## 22. Full demo run (before presenting)
 Fresh browser window, mock mode.
 - [ ] Home: difficulty badges on the feed, click the robot in Your activity → **Find teammates →** on a card (filtered).
 - [ ] Find teammates: post an invite (hackathon, name, major CS/DSAI/AISC, year, I bring / Looking for tags, spots) → on another card **I'm interested** → name, @telegram, Send → "Sent!".
-- [ ] Hackathon Wins → Senior Memory: User mode steps; Version dropdown v1 → v2.
+- [ ] Hackathon Wins → an exhibit: User mode steps (Version dropdown if it has several versions).
 - [ ] Builder mode: big screenshot, click a pin → code jumps (page stays), WHY cards, AI explanation appears, ask a follow-up; post a Feedback comment, Reply to it.
-- [ ] Lecture Lens → Project map → Deadline Radar opens → "← Back to Lecture Lens".
 - [ ] Submit: a private or nonexistent repo is blocked with Check again → switch to a public repo; pick App (big option); `data/mock/screenshot.png`; agent log → drag a pin → "Answer 3 more WHYs to publish" jumps to the first WHY → answer all → room, year, builder → publish → "Published!" → Your submissions shows it.
 - [ ] Delete the test exhibit afterwards (`data/exhibits/<slug>.json` + its screenshot) if it shouldn't stay.

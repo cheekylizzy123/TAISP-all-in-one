@@ -2,7 +2,7 @@
 
 A web app for NTU Turing AI Scholars (TAISP). Every student project is an interactive **exhibit** so juniors can learn from past builds: see what it does, see how it's built, discuss it, and build on it.
 
-Deadline: product done by **Mon 30 Nov 12:30**, then a 5-min live demo.
+The hackathon is over (won, Nov 2026); the demo data has been removed and the app is being built into the full solution.
 
 ## What the app does today
 
@@ -33,9 +33,9 @@ Deadline: product done by **Mon 30 Nov 12:30**, then a 5-min live demo.
 - **Hardware exhibits** (`type: "hardware"`): the image is a **Photo**; if there's a wiring diagram, a **Photo / Wiring** switch sits above it (pins only on the photo). Each pin can carry a **part card** (name, model, role, datasheet link) shown above the code panel and under the step title; code is optional ("No code for this part"). The placard shows a **Parts** list. Gallery cards get a 🔧 Hardware badge.
 - **Backend exhibits** (`type: "backend"`, no UI): no image. The version's **diagram** (4–7 boxes, arrows for data flow) is drawn where the screenshot normally is: boxes laid out in columns by flow order, max 3 per row, wrapping onto new rows. Pins attach to boxes (`hotspot.node`) instead of x/y; clicking a box selects its pin (Builder) or step (User). User mode adds an **Example: input → output** box when the version has one. Gallery cards show a diagram preview and a 🧩 Backend badge.
 
-**Opportunities and invites:** `data/opportunities/*.json` holds 4 fictional opportunities (TAISP Mini Hack 2, NTU Campus AI for Good Weekend, TAISP Winter Build Week, Sustainable Cities Datathon; no Telegram links yet, HOME_SPEC step 3 Telegram sync is not built). `data/invites/*.json` holds 6 fictional invites across them (one full; TAISP Mini Hack 2 has Scholar A and Scholar F); their poster keys are random, so nobody can manage them. New opportunities are added with the admin form **`?page=admin`** ("Add to feed": type, difficulty, title, optional tracks, details, closing date, links; needs admin mode, linked from the admin banner).
+**Opportunities and invites:** `data/opportunities/*.json` holds 4 fictional opportunities (TAISP Mini Hack 2, NTU Campus AI for Good Weekend, TAISP Winter Build Week, Sustainable Cities Datathon; no Telegram links yet, HOME_SPEC step 3 Telegram sync is not built). `data/invites/` is empty (the demo invites were removed; `.gitkeep` keeps the folder). New opportunities are added with the admin form **`?page=admin`** ("Add to feed": type, difficulty, title, optional tracks, details, closing date, links; needs admin mode, linked from the admin banner).
 
-**Current data** (fictional demo data; every person is a placeholder: exhibit builders **Builder A–D**, invite posters **Scholar A–F**, commenters **Student A–D**; no Telegram usernames or contacts; the README says so; drawn screenshots by `scripts/make_screenshots.py`; no videos): **Plant Pal** (hardware, Hardware Hack Oct 2026: photo + wiring, 5 pins with part cards), **Deadline Radar** (its parent Lecture Lens was deleted, so it shows "Built on (deleted project)"), and **Katsu Hybrid AIGC Detector** (a real submission made in live mode). Senior Memory, Lecture Lens and Lecture Search API were removed with admin mode (restorable from a local Trash only). Seed pins with code have a hand-written `ai_explanation` (`model: "seed"`) that mock mode shows; live mode ignores seed text and asks the AI.
+**Current data:** one exhibit, **Katsu Hybrid AIGC Detector** (a real submission made in live mode, with its agent cache in `data/cache/`). The demo exhibits (Plant Pal, Deadline Radar, and earlier Senior Memory, Lecture Lens, Lecture Search API), the demo invites, the saved demo state and the demo repos' caches (`v1vxk/taisp-demo`, `octocat/hello-world`) were removed; they're only in git history.
 
 ## Standard workflows
 
@@ -77,24 +77,13 @@ Gallery → **Your submissions** → **✏️ Edit** (or exhibit → **Edit this
 **6. Build on someone's project**
 Exhibit (User mode) → bottom card **Build on this · open the GitHub repo ↗** → the current version's repo opens in a new tab (fork it there). To link your new project back, submit it with `?page=submit&fork=<slug>` (shows "You're building on X"; no button on the exhibit page leads there any more) → after publishing, the new exhibit says "Built on X" and both Project maps show the link.
 
-## Demo plan (5 min)
-Suggested order, each step maps to a workflow above:
-0. **Home** (15s): feed with date blocks and difficulty badges, click the robot in Your activity once, **Find teammates →** on a card. (0)
-1. **Gallery** (10s): search, Year/Track chips, cards. (Workflow 1)
-2. **Senior Memory, User mode** (60s): placard, step through pins; switch v1 → v2 in the Version dropdown to show evolution and the new learning pointer. (1)
-3. **Builder mode** (60s): big screenshot, click pin 2 → code jumps, WHY cards between lines, the AI explanation, ask one follow-up, a Feedback comment. (2, 3)
-4. **Submit** (90s): prepared repo + screenshot → agent log streams → **drag-fix one pin** → click **Answer 3 more WHYs to publish** to show it jumping to the first open WHY → answer them (Use this) → add builders, room, year → **Approve and publish** → "Published!". (4)
-5. **Your submissions** (20s): the new exhibit is there with View / Edit. (5)
-6. **Project map** (20s): Lecture Lens → Deadline Radar (built on it) → "← Back to Lecture Lens". (6)
-
-Rules for the demo:
-- **Mock mode** unless the live agent was tested on the demo repo that morning. Mock mode always returns the sample "Module Mentor" draft, whatever repo you enter, so use a repo/screenshot that matches it (`data/mock/screenshot.png`) or narrate it as a recorded run.
-- If Wi-Fi or the API fails, the live agent falls back to the cached result in `data/mock/` automatically.
-- Rehearse in a fresh browser window so "Your submissions" starts clean.
+## Mock mode for testing
+- **Mock mode** (`USE_MOCK=true`, the default without a key) always returns the sample "Module Mentor" draft, whatever repo you enter; use `data/mock/screenshot.png` with it. If Wi-Fi or the API fails, the live agent falls back to the cached result in `data/mock/`.
+- Test in a fresh browser window so "Your submissions" starts clean.
 
 ## Known gaps (candidates for next)
 - **Live mode** has been run against the real API (agent + AI chat) on a few repos; mock mode stays the default (`USE_MOCK=true` in `.env.example`, no keys).
-- **Seed content is fictional:** names, WHY answers, comments and key results are invented for the demo; screenshots are drawings; no videos. Exhibit builders have names only (majors/years are on invites).
+- **Sample opportunities:** the 4 feed opportunities are still fictional. Exhibit builders have names only (majors/years are on invites).
 - Key results are **self-reported**: nothing checks them against the repo beyond the agent's instruction to only copy stated numbers.
 - **No UI to add a new version** (v2): only by editing the JSON. When it's built, it must run the same public-repo check (`_repo_is_public`) and agent limits before the agent. When it's built, its review must reuse `editor.render`/`collect(require_whys=True)` so it gets the "Explain your decisions" step.
 - WHY questions can be answered but not deleted or reworded in the UI; builders can't add their own WHYs.
@@ -133,7 +122,6 @@ Rules for the demo:
 - **Admin** toggle at the far right of the top bar (`?admin=on` / `?admin=off`, handled by `admin.handle_toggle` before the top bar). Turning it on asks for the key under the top bar (constant-time compare). It's remembered for the browser session in a session cookie `hall_admin` holding an HMAC of the key (never the key), because nav links reload the app. Every admin action re-checks `admin.is_on()` in Python.
 - When on: an **Admin mode** banner (links: Add to feed, Trash, Turn off), and a **🗑 Delete** control on gallery cards, the exhibit page (under Edit), invite cards, each opportunity in the home feed (drawn card by card in admin mode), and each discussion comment/reply (a Delete link in the exhibit; inline "Delete … ? Yes · Cancel"; Yes goes to `?e=<slug>&adel=<version id | general>&dp=<pin n>&dc=<comment id>[&dr=<reply id>]`). Every delete asks inline first (`admin.delete_control`: "Delete <title>? Yes, delete / Cancel"); no browser dialogs. Open Projects has no listings yet, so nothing to delete there.
 - Delete **moves** things to `data/trash/<kind>/<YYYYmmdd-HHMMSS>__<name>/` with a `manifest.json` (`trash.py`): an exhibit's JSON + its screenshots/wiring (unless another exhibit uses the image), an invite's or opportunity's JSON; comments/replies are removed from the exhibit and kept in the manifest. Deleting an exhibit also makes the **repo agent forget its repo**: the cached drafts (`data/cache/<owner>__<repo>*.json`) and, unless another live exhibit uses the same repo, the files the agent read (`data/cache/files/<owner>__<repo>/`) move into the trash folder (manifest `cache`), so resubmitting that repo runs the whole agent again (for the pitch). Restore puts the cache back only if no newer one exists. It also removes it from other projects' `built_on_by` and turns children's `built_on` into `{"deleted": true}` ("Built on (deleted project)", no link).
-- **Demo state** (Find teammates, admin only): **Save current as demo state** copies every invite to `data/demo/invites/`; **↩ Revert to demo state** (inline confirm) rewrites the saved invites exactly (undoing "I'm interested" sends, Mark full and deletes made since), moves invites posted since to the Trash, and clears this browser's "Sent ✓" marks (`invites.save_demo` / `revert_demo`, `ownership.unmark_sent`). For rehearsing the demo.
 - **Trash** (`?page=trash`, admin only): newest first, **Restore** puts files and project links back (refuses if something now exists at the original path, or a comment's exhibit/pin/parent comment is gone). `data/trash/` is gitignored.
 
 ## Privacy (invites)
@@ -230,5 +218,5 @@ Rules for the demo:
 ## Checks
 - `TESTING.md`: manual test checklist by feature (section 16 = I'm interested).
 - `.venv/bin/python scripts/check_exhibits.py`: line refs inside excerpts, pins inside 0–100, screenshots exist, comment tags are Feedback/Question.
-- `.venv/bin/python scripts/make_screenshots.py`: redraws the demo screenshots.
+- `.venv/bin/python scripts/make_screenshots.py`: redraws the mock-mode images in `data/mock/`.
 - `.venv/bin/python scripts/migrate_v2.py`: one-off migration of older data files (comment tags → Feedback/Question, invite tags/majors/years, opportunity difficulty).
