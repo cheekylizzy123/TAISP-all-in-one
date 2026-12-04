@@ -219,7 +219,14 @@ def _on_ask():
     st.session_state.ai_reply = {"rid": str(req["rid"])[:40], "text": text, "error": error}
 
 
+@st.fragment
+def _bridge_fragment():
+    # A fragment: when the reader asks the AI, ONLY this hidden bridge re-runs, not the whole page. Before, every
+    # question re-ran the whole exhibit page, which sat greyed out ("stale") while waiting for Claude's answer.
+    _bridge(key=KEY, data={"reply": st.session_state.get("ai_reply")}, on_ask_change=_on_ask)
+
+
 def bridge():
     """Draw the hidden bridge (once per exhibit page, before the exhibit frame)."""
     st.html("<style>.st-key-ai_bridge { display: none !important; }</style>")
-    _bridge(key=KEY, data={"reply": st.session_state.get("ai_reply")}, on_ask_change=_on_ask)
+    _bridge_fragment()

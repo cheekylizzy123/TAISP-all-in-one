@@ -2,6 +2,7 @@
 import streamlit as st
 
 import editor
+import exhibits
 import invites
 import opportunities
 import ownership
@@ -57,7 +58,7 @@ def _card(ex):
     with st.container(border=True):
         shot = ROOT / (v.get("screenshot") or "")
         if v.get("screenshot") and shot.is_file():
-            st.image(str(shot), width="stretch")
+            st.image(exhibits.page_image(v["screenshot"], exhibits.CARD_IMAGE_WIDTH), width="stretch")  # small copy, not the full file
         elif v.get("diagram", {}).get("nodes"):
             st.graphviz_chart(editor._dot(v["diagram"]), width="stretch")
         st.subheader(ex["title"], anchor=False)

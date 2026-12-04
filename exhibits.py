@@ -1,7 +1,9 @@
 """Load, save and render exhibits. One JSON file per exhibit, no database."""
 import base64
+import functools
 import hashlib
 import hmac
+import io
 import json
 import mimetypes
 import re
@@ -167,13 +169,53 @@ def latest_version(ex):
     return versions[-1]
 
 
+PAGE_IMAGE_WIDTH = 1600   # widest the exhibit ever shows a screenshot (Builder mode, sharp on retina screens)
+CARD_IMAGE_WIDTH = 800    # gallery / Your submissions cards
+
+
+@functools.lru_cache(maxsize=64)
+def _shrunk(path_str, mtime_ns, max_w):
+    """A smaller copy of an image: at most max_w pixels wide, saved as WebP. Returns (bytes, mime).
+
+    Why: screenshots are sent inside the page, so a 600 KB PNG made the exhibit page ~850 KB and slow on phones.
+    The file on disk is never changed. Cached by (path, modification time), so a replaced screenshot is never
+    served stale. If anything goes wrong, the original file is used."""
+    path = Path(path_str)
+    original = path.read_bytes()
+    mime = mimetypes.guess_type(path.name)[0] or "image/png"
+    try:
+        from PIL import Image
+        with Image.open(path) as im:
+            im.load()
+            if im.width > max_w:  # keep the shape; pins are % positions, so they still line up
+                im = im.resize((max_w, round(im.height * max_w / im.width)), Image.LANCZOS)
+            if im.mode not in ("RGB", "RGBA"):
+                im = im.convert("RGBA")
+            out = io.BytesIO()
+            im.save(out, "WEBP", quality=85, method=4)
+        small = out.getvalue()
+        if len(small) < len(original):  # only use it if it's actually smaller
+            return small, "image/webp"
+    except Exception:
+        pass
+    return original, mime
+
+
+def page_image(rel_path, max_w=PAGE_IMAGE_WIDTH):
+    """Bytes of a local image, shrunk for showing on a page (see _shrunk), or None if the file is missing."""
+    path = ROOT / rel_path if rel_path else None
+    if not path or not path.is_file():
+        return None
+    return _shrunk(str(path), path.stat().st_mtime_ns, max_w)[0]
+
+
 def screenshot_data_uri(rel_path):
-    """The exhibit iframe can't read local files, so inline the image."""
+    """The exhibit iframe can't read local files, so inline the (shrunk) image."""
     path = ROOT / rel_path if rel_path else None
     if not path or not path.is_file():
         return ""
-    mime = mimetypes.guess_type(path.name)[0] or "image/png"
-    return f"data:{mime};base64,{base64.b64encode(path.read_bytes()).decode()}"
+    data, mime = _shrunk(str(path), path.stat().st_mtime_ns, PAGE_IMAGE_WIDTH)
+    return f"data:{mime};base64,{base64.b64encode(data).decode()}"
 
 
 def image_size(rel_path):
