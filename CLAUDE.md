@@ -35,7 +35,7 @@ The hackathon is over (won, Nov 2026); the demo data has been removed and the ap
 
 **Opportunities and invites:** `data/opportunities/*.json` holds 4 fictional opportunities (TAISP Mini Hack 2, NTU Campus AI for Good Weekend, TAISP Winter Build Week, Sustainable Cities Datathon; no Telegram links yet, HOME_SPEC step 3 Telegram sync is not built). `data/invites/` is empty (the demo invites were removed; `.gitkeep` keeps the folder). New opportunities are added with the admin form **`?page=admin`** ("Add to feed": type, difficulty, title, optional tracks, details, closing date, links; needs admin mode, linked from the admin banner).
 
-**Current data:** one exhibit, **Katsu Hybrid AIGC Detector** (a real submission made in live mode, with its agent cache in `data/cache/`). The demo exhibits (Plant Pal, Deadline Radar, and earlier Senior Memory, Lecture Lens, Lecture Search API), the demo invites, the saved demo state and the demo repos' caches (`v1vxk/taisp-demo`, `octocat/hello-world`) were removed; they're only in git history.
+**Current data:** no exhibits and no invites (`.gitkeep` keeps `data/exhibits/`, `data/screenshots/`, `data/cache/` and `data/invites/`); only the 4 sample opportunities. All hackathon demo data (the exhibits Katsu Hybrid AIGC Detector, Plant Pal, Deadline Radar, Senior Memory, Lecture Lens, Lecture Search API, the demo invites, the saved demo state and the demo repos' caches) was removed and is only in git history.
 
 ## Standard workflows
 
